@@ -8,6 +8,10 @@
 <title>Phatarian — 3D Artist</title>
 
 <style>
+/* =====================================================
+   01. GLOBAL COLOR & LAYOUT CONFIGURATION
+===================================================== */
+
 :root {
   --base: #090909;
   --diffuse: #191715;
@@ -15,7 +19,9 @@
   --highlight: #77716B;
   --title: #D0D6D6;
   --shadow: #000000;
+
   --max: 1180px;
+  --header-height: 76px;
 }
 
 * {
@@ -31,7 +37,12 @@ html {
 
 body {
   min-height: 100vh;
-  background: radial-gradient(ellipse at 50% 0%, var(--diffuse) 0%, var(--base) 65%);
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      var(--diffuse) 0%,
+      var(--base) 65%
+    );
   background-color: var(--base);
   color: var(--highlight);
   font-family: Arial, Helvetica, sans-serif;
@@ -39,8 +50,14 @@ body {
   overflow-x: hidden;
 }
 
-a { color: inherit; text-decoration: none; }
-button, a { -webkit-tap-highlight-color: transparent; }
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
 
 ::selection {
   background: var(--specular);
@@ -78,7 +95,9 @@ section {
 }
 
 .section-index,
-.eyebrow { color: var(--highlight); }
+.eyebrow {
+  color: var(--highlight);
+}
 
 h2 {
   margin-top: 10px;
@@ -87,10 +106,15 @@ h2 {
   letter-spacing: -.055em;
   font-weight: 700;
   color: var(--title);
-  text-shadow: 0 2px 2px var(--shadow), 0 5px 12px var(--shadow), 0 12px 28px var(--shadow);
+  text-shadow:
+    0 2px 2px var(--shadow),
+    0 5px 12px var(--shadow),
+    0 12px 28px var(--shadow);
 }
 
-/* HEADER */
+/* =====================================================
+   02. HEADER
+===================================================== */
 
 header {
   position: sticky;
@@ -102,7 +126,7 @@ header {
 
 .header-inner {
   width: min(var(--max), calc(100% - 48px));
-  min-height: 76px;
+  min-height: var(--header-height);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -166,36 +190,52 @@ nav a {
   transition: opacity .25s ease;
 }
 
-nav a:hover { opacity: 1; }
+nav a:hover {
+  opacity: 1;
+}
 
-/* HERO */
+/* =====================================================
+   03. HERO
+===================================================== */
 
 .hero {
   padding: 112px 0 75px;
   border-top: none;
-  background: radial-gradient(ellipse at 50% 35%, var(--diffuse) 0%, var(--base) 75%);
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      var(--diffuse) 0%,
+      var(--base) 75%
+    );
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.4fr .6fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr);
   gap: 60px;
-  align-items: end;
+  align-items: center;
+}
+
+.hero-main {
+  min-width: 0;
 }
 
 .hero h1 {
-  -width: 850px;
+  max-width: 850px;
   margin: 22px 0 28px;
   font-size: clamp(48px, 8vw, 100px);
   line-height: .98;
   letter-spacing: -.075em;
   font-weight: 800;
   color: var(--title);
-  text-shadow: 0 2px 2px var(--shadow), 0 5px 10px var(--shadow), 0 12px 24px var(--shadow);
+  text-shadow:
+    0 2px 2px var(--shadow),
+    0 5px 10px var(--shadow),
+    0 12px 24px var(--shadow);
 }
 
 .hero-copy {
-  -width: 620px;
+  max-width: 620px;
   color: var(--highlight);
   opacity: .82;
   font-size: clamp(15px, 1.7vw, 18px);
@@ -219,7 +259,10 @@ nav a:hover { opacity: 1; }
   color: var(--highlight);
   font-size: 11px;
   letter-spacing: .04em;
-  transition: background .25s ease, border-color .25s ease, transform .25s ease;
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    transform .25s ease;
 }
 
 .button:hover {
@@ -239,30 +282,18 @@ nav a:hover { opacity: 1; }
   border-color: var(--highlight);
 }
 
+/* =====================================================
+   04. HERO SIDE / 3D MODEL STAGE
+
+   Adjust HERO_STAGE_HEIGHT to change model area.
+   Aspect ratio is controlled by camera auto-fit,
+   not by stretching the model.
+===================================================== */
+
 .hero-side {
-  padding-left: 28px;
-  border-left: 1px solid var(--specular);
+  min-width: 0;
+  width: 100%;
 }
-
-.hero-stat { margin-bottom: 30px; }
-
-.hero-stat strong {
-  display: block;
-  color: var(--highlight);
-  font-size: 24px;
-  letter-spacing: -.04em;
-  line-height: 1.3;
-}
-
-.hero-stat span {
-  display: block;
-  margin-top: 5px;
-  color: var(--highlight);
-  opacity: .65;
-  font-size: 11px;
-}
-
-/* HERO 3D MODEL */
 
 .hero-model-stage {
   position: relative;
@@ -272,15 +303,39 @@ nav a:hover { opacity: 1; }
   overflow: hidden;
   cursor: grab;
   touch-action: pan-y;
+  isolation: isolate;
 }
 
-.hero-model-stage:active { cursor: grabbing; }
+.hero-model-stage:active {
+  cursor: grabbing;
+}
 
 .hero-model-stage canvas {
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.hero-stat {
+  margin-bottom: 30px;
+}
+
+.hero-stat strong {
+  display: block;
+  color: var(--highlight);
+  font-size: 24px;
+  letter-spacing: -.04em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.hero-stat span {
+  display: block;
+  margin-top: 5px;
+  color: var(--highlight);
+  opacity: .65;
+  font-size: 11px;
 }
 
 .hero-bottom {
@@ -294,10 +349,12 @@ nav a:hover { opacity: 1; }
   opacity: .75;
 }
 
-/* CAPABILITIES */
+/* =====================================================
+   05. CAPABILITIES
+===================================================== */
 
 .section-description {
-  -width: 390px;
+  max-width: 390px;
   color: var(--highlight);
   opacity: .72;
   font-size: 13px;
@@ -305,7 +362,7 @@ nav a:hover { opacity: 1; }
 
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -314,7 +371,9 @@ nav a:hover { opacity: 1; }
   padding: 30px;
   background: var(--diffuse);
   border: 1px solid var(--specular);
-  transition: border-color .25s ease, transform .25s ease;
+  transition:
+    border-color .25s ease,
+    transform .25s ease;
 }
 
 .skill-card:hover {
@@ -334,7 +393,9 @@ nav a:hover { opacity: 1; }
   color: var(--title);
   font-size: 23px;
   letter-spacing: -.04em;
-  text-shadow: 0 2px 3px var(--shadow), 0 5px 10px var(--shadow);
+  text-shadow:
+    0 2px 3px var(--shadow),
+    0 5px 10px var(--shadow);
 }
 
 .skill-card ul {
@@ -372,11 +433,13 @@ nav a:hover { opacity: 1; }
   text-transform: uppercase;
 }
 
-/* PROJECT EXPERIENCE */
+/* =====================================================
+   06. PROJECT EXPERIENCE
+===================================================== */
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -390,7 +453,9 @@ nav a:hover { opacity: 1; }
   overflow: hidden;
   background: var(--diffuse);
   border: 1px solid var(--specular);
-  transition: border-color .25s ease, background .25s ease;
+  transition:
+    border-color .25s ease,
+    background .25s ease;
 }
 
 .project-card::after {
@@ -398,7 +463,11 @@ nav a:hover { opacity: 1; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(135deg, var(--specular), transparent 48%);
+  background: linear-gradient(
+    135deg,
+    var(--specular),
+    transparent 48%
+  );
   opacity: .16;
 }
 
@@ -423,7 +492,9 @@ nav a:hover { opacity: 1; }
   color: var(--title);
   font-size: 25px;
   letter-spacing: -.045em;
-  text-shadow: 0 2px 3px var(--shadow), 0 5px 10px var(--shadow);
+  text-shadow:
+    0 2px 3px var(--shadow),
+    0 5px 10px var(--shadow);
 }
 
 .project-bottom {
@@ -470,11 +541,13 @@ nav a:hover { opacity: 1; }
   vertical-align: -1px;
 }
 
-/* INDEPENDENT WORK */
+/* =====================================================
+   07. INDEPENDENT WORK
+===================================================== */
 
 .tools-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -488,7 +561,9 @@ nav a:hover { opacity: 1; }
   transition: border-color .25s ease;
 }
 
-.tool-card:hover { border-color: var(--highlight); }
+.tool-card:hover {
+  border-color: var(--highlight);
+}
 
 .tool-type {
   color: var(--highlight);
@@ -500,7 +575,9 @@ nav a:hover { opacity: 1; }
   color: var(--title);
   font-size: 21px;
   letter-spacing: -.04em;
-  text-shadow: 0 2px 3px var(--shadow), 0 5px 10px var(--shadow);
+  text-shadow:
+    0 2px 3px var(--shadow),
+    0 5px 10px var(--shadow);
 }
 
 .tool-card p {
@@ -520,7 +597,9 @@ nav a:hover { opacity: 1; }
   text-transform: uppercase;
 }
 
-.tool-link:hover { opacity: .7; }
+.tool-link:hover {
+  opacity: .7;
+}
 
 .tools-footer {
   margin-top: 28px;
@@ -535,35 +614,49 @@ nav a:hover { opacity: 1; }
   text-underline-offset: 5px;
 }
 
-/* CONTACT */
+/* =====================================================
+   08. CONTACT
+===================================================== */
 
 .contact {
   padding: 115px 0;
   text-align: center;
-  background: radial-gradient(ellipse at 50% 45%, var(--diffuse) 0%, var(--base) 75%);
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      var(--diffuse) 0%,
+      var(--base) 75%
+    );
 }
 
 .contact h2 {
-  -width: 750px;
+  max-width: 750px;
   margin: 15px auto 20px;
   font-size: clamp(42px, 7vw, 78px);
   line-height: 1;
   letter-spacing: -.065em;
   color: var(--title);
-  text-shadow: 0 2px 2px var(--shadow), 0 5px 12px var(--shadow), 0 12px 28px var(--shadow);
+  text-shadow:
+    0 2px 2px var(--shadow),
+    0 5px 12px var(--shadow),
+    0 12px 28px var(--shadow);
 }
 
 .contact p {
-  -width: 520px;
+  max-width: 520px;
   margin: 0 auto;
   color: var(--highlight);
   opacity: .75;
   font-size: 14px;
 }
 
-.contact .button { margin-top: 32px; }
+.contact .button {
+  margin-top: 32px;
+}
 
-/* FOOTER */
+/* =====================================================
+   09. FOOTER
+===================================================== */
 
 footer {
   padding: 25px 0;
@@ -591,37 +684,53 @@ footer {
   text-align: right;
 }
 
-/* RESPONSIVE */
+/* =====================================================
+   10. TABLET RESPONSIVE
+===================================================== */
 
-@media (-width: 900px) {
-  nav { gap: 16px; }
-  nav a { font-size: 10px; }
+@media (max-width: 900px) {
+
+  nav {
+    gap: 16px;
+  }
+
+  nav a {
+    font-size: 10px;
+  }
 
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
 
   .hero-side {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
-    padding: 22px 0 0;
-    border-left: none;
-    border-top: 1px solid var(--specular);
+    align-items: center;
   }
 
   .hero-model-stage {
     grid-column: 1 / -1;
-    height: 300px;
+    height: 340px;
     margin-bottom: 10px;
   }
 
-  .hero-stat { margin-bottom: 0; }
-  .tools-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-stat {
+    margin-bottom: 0;
+  }
+
+  .tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-@media (-width: 650px) {
+/* =====================================================
+   11. MOBILE RESPONSIVE
+===================================================== */
+
+@media (max-width: 650px) {
+
   .wrap,
   .header-inner {
     width: calc(100% - 36px);
@@ -651,20 +760,40 @@ footer {
     gap: 17px;
     overflow-x: auto;
     white-space: nowrap;
-    padding-bottom: 2px;
+    padding-bottom: 5px;
+    scrollbar-width: none;
   }
 
-  nav a { font-size: 9px; }
+  nav::-webkit-scrollbar {
+    display: none;
+  }
 
-  .hero { padding: 75px 0 55px; }
-  .hero h1 { font-size: clamp(45px, 13vw, 68px); }
+  nav a {
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+
+  .hero {
+    padding: 75px 0 55px;
+  }
+
+  .hero h1 {
+    font-size: clamp(45px, 13vw, 68px);
+  }
 
   .hero-side {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }
 
-  .hero-model-stage { height: 260px; }
+  .hero-model-stage {
+    height: clamp(250px, 72vw, 320px);
+    margin-bottom: 5px;
+  }
+
+  .hero-stat {
+    margin-bottom: 0;
+  }
 
   .hero-bottom {
     flex-direction: column;
@@ -672,7 +801,9 @@ footer {
     margin-top: 55px;
   }
 
-  section { padding: 75px 0; }
+  section {
+    padding: 75px 0;
+  }
 
   .section-heading {
     align-items: flex-start;
@@ -684,7 +815,7 @@ footer {
   .skills-grid,
   .projects-grid,
   .tools-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .skill-card {
@@ -692,8 +823,13 @@ footer {
     padding: 25px;
   }
 
-  .project-card { min-height: 165px; }
-  .tool-card { min-height: 205px; }
+  .project-card {
+    min-height: 165px;
+  }
+
+  .tool-card {
+    min-height: 205px;
+  }
 
   .nda-note {
     margin-top: 26px;
@@ -701,27 +837,77 @@ footer {
     font-size: 13px;
   }
 
-  .contact { padding: 85px 0; }
+  .contact {
+    padding: 85px 0;
+  }
 
   .footer-inner {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .footer-meta { text-align: left; }
+  .footer-meta {
+    text-align: left;
+  }
 }
 
-/* REDUCED MOTION */
+/* =====================================================
+   12. SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+
+  .wrap,
+  .header-inner {
+    width: calc(100% - 28px);
+  }
+
+  .hero h1 {
+    font-size: 43px;
+  }
+
+  .hero-model-stage {
+    height: 245px;
+  }
+
+  .button {
+    padding: 0 14px;
+    font-size: 10px;
+  }
+
+  .project-card h3 {
+    font-size: 22px;
+  }
+
+}
+
+/* =====================================================
+   13. REDUCED MOTION
+===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
 }
 </style>
 </head>
 
 <body>
 
-<!-- HEADER -->
+<!-- =====================================================
+     HEADER
+===================================================== -->
 
 <header>
   <div class="header-inner">
@@ -746,7 +932,9 @@ footer {
 
 <main>
 
-<!-- HERO / ABOUT -->
+<!-- =====================================================
+     HERO / ABOUT
+===================================================== -->
 
 <section id="about" class="hero">
   <div class="wrap">
@@ -819,7 +1007,9 @@ footer {
   </div>
 </section>
 
-<!-- CAPABILITIES -->
+<!-- =====================================================
+     CAPABILITIES
+===================================================== -->
 
 <section id="skills">
   <div class="wrap">
@@ -827,7 +1017,7 @@ footer {
     <div class="section-heading">
       <div>
         <div class="section-index">02 / Capabilities</div>
-        <h2>What can I do ?</h2>
+        <h2>What can I do?</h2>
       </div>
 
       <p class="section-description">
@@ -887,7 +1077,9 @@ footer {
   </div>
 </section>
 
-<!-- PROJECT EXPERIENCE -->
+<!-- =====================================================
+     PROJECT EXPERIENCE
+===================================================== -->
 
 <section id="work">
   <div class="wrap">
@@ -960,7 +1152,9 @@ footer {
   </div>
 </section>
 
-<!-- INDEPENDENT WORK -->
+<!-- =====================================================
+     INDEPENDENT WORK
+===================================================== -->
 
 <section id="tools">
   <div class="wrap">
@@ -980,13 +1174,14 @@ footer {
     <div class="tools-grid">
 
       <article class="tool-card">
-        <div class="tool-type">Blender · 3ds </div>
+        <div class="tool-type">Blender · 3ds Max</div>
         <h3>Blend Object Transfer</h3>
         <p>
           A workflow tool for transferring objects between
-          Blender and 3ds  through FBX exchange.
+          Blender and 3ds Max through FBX exchange.
         </p>
-        <a class="tool-link" href="https://beacons.ai/phatarian3d">
+        <a class="tool-link" href="https://beacons.ai/phatarian3d"
+           target="_blank" rel="noopener noreferrer">
           Explore tool ↗
         </a>
       </article>
@@ -998,7 +1193,8 @@ footer {
           Browse and manage Blender side panels directly
           in the 3D Viewport and UV Editor.
         </p>
-        <a class="tool-link" href="https://beacons.ai/phatarian3d">
+        <a class="tool-link" href="https://beacons.ai/phatarian3d"
+           target="_blank" rel="noopener noreferrer">
           Explore tool ↗
         </a>
       </article>
@@ -1010,7 +1206,8 @@ footer {
           A collection of custom utilities designed to
           streamline repetitive 3D production tasks.
         </p>
-        <a class="tool-link" href="https://beacons.ai/phatarian3d">
+        <a class="tool-link" href="https://beacons.ai/phatarian3d"
+           target="_blank" rel="noopener noreferrer">
           Explore tools ↗
         </a>
       </article>
@@ -1028,7 +1225,9 @@ footer {
   </div>
 </section>
 
-<!-- CONTACT -->
+<!-- =====================================================
+     CONTACT
+===================================================== -->
 
 <section id="contact" class="contact">
   <div class="wrap">
@@ -1057,7 +1256,9 @@ footer {
 
 </main>
 
-<!-- FOOTER -->
+<!-- =====================================================
+     FOOTER
+===================================================== -->
 
 <footer>
   <div class="wrap footer-inner">
@@ -1072,7 +1273,10 @@ footer {
   </div>
 </footer>
 
-<!-- THREE.JS IMPORTS -->
+
+<!-- =====================================================
+     THREE.JS IMPORTS
+===================================================== -->
 
 <script type="importmap">
 {
@@ -1083,7 +1287,10 @@ footer {
 }
 </script>
 
-<!-- THREE.JS MODEL SYSTEM -->
+
+<!-- =====================================================
+     THREE.JS MODEL SYSTEM
+===================================================== -->
 
 <script type="module">
 
@@ -1097,78 +1304,123 @@ import { RoomEnvironment } from
 
 
 /* =====================================================
-   01. GLOBAL SETTINGS
+   01. USER CONFIGURATION
+
+   ALL IMPORTANT 3D SETTINGS ARE HERE.
+
+   You can modify these values without editing
+   the main rendering functions.
 ===================================================== */
 
-const prefersReducedMotion = window.matchMedia(
-  "(prefers-reduced-motion: reduce)"
-);
 
-const loader = new GLTFLoader();
+/* -------------------------
+   DEVICE PERFORMANCE
+------------------------- */
 
-const textureLoader = new THREE.TextureLoader();
+const DEVICE_CONFIG = {
 
+  // Maximum pixel ratio on desktop.
+  DESKTOP_PIXEL_RATIO: 1.75,
 
-/* =====================================================
-   02. HEADER LOGO CONFIGURATION
+  // Maximum pixel ratio on mobile.
+  MOBILE_PIXEL_RATIO: 1.25,
 
-   Replace Header GLB URL here.
-   Header keeps original GLB materials.
-===================================================== */
+  // Detect mobile devices.
+  MOBILE_BREAKPOINT: 650,
 
-const LOGO_CONFIG = {
+  // Antialiasing.
+  ANTIALIAS: true,
 
-  MODEL_URL:
-    "https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
-
-  MODEL_SCALE: 1.5,
-
-  ROTATION_SPEED: 0.18,
-
-  TILT_AMOUNT: 0.035,
-
-  FLOAT_AMOUNT: 0.025,
-
-  ROTATION_X: 0,
-  ROTATION_Y: 0,
-  ROTATION_Z: 0,
-
-  PLAY_GLTF_ANIMATIONS: false
+  // Renderer power preference.
+  POWER_PREFERENCE: "low-power"
 
 };
 
 
-/* =====================================================
-   03. HERO ASSET CONFIGURATION
+/* -------------------------
+   HEADER LOGO
+------------------------- */
 
-   Replace Hero GLB and texture URLs here.
+const LOGO_CONFIG = {
 
-   BC  = Base Color
-   N   = Normal
-   ORM = AO / Roughness / Metallic
-
-   ORM channels:
-   R = Ambient Occlusion
-   G = Roughness
-   B = Metallic
-===================================================== */
-
-const HERO_ASSET_CONFIG = {
-
+  // Replace Header GLB URL here.
   MODEL_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
 
+  // Model size.
+  MODEL_SCALE: 1.5,
+
+  // Camera distance padding.
+  CAMERA_PADDING: 1.35,
+
+  // Camera field of view.
+  CAMERA_FOV: 35,
+
+  // Initial rotation in degrees.
+  ROTATION_X: 0,
+  ROTATION_Y: 0,
+  ROTATION_Z: 0,
+
+  // Continuous rotation speed.
+  ROTATION_SPEED: 0.18,
+
+  // Small automatic tilt.
+  TILT_AMOUNT: 0.035,
+
+  // Floating amplitude.
+  FLOAT_AMOUNT: 0.025,
+
+  // Floating speed.
+  FLOAT_SPEED: 0.8,
+
+  // Play GLTF animation.
+  PLAY_GLTF_ANIMATIONS: false,
+
+  // Light intensity.
+  AMBIENT_INTENSITY: 1.4,
+  KEY_INTENSITY: 3.5,
+  RIM_INTENSITY: 3.0
+
+};
+
+
+/* -------------------------
+   HERO MODEL ASSET
+------------------------- */
+
+const HERO_ASSET_CONFIG = {
+
+  // Replace Hero GLB URL here.
+  MODEL_URL:
+    "https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
+
+  // Base Color texture.
   BASE_COLOR_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_BC.png",
 
+  // Normal texture.
   NORMAL_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_N.png",
 
+  // ORM texture.
   ORM_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_ORM.png",
 
+  // Model size.
   MODEL_SCALE: 2.0,
 
+  // Camera field of view.
+  CAMERA_FOV: 35,
+
+  // Camera padding.
+  // Higher value = model appears smaller.
+  // Lower value = model appears larger.
+  CAMERA_PADDING: 1.35,
+
+  // Minimum camera distance.
+  MIN_CAMERA_DISTANCE: 1.0,
+
+  // Initial rotation in degrees.
   ROTATION_X: 0,
   ROTATION_Y: 0,
   ROTATION_Z: 0
@@ -1176,9 +1428,9 @@ const HERO_ASSET_CONFIG = {
 };
 
 
-/* =====================================================
-   04. HERO MATERIAL CONFIGURATION
-===================================================== */
+/* -------------------------
+   HERO MATERIAL
+------------------------- */
 
 const HERO_MATERIAL_CONFIG = {
 
@@ -1193,84 +1445,186 @@ const HERO_MATERIAL_CONFIG = {
 
   AO_INTENSITY: 1.0,
 
-  // Three.js UV channel:
-  // 0 = UV0 / primary UV
-  // 1 = UV1 / secondary UV
-  ORM_AO_UV_CHANNEL: 1,
+  // 0 = UV0
+  // 1 = UV1
+  //
+  // Most GLTF models use UV0 for ORM.
+  // Use UV1 only when your AO texture is
+  // specifically unwrapped on UV1.
+  ORM_AO_UV_CHANNEL: 0,
 
-  // Copy UV0 to UV1 if UV1 is missing.
-  // Disable if your AO texture uses a separate UV layout.
+  // Copy UV0 into UV1 when UV1 is missing.
   COPY_UV_TO_AO_CHANNEL_IF_MISSING: true,
 
-  // Fallback behavior
+  // Preserve original GLB material when
+  // all textures fail to load.
   FALLBACK_TO_GLTF_MATERIAL: true,
+
+  // Used when a mesh has no original material.
+  FALLBACK_COLOR: 0xD0D6D6,
 
   FALLBACK_ROUGHNESS: 0.4,
 
   FALLBACK_METALNESS: 0.5,
 
-  FALLBACK_COLOR: 0xD0D6D6,
-
-  _ANISOTROPY: true
+  // Maximum anisotropy will be obtained
+  // automatically from renderer capability.
+  USE_ANISOTROPY: true
 
 };
 
 
-/* =====================================================
-   05. HERO LIGHTING CONFIGURATION
-
-   KEY  = Main highlights
-   FILL = Shadow detail
-   RIM  = Silhouette separation
-===================================================== */
+/* -------------------------
+   HERO LIGHTING
+------------------------- */
 
 const HERO_LIGHT_CONFIG = {
 
+  // Environment reflections.
   ENVIRONMENT_INTENSITY: 0.8,
 
+  // General ambient light.
   AMBIENT_INTENSITY: 0.3,
 
+  // Main lighting.
   KEY_INTENSITY: 4.0,
+  KEY_COLOR: 0xD0D6D6,
   KEY_POSITION: [-3, 4, 5],
 
+  // Shadow detail.
   FILL_INTENSITY: 1.0,
+  FILL_COLOR: 0x77716B,
   FILL_POSITION: [4, 1, 3],
 
+  // Silhouette separation.
   RIM_INTENSITY: 5.0,
+  RIM_COLOR: 0xD0D6D6,
   RIM_POSITION: [3, 2, -4],
 
+  // Exposure.
   EXPOSURE: 1.1,
 
+  // Tone mapping.
   TONE_MAPPING: THREE.ACESFilmicToneMapping
 
 };
 
 
-/* =====================================================
-   06. HERO MOTION CONFIGURATION
-===================================================== */
+/* -------------------------
+   HERO MOTION
+------------------------- */
 
 const HERO_MOTION_CONFIG = {
 
+  // Mouse rotation range.
+  // 360 degrees = full rotation range.
+  // 180 degrees = half rotation range.
   MAX_X: THREE.MathUtils.degToRad(360),
 
   MAX_Y: THREE.MathUtils.degToRad(360),
 
-  SMOOTHING: 2,
+  // Higher = faster response.
+  // Lower = smoother/slower response.
+  SMOOTHING: 3.0,
 
-  FLOAT_AMOUNT: 0.025,
-
-  FLOAT_SPEED: 0.8,
-
+  // Automatic rotation speed.
   IDLE_ROTATION_SPEED: 0.35,
 
-  IDLE_ROTATION_AMOUNT: 0.35
+  // Automatic rotation amplitude.
+  IDLE_ROTATION_AMOUNT: 0.35,
+
+  // Floating movement.
+  FLOAT_AMOUNT: 0.025,
+
+  // Floating speed.
+  FLOAT_SPEED: 0.8,
+
+  // Mouse sensitivity.
+  MOUSE_SENSITIVITY: 1.0,
+
+  // Enable automatic rotation.
+  ENABLE_IDLE_ROTATION: true,
+
+  // Enable floating.
+  ENABLE_FLOAT: true
 
 };
 
 
 /* =====================================================
-   07. SHARED ENVIRONMENT
+   02. GLOBAL SYSTEM
+===================================================== */
+
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+);
+
+const loader = new GLTFLoader();
+
+const textureLoader = new THREE.TextureLoader();
+
+const isMobile = () =>
+  window.innerWidth <= DEVICE_CONFIG.MOBILE_BREAKPOINT;
+
+const getPixelRatio = () => {
+
+  const limit = isMobile()
+    ? DEVICE_CONFIG.MOBILE_PIXEL_RATIO
+    : DEVICE_CONFIG.DESKTOP_PIXEL_RATIO;
+
+  return Math.min(
+    window.devicePixelRatio || 1,
+    limit
+  );
+
+};
+
+
+/* =====================================================
+   03. RENDERER CREATION
+===================================================== */
+
+function createRenderer(container) {
+
+  const renderer = new THREE.WebGLRenderer({
+
+    alpha: true,
+
+    antialias: DEVICE_CONFIG.ANTIALIAS,
+
+    powerPreference: DEVICE_CONFIG.POWER_PREFERENCE
+
+  });
+
+  renderer.setPixelRatio(getPixelRatio());
+
+  renderer.setSize(
+    container.clientWidth,
+    container.clientHeight,
+    false
+  );
+
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  renderer.setClearColor(0x090909, 0);
+
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+  renderer.toneMappingExposure = 1.1;
+
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  renderer.domElement.style.display = "block";
+
+  container.appendChild(renderer.domElement);
+
+  return renderer;
+
+}
+
+
+/* =====================================================
+   04. SHARED ENVIRONMENT
 ===================================================== */
 
 function createEnvironment(renderer, scene) {
@@ -1290,14 +1644,18 @@ function createEnvironment(renderer, scene) {
 
   pmrem.dispose();
 
+  return renderTarget;
+
 }
 
 
 /* =====================================================
-   08. MODEL CENTERING
+   05. MODEL PREPARATION
 ===================================================== */
 
 function prepareModel(model, scale) {
+
+  model.updateMatrixWorld(true);
 
   const bounds = new THREE.Box3().setFromObject(model);
 
@@ -1319,7 +1677,11 @@ function prepareModel(model, scale) {
     !Number.isFinite(maxDimension) ||
     maxDimension <= 0
   ) {
-    throw new Error("Invalid GLB model dimensions.");
+
+    throw new Error(
+      "Invalid GLB model dimensions."
+    );
+
   }
 
   model.position.sub(center);
@@ -1330,35 +1692,176 @@ function prepareModel(model, scale) {
 
   model.rotation.order = "XYZ";
 
+  model.updateMatrixWorld(true);
+
   return model;
 
 }
 
 
 /* =====================================================
-   09. TEXTURE LOADING
+   06. CAMERA AUTO-FIT
 
-   Failed texture returns null.
-   Other textures continue loading.
+   IMPORTANT MOBILE FIX.
+
+   Calculate camera distance from:
+   - Model bounding sphere.
+   - Camera FOV.
+   - Current aspect ratio.
+   - User camera padding.
+
+   This prevents clipping and maintains
+   the original model proportions.
 ===================================================== */
 
-function loadHeroTexture(url, colorSpace, name) {
+function fitCamera(
+  camera,
+  model,
+  container,
+  padding = 1.35,
+  minimumDistance = 1
+) {
+
+  if (!model) return;
+
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  if (!width || !height) return;
+
+  camera.aspect = width / height;
+
+  camera.updateProjectionMatrix();
+
+  model.updateMatrixWorld(true);
+
+  const bounds = new THREE.Box3().setFromObject(model);
+
+  const sphere = bounds.getBoundingSphere(
+    new THREE.Sphere()
+  );
+
+  const radius = Math.max(
+    sphere.radius,
+    0.001
+  );
+
+  const verticalFov = THREE.MathUtils.degToRad(
+    camera.fov
+  );
+
+  const horizontalFov = 2 * Math.atan(
+    Math.tan(verticalFov / 2) * camera.aspect
+  );
+
+  const limitingFov = Math.min(
+    verticalFov,
+    horizontalFov
+  );
+
+  const distance = Math.max(
+    radius / Math.sin(limitingFov / 2) * padding,
+    minimumDistance
+  );
+
+  camera.position.set(
+    0,
+    0,
+    distance
+  );
+
+  camera.near = Math.max(
+    0.01,
+    distance - radius * 3
+  );
+
+  camera.far = Math.max(
+    100,
+    distance + radius * 5
+  );
+
+  camera.lookAt(0, 0, 0);
+
+  camera.updateProjectionMatrix();
+
+}
+
+
+/* =====================================================
+   07. RESIZE HANDLER
+===================================================== */
+
+function resizeRenderer(
+  renderer,
+  camera,
+  container,
+  model,
+  padding,
+  minDistance
+) {
+
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  if (!width || !height) return;
+
+  renderer.setPixelRatio(getPixelRatio());
+
+  renderer.setSize(
+    width,
+    height,
+    false
+  );
+
+  camera.aspect = width / height;
+
+  camera.updateProjectionMatrix();
+
+  if (model) {
+
+    fitCamera(
+      camera,
+      model,
+      container,
+      padding,
+      minDistance
+    );
+
+    renderer.render(
+      model.parent,
+      camera
+    );
+
+  }
+
+}
+
+
+/* =====================================================
+   08. TEXTURE LOADER
+===================================================== */
+
+function loadHeroTexture(
+  url,
+  colorSpace,
+  name
+) {
 
   if (!url) {
     return Promise.resolve(null);
   }
 
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
 
     textureLoader.load(
 
       url,
 
-      function(texture) {
+      texture => {
 
         texture.colorSpace = colorSpace;
 
-        // GLTF UV orientation
+        // GLTF texture orientation.
         texture.flipY = false;
 
         texture.wrapS = THREE.RepeatWrapping;
@@ -1366,8 +1869,11 @@ function loadHeroTexture(url, colorSpace, name) {
 
         texture.generateMipmaps = true;
 
-        texture.minFilter = THREE.LinearMipmapLinearFilter;
-        texture.magFilter = THREE.LinearFilter;
+        texture.minFilter =
+          THREE.LinearMipmapLinearFilter;
+
+        texture.magFilter =
+          THREE.LinearFilter;
 
         resolve(texture);
 
@@ -1375,10 +1881,10 @@ function loadHeroTexture(url, colorSpace, name) {
 
       undefined,
 
-      function(error) {
+      error => {
 
         console.warn(
-          "Hero texture loading failed:",
+          "Texture loading failed:",
           name,
           url,
           error
@@ -1396,12 +1902,12 @@ function loadHeroTexture(url, colorSpace, name) {
 
 
 /* =====================================================
-   10. LOAD HERO PBR TEXTURES
+   09. LOAD HERO PBR TEXTURES
 ===================================================== */
 
 async function loadHeroTextures(renderer) {
 
-  const results = await Promise.all([
+  const [baseColor, normal, orm] = await Promise.all([
 
     HERO_MATERIAL_CONFIG.USE_BASE_COLOR
       ? loadHeroTexture(
@@ -1429,17 +1935,17 @@ async function loadHeroTextures(renderer) {
 
   ]);
 
-  const [baseColor, normal, orm] = results;
-
-  const anisotropy =
-    HERO_MATERIAL_CONFIG.MAX_ANISOTROPY
-      ? renderer.capabilities.getMaxAnisotropy()
-      : 1;
+  const maxAnisotropy = HERO_MATERIAL_CONFIG.USE_ANISOTROPY
+    ? renderer.capabilities.getMaxAnisotropy()
+    : 1;
 
   [baseColor, normal, orm].forEach(texture => {
 
     if (texture) {
-      texture.anisotropy = anisotropy;
+      texture.anisotropy = Math.min(
+        maxAnisotropy,
+        isMobile() ? 4 : 8
+      );
     }
 
   });
@@ -1454,27 +1960,41 @@ async function loadHeroTextures(renderer) {
 
 
 /* =====================================================
-   11. APPLY HERO TEXTURES
+   10. APPLY HERO PBR MATERIALS
 
-   Fallback:
-   - All maps missing: preserve original GLB material.
-   - Some maps missing: apply only successful maps.
-   - No replacement of original material when no
-     textures are available.
+   ORM:
+   R = Ambient Occlusion
+   G = Roughness
+   B = Metallic
+
+   AO and ORM maps use separate texture instances
+   if AO needs a different UV channel.
 ===================================================== */
 
 function applyHeroTextures(model, textures) {
 
-  let materialCount = 0;
+  const hasAnyTexture = Boolean(
+    textures.baseColor ||
+    textures.normal ||
+    textures.orm
+  );
 
-  const hasAnyTexture =
-    Boolean(
-      textures.baseColor ||
-      textures.normal ||
-      textures.orm
+  if (
+    !hasAnyTexture &&
+    HERO_MATERIAL_CONFIG.FALLBACK_TO_GLTF_MATERIAL
+  ) {
+
+    console.warn(
+      "All textures unavailable. Original GLB materials preserved."
     );
 
-  model.traverse(function(object) {
+    return;
+
+  }
+
+  let materialCount = 0;
+
+  model.traverse(object => {
 
     if (!object.isMesh || !object.geometry) return;
 
@@ -1482,28 +2002,24 @@ function applyHeroTextures(model, textures) {
       ? object.material
       : [object.material];
 
-    // Complete fallback: preserve original GLB material.
-    if (
-      !hasAnyTexture &&
-      HERO_MATERIAL_CONFIG.FALLBACK_TO_GLTF_MATERIAL
-    ) {
-      return;
-    }
-
     const updatedMaterials = originalMaterials.map(original => {
 
       const material = original
         ? original.clone()
-        : new THREE.MeshStandardMaterial();
+        : new THREE.MeshStandardMaterial({
+            color: HERO_MATERIAL_CONFIG.FALLBACK_COLOR,
+            roughness: HERO_MATERIAL_CONFIG.FALLBACK_ROUGHNESS,
+            metalness: HERO_MATERIAL_CONFIG.FALLBACK_METALNESS
+          });
 
-      // Base Color
       if (textures.baseColor) {
 
         material.map = textures.baseColor;
 
+        material.color.set(0xffffff);
+
       }
 
-      // Normal
       if (textures.normal) {
 
         material.normalMap = textures.normal;
@@ -1515,22 +2031,25 @@ function applyHeroTextures(model, textures) {
 
       }
 
-      // ORM
       if (textures.orm) {
 
-        material.aoMap = textures.orm;
-
+        // Roughness and metallic use UV0.
         material.roughnessMap = textures.orm;
 
         material.metalnessMap = textures.orm;
 
+        // AO can use a separate UV channel.
+        const aoTexture = textures.orm.clone();
+
+        aoTexture.channel =
+          HERO_MATERIAL_CONFIG.ORM_AO_UV_CHANNEL;
+
+        material.aoMap = aoTexture;
+
         material.aoMapIntensity =
           HERO_MATERIAL_CONFIG.AO_INTENSITY;
 
-        material.aoMap.channel =
-          HERO_MATERIAL_CONFIG.ORM_AO_UV_CHANNEL;
-
-        // Ensure UV1 exists for AO map.
+        // Ensure UV1 exists if required.
         if (
           HERO_MATERIAL_CONFIG.ORM_AO_UV_CHANNEL === 1 &&
           HERO_MATERIAL_CONFIG.COPY_UV_TO_AO_CHANNEL_IF_MISSING &&
@@ -1540,7 +2059,7 @@ function applyHeroTextures(model, textures) {
 
           object.geometry.setAttribute(
             "uv1",
-            object.geometry.attributes.uv
+            object.geometry.attributes.uv.clone()
           );
 
         }
@@ -1561,37 +2080,28 @@ function applyHeroTextures(model, textures) {
 
   });
 
-  if (!hasAnyTexture) {
-
-    console.warn(
-      "Hero fallback active: Original GLB materials preserved."
-    );
-
-  } else {
-
-    console.log(
-      "Hero PBR textures applied:",
-      materialCount,
-      "materials."
-    );
-
-  }
+  console.log(
+    "Hero PBR materials applied:",
+    materialCount
+  );
 
 }
 
 
 /* =====================================================
-   12. HERO LIGHTING
+   11. HERO LIGHTING
 ===================================================== */
 
 function createHeroLighting(renderer, scene) {
 
-  createEnvironment(renderer, scene);
+  const environmentTarget = createEnvironment(
+    renderer,
+    scene
+  );
 
   scene.environmentIntensity =
     HERO_LIGHT_CONFIG.ENVIRONMENT_INTENSITY;
 
-  // Ambient
   const ambient = new THREE.AmbientLight(
     0x77716B,
     HERO_LIGHT_CONFIG.AMBIENT_INTENSITY
@@ -1599,9 +2109,8 @@ function createHeroLighting(renderer, scene) {
 
   scene.add(ambient);
 
-  // Key
   const keyLight = new THREE.DirectionalLight(
-    0xD0D6D6,
+    HERO_LIGHT_CONFIG.KEY_COLOR,
     HERO_LIGHT_CONFIG.KEY_INTENSITY
   );
 
@@ -1611,9 +2120,8 @@ function createHeroLighting(renderer, scene) {
 
   scene.add(keyLight);
 
-  // Fill
   const fillLight = new THREE.DirectionalLight(
-    0x77716B,
+    HERO_LIGHT_CONFIG.FILL_COLOR,
     HERO_LIGHT_CONFIG.FILL_INTENSITY
   );
 
@@ -1623,9 +2131,8 @@ function createHeroLighting(renderer, scene) {
 
   scene.add(fillLight);
 
-  // Rim
   const rimLight = new THREE.DirectionalLight(
-    0xD0D6D6,
+    HERO_LIGHT_CONFIG.RIM_COLOR,
     HERO_LIGHT_CONFIG.RIM_INTENSITY
   );
 
@@ -1641,74 +2148,66 @@ function createHeroLighting(renderer, scene) {
   renderer.toneMappingExposure =
     HERO_LIGHT_CONFIG.EXPOSURE;
 
+  return environmentTarget;
+
 }
 
 
 /* =====================================================
-   13. HEADER LOGO
+   12. HEADER LOGO
 ===================================================== */
 
 function initializeHeaderLogo() {
 
-  const container = document.getElementById("logoStage");
+  const container = document.getElementById(
+    "logoStage"
+  );
 
   if (!container) return;
 
-  const fallback = container.querySelector(".logo-fallback");
+  const fallback = container.querySelector(
+    ".logo-fallback"
+  );
 
   let renderer;
   let logo = null;
   let mixer = null;
   let animationFrame = null;
   let active = false;
+  let disposed = false;
 
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(
-    35,
+    LOGO_CONFIG.CAMERA_FOV,
     1,
-    0.1,
+    0.01,
     100
   );
 
-  camera.position.set(0, 0, 5);
+  const clock = new THREE.Clock();
+
+  let environmentTarget = null;
 
   try {
 
-    renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "low-power"
-    });
+    renderer = createRenderer(container);
 
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 2)
+    environmentTarget = createEnvironment(
+      renderer,
+      scene
     );
-
-    renderer.setSize(
-      container.clientWidth,
-      container.clientHeight
-    );
-
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-
-    renderer.toneMappingExposure = 1.1;
-
-    renderer.setClearColor(0x090909, 0);
-
-    container.appendChild(renderer.domElement);
-
-    createEnvironment(renderer, scene);
 
     scene.add(
-      new THREE.AmbientLight(0x77716B, 1.4)
+      new THREE.AmbientLight(
+        0x77716B,
+        LOGO_CONFIG.AMBIENT_INTENSITY
+      )
     );
 
     const keyLight = new THREE.DirectionalLight(
       0xD0D6D6,
-      3.5
+      LOGO_CONFIG.KEY_INTENSITY
     );
 
     keyLight.position.set(-3, 4, 5);
@@ -1717,76 +2216,84 @@ function initializeHeaderLogo() {
 
     const rimLight = new THREE.DirectionalLight(
       0x77716B,
-      3
+      LOGO_CONFIG.RIM_INTENSITY
     );
 
     rimLight.position.set(3, 1, -4);
 
     scene.add(rimLight);
 
-    const clock = new THREE.Clock();
+  } catch(error) {
 
-    loader.load(
+    console.error(
+      "Header renderer initialization failed:",
+      error
+    );
 
-      LOGO_CONFIG.MODEL_URL,
+    fallback.style.display = "grid";
 
-      function(gltf) {
+    return;
 
-        try {
+  }
 
-          logo = prepareModel(
-            gltf.scene,
-            LOGO_CONFIG.MODEL_SCALE
-          );
+  loader.load(
 
-          logo.rotation.set(
-            THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_X),
-            THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_Y),
-            THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_Z)
-          );
+    LOGO_CONFIG.MODEL_URL,
 
-          scene.add(logo);
+    gltf => {
 
-          if (
-            LOGO_CONFIG.PLAY_GLTF_ANIMATIONS &&
-            gltf.animations.length > 0
-          ) {
+      if (disposed) return;
 
-            mixer = new THREE.AnimationMixer(logo);
+      try {
 
-            mixer.clipAction(
-              gltf.animations[0]
-            ).play();
+        logo = prepareModel(
+          gltf.scene,
+          LOGO_CONFIG.MODEL_SCALE
+        );
 
-          }
+        logo.rotation.set(
+          THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_X),
+          THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_Y),
+          THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_Z)
+        );
 
-          fallback.style.display = "none";
+        scene.add(logo);
 
-          active = true;
+        fitCamera(
+          camera,
+          logo,
+          container,
+          LOGO_CONFIG.CAMERA_PADDING,
+          0.5
+        );
 
-          clock.start();
+        if (
+          LOGO_CONFIG.PLAY_GLTF_ANIMATIONS &&
+          gltf.animations.length > 0
+        ) {
 
-          animate();
+          mixer = new THREE.AnimationMixer(logo);
 
-        } catch(error) {
-
-          console.error(
-            "Header model setup failed:",
-            error
-          );
-
-          fallback.style.display = "grid";
+          mixer.clipAction(
+            gltf.animations[0]
+          ).play();
 
         }
 
-      },
+        fallback.style.display = "none";
 
-      undefined,
+        active = true;
 
-      function(error) {
+        clock.start();
+
+        resize();
+
+        animate();
+
+      } catch(error) {
 
         console.error(
-          "Header GLB loading failed:",
+          "Header model setup failed:",
           error
         );
 
@@ -1794,111 +2301,117 @@ function initializeHeaderLogo() {
 
       }
 
-    );
+    },
 
-    function animate() {
+    undefined,
 
-      if (!active || !logo) return;
+    error => {
 
-      animationFrame = requestAnimationFrame(animate);
-
-      const delta = Math.min(
-        clock.getDelta(),
-        0.05
+      console.error(
+        "Header GLB loading failed:",
+        error
       );
 
-      const time = clock.elapsedTime;
-
-      if (!prefersReducedMotion.matches) {
-
-        logo.rotation.y +=
-          LOGO_CONFIG.ROTATION_SPEED * delta;
-
-        logo.rotation.x =
-          THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_X) +
-          Math.sin(time * 0.55) *
-          LOGO_CONFIG.TILT_AMOUNT;
-
-        logo.position.y =
-          Math.sin(time * 0.8) *
-          LOGO_CONFIG.FLOAT_AMOUNT;
-
-      }
-
-      if (mixer) mixer.update(delta);
-
-      renderer.render(scene, camera);
+      fallback.style.display = "grid";
 
     }
 
-    function resizeLogo() {
+  );
 
-      if (!renderer) return;
 
-      const width = container.clientWidth;
-      const height = container.clientHeight;
+  function resize() {
 
-      if (!width || !height) return;
+    if (!renderer) return;
 
-      renderer.setSize(width, height);
+    resizeRenderer(
+      renderer,
+      camera,
+      container,
+      logo,
+      LOGO_CONFIG.CAMERA_PADDING,
+      0.5
+    );
 
-      camera.aspect = width / height;
+  }
 
-      camera.updateProjectionMatrix();
 
-      if (logo) renderer.render(scene, camera);
+  const resizeObserver = new ResizeObserver(resize);
+
+  resizeObserver.observe(container);
+
+
+  function animate() {
+
+    if (!active || !logo || disposed) return;
+
+    animationFrame = requestAnimationFrame(animate);
+
+    const delta = Math.min(
+      clock.getDelta(),
+      0.05
+    );
+
+    const time = clock.elapsedTime;
+
+    if (!prefersReducedMotion.matches) {
+
+      logo.rotation.y +=
+        LOGO_CONFIG.ROTATION_SPEED * delta;
+
+      logo.rotation.x =
+        THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_X) +
+        Math.sin(time * 0.55) *
+        LOGO_CONFIG.TILT_AMOUNT;
+
+      logo.position.y =
+        Math.sin(time * LOGO_CONFIG.FLOAT_SPEED) *
+        LOGO_CONFIG.FLOAT_AMOUNT;
 
     }
 
-    const resizeObserver = new ResizeObserver(resizeLogo);
+    if (mixer) {
+      mixer.update(delta);
+    }
 
-    resizeObserver.observe(container);
+    renderer.render(scene, camera);
 
-    document.addEventListener(
-      "visibilitychange",
-      function() {
+  }
 
-        if (document.hidden) {
 
-          active = false;
+  document.addEventListener(
+    "visibilitychange",
+    function() {
 
-          if (animationFrame !== null) {
+      if (document.hidden) {
 
-            cancelAnimationFrame(animationFrame);
+        active = false;
 
-            animationFrame = null;
+        if (animationFrame !== null) {
 
-          }
+          cancelAnimationFrame(animationFrame);
 
-        } else if (logo) {
-
-          active = true;
-
-          clock.start();
-
-          animate();
+          animationFrame = null;
 
         }
 
+      } else if (logo && !disposed) {
+
+        active = true;
+
+        clock.start();
+
+        animate();
+
       }
-    );
 
-  } catch(error) {
-
-    console.error(
-      "Header 3D initialization failed:",
-      error
-    );
-
-    fallback.style.display = "grid";
-
-  }
+    }
+  );
 
 }
 
 
 /* =====================================================
-   14. HERO INTERACTIVE 3D MODEL
+   13. HERO INTERACTIVE 3D MODEL
 ===================================================== */
 
 function initializeHeroModel() {
@@ -1912,33 +2425,51 @@ function initializeHeroModel() {
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(
-    35,
+    HERO_ASSET_CONFIG.CAMERA_FOV,
     1,
-    0.1,
+    0.01,
     100
   );
 
-  camera.position.set(0, 0, 3.5);
-
   let renderer;
+  let model = null;
+  let frame = null;
+  let active = false;
+  let disposed = false;
+
+  let environmentTarget = null;
+
+  const clock = new THREE.Clock();
+
+  const baseRotation = new THREE.Vector3(
+    THREE.MathUtils.degToRad(
+      HERO_ASSET_CONFIG.ROTATION_X
+    ),
+    THREE.MathUtils.degToRad(
+      HERO_ASSET_CONFIG.ROTATION_Y
+    ),
+    THREE.MathUtils.degToRad(
+      HERO_ASSET_CONFIG.ROTATION_Z
+    )
+  );
+
+  const targetRotation = new THREE.Vector2(0, 0);
+
+  const currentRotation = new THREE.Vector2(0, 0);
+
+
+  /* -------------------------
+     RENDERER
+  ------------------------- */
 
   try {
 
-    renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "low-power"
-    });
+    renderer = createRenderer(container);
 
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 2)
+    environmentTarget = createHeroLighting(
+      renderer,
+      scene
     );
-
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-    renderer.setClearColor(0x090909, 0);
-
-    container.appendChild(renderer.domElement);
 
   } catch(error) {
 
@@ -1951,32 +2482,14 @@ function initializeHeroModel() {
 
   }
 
-  // Lighting
-  createHeroLighting(renderer, scene);
 
-  // Model state
-  let model = null;
-
-  let baseX = 0;
-  let baseY = 0;
-  let baseZ = 0;
-
-  let targetX = 0;
-  let targetY = 0;
-
-  let currentX = 0;
-  let currentY = 0;
-
-  let frame = null;
-  let active = false;
-
-  const clock = new THREE.Clock();
-
-  /* MOUSE TRACKING */
+  /* -------------------------
+     MOUSE TRACKING
+  ------------------------- */
 
   container.addEventListener(
     "pointermove",
-    function(event) {
+    event => {
 
       if (
         event.pointerType !== "mouse" &&
@@ -1997,41 +2510,53 @@ function initializeHeroModel() {
         (event.clientY - rect.top) / rect.height
       ) * 2 - 1;
 
-      targetY = x * HERO_MOTION_CONFIG.MAX_Y;
+      const sensitivity =
+        HERO_MOTION_CONFIG.MOUSE_SENSITIVITY;
 
-      targetX = -y * HERO_MOTION_CONFIG.MAX_X;
+      targetRotation.y =
+        x *
+        HERO_MOTION_CONFIG.MAX_Y *
+        sensitivity;
+
+      targetRotation.x =
+        -y *
+        HERO_MOTION_CONFIG.MAX_X *
+        sensitivity;
 
     }
   );
 
-  /* RESET ON POINTER LEAVE */
+
+  /* -------------------------
+     RESET ON POINTER LEAVE
+  ------------------------- */
 
   container.addEventListener(
     "pointerleave",
-    function() {
+    () => {
 
-      targetX = 0;
-      targetY = 0;
+      targetRotation.set(0, 0);
 
     }
   );
 
-  /* RESIZE */
+
+  /* -------------------------
+     RESIZE
+  ------------------------- */
 
   function resize() {
 
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    if (!renderer) return;
 
-    if (!width || !height) return;
-
-    renderer.setSize(width, height);
-
-    camera.aspect = width / height;
-
-    camera.updateProjectionMatrix();
-
-    if (model) renderer.render(scene, camera);
+    resizeRenderer(
+      renderer,
+      camera,
+      container,
+      model,
+      HERO_ASSET_CONFIG.CAMERA_PADDING,
+      HERO_ASSET_CONFIG.MIN_CAMERA_DISTANCE
+    );
 
   }
 
@@ -2041,60 +2566,67 @@ function initializeHeroModel() {
 
   resize();
 
-  /* LOAD MODEL AND TEXTURES */
+
+  /* -------------------------
+     LOAD HERO MODEL
+  ------------------------- */
 
   async function loadHero() {
 
     try {
 
-      // Load GLB first.
-      const gltf = await new Promise((resolve, reject) => {
+      const gltf = await new Promise(
+        (resolve, reject) => {
 
-        loader.load(
-          HERO_ASSET_CONFIG.MODEL_URL,
-          resolve,
-          undefined,
-          reject
-        );
+          loader.load(
+            HERO_ASSET_CONFIG.MODEL_URL,
+            resolve,
+            undefined,
+            reject
+          );
 
-      });
+        }
+      );
+
+      if (disposed) return;
 
       model = prepareModel(
         gltf.scene,
         HERO_ASSET_CONFIG.MODEL_SCALE
       );
 
-      baseX = THREE.MathUtils.degToRad(
-        HERO_ASSET_CONFIG.ROTATION_X
-      );
-
-      baseY = THREE.MathUtils.degToRad(
-        HERO_ASSET_CONFIG.ROTATION_Y
-      );
-
-      baseZ = THREE.MathUtils.degToRad(
-        HERO_ASSET_CONFIG.ROTATION_Z
-      );
-
       model.rotation.set(
-        baseX,
-        baseY,
-        baseZ
+        baseRotation.x,
+        baseRotation.y,
+        baseRotation.z
       );
 
-      // Add model before loading textures.
-      // Original GLB materials remain visible during loading.
       scene.add(model);
+
+      // Fit camera immediately using original GLB.
+      fitCamera(
+        camera,
+        model,
+        container,
+        HERO_ASSET_CONFIG.CAMERA_PADDING,
+        HERO_ASSET_CONFIG.MIN_CAMERA_DISTANCE
+      );
 
       renderer.render(scene, camera);
 
-      // Load each texture independently.
+      // Load textures independently.
       const textures = await loadHeroTextures(renderer);
 
-      // Apply successful maps only.
+      if (disposed) return;
+
+      // Apply only successfully loaded textures.
       applyHeroTextures(model, textures);
 
-      console.log("Hero model loaded successfully.");
+      console.log(
+        "Hero model and textures initialized."
+      );
+
+      resize();
 
       active = true;
 
@@ -2117,11 +2649,14 @@ function initializeHeroModel() {
 
   loadHero();
 
-  /* ANIMATION LOOP */
+
+  /* -------------------------
+     ANIMATION LOOP
+  ------------------------- */
 
   function animate() {
 
-    if (!active || !model) return;
+    if (!active || !model || disposed) return;
 
     frame = requestAnimationFrame(animate);
 
@@ -2134,49 +2669,57 @@ function initializeHeroModel() {
 
     if (!prefersReducedMotion.matches) {
 
+      // Exponential smoothing.
+      // Frame-rate independent interpolation.
       const damping = 1 - Math.exp(
         -HERO_MOTION_CONFIG.SMOOTHING * delta
       );
 
-      // Smooth mouse rotation
-      currentX = THREE.MathUtils.lerp(
-        currentX,
-        baseX + targetX,
+      currentRotation.x = THREE.MathUtils.lerp(
+        currentRotation.x,
+        targetRotation.x,
         damping
       );
 
-      currentY = THREE.MathUtils.lerp(
-        currentY,
-        baseY + targetY,
+      currentRotation.y = THREE.MathUtils.lerp(
+        currentRotation.y,
+        targetRotation.y,
         damping
       );
 
-      // Idle rotation
+      // Idle rotation.
       const idleRotation =
-        Math.sin(
-          time * HERO_MOTION_CONFIG.IDLE_ROTATION_SPEED
-        ) *
-        HERO_MOTION_CONFIG.IDLE_ROTATION_AMOUNT;
+        HERO_MOTION_CONFIG.ENABLE_IDLE_ROTATION
+          ? Math.sin(
+              time * HERO_MOTION_CONFIG.IDLE_ROTATION_SPEED
+            ) * HERO_MOTION_CONFIG.IDLE_ROTATION_AMOUNT
+          : 0;
 
-      model.rotation.x = currentX;
+      model.rotation.x =
+        baseRotation.x + currentRotation.x;
 
-      model.rotation.y = currentY + idleRotation;
+      model.rotation.y =
+        baseRotation.y + currentRotation.y + idleRotation;
 
-      model.rotation.z = baseZ;
+      model.rotation.z =
+        baseRotation.z;
 
-      // Floating
-      model.position.y =
-        Math.sin(
-          time * HERO_MOTION_CONFIG.FLOAT_SPEED
-        ) *
-        HERO_MOTION_CONFIG.FLOAT_AMOUNT;
+      // Floating.
+      if (HERO_MOTION_CONFIG.ENABLE_FLOAT) {
+
+        model.position.y =
+          Math.sin(
+            time * HERO_MOTION_CONFIG.FLOAT_SPEED
+          ) * HERO_MOTION_CONFIG.FLOAT_AMOUNT;
+
+      }
 
     } else {
 
       model.rotation.set(
-        baseX,
-        baseY,
-        baseZ
+        baseRotation.x,
+        baseRotation.y,
+        baseRotation.z
       );
 
       model.position.y = 0;
@@ -2187,44 +2730,46 @@ function initializeHeroModel() {
 
   }
 
-  /* REDUCED MOTION CHANGE */
+
+  /* -------------------------
+     REDUCED MOTION
+  ------------------------- */
 
   prefersReducedMotion.addEventListener(
     "change",
-    function() {
+    () => {
 
-      if (model && active) {
+      if (!model || !active) return;
 
-        if (prefersReducedMotion.matches) {
+      if (prefersReducedMotion.matches) {
 
-          targetX = 0;
-          targetY = 0;
+        targetRotation.set(0, 0);
 
-          currentX = baseX;
-          currentY = baseY;
+        currentRotation.set(0, 0);
 
-          model.rotation.set(
-            baseX,
-            baseY,
-            baseZ
-          );
+        model.rotation.set(
+          baseRotation.x,
+          baseRotation.y,
+          baseRotation.z
+        );
 
-          model.position.y = 0;
-
-        }
-
-        renderer.render(scene, camera);
+        model.position.y = 0;
 
       }
+
+      renderer.render(scene, camera);
 
     }
   );
 
-  /* PAGE VISIBILITY */
+
+  /* -------------------------
+     PAGE VISIBILITY
+  ------------------------- */
 
   document.addEventListener(
     "visibilitychange",
-    function() {
+    () => {
 
       if (document.hidden) {
 
@@ -2238,7 +2783,7 @@ function initializeHeroModel() {
 
         }
 
-      } else if (model) {
+      } else if (model && !disposed) {
 
         active = true;
 
@@ -2255,7 +2800,7 @@ function initializeHeroModel() {
 
 
 /* =====================================================
-   15. INITIALIZE
+   14. INITIALIZE
 ===================================================== */
 
 initializeHeaderLogo();
