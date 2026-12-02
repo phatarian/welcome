@@ -184,7 +184,7 @@ nav a:hover { opacity: 1; }
 }
 
 .hero h1 {
-  max-width: 850px;
+  -width: 850px;
   margin: 22px 0 28px;
   font-size: clamp(48px, 8vw, 100px);
   line-height: .98;
@@ -195,7 +195,7 @@ nav a:hover { opacity: 1; }
 }
 
 .hero-copy {
-  max-width: 620px;
+  -width: 620px;
   color: var(--highlight);
   opacity: .82;
   font-size: clamp(15px, 1.7vw, 18px);
@@ -297,7 +297,7 @@ nav a:hover { opacity: 1; }
 /* CAPABILITIES */
 
 .section-description {
-  max-width: 390px;
+  -width: 390px;
   color: var(--highlight);
   opacity: .72;
   font-size: 13px;
@@ -544,7 +544,7 @@ nav a:hover { opacity: 1; }
 }
 
 .contact h2 {
-  max-width: 750px;
+  -width: 750px;
   margin: 15px auto 20px;
   font-size: clamp(42px, 7vw, 78px);
   line-height: 1;
@@ -554,7 +554,7 @@ nav a:hover { opacity: 1; }
 }
 
 .contact p {
-  max-width: 520px;
+  -width: 520px;
   margin: 0 auto;
   color: var(--highlight);
   opacity: .75;
@@ -593,7 +593,7 @@ footer {
 
 /* RESPONSIVE */
 
-@media (max-width: 900px) {
+@media (-width: 900px) {
   nav { gap: 16px; }
   nav a { font-size: 10px; }
 
@@ -621,7 +621,7 @@ footer {
   .tools-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 650px) {
+@media (-width: 650px) {
   .wrap,
   .header-inner {
     width: calc(100% - 36px);
@@ -980,11 +980,11 @@ footer {
     <div class="tools-grid">
 
       <article class="tool-card">
-        <div class="tool-type">Blender · 3ds Max</div>
-        <h3>MaxBlend Object Transfer</h3>
+        <div class="tool-type">Blender · 3ds </div>
+        <h3>Blend Object Transfer</h3>
         <p>
           A workflow tool for transferring objects between
-          Blender and 3ds Max through FBX exchange.
+          Blender and 3ds  through FBX exchange.
         </p>
         <a class="tool-link" href="https://beacons.ai/phatarian3d">
           Explore tool ↗
@@ -1211,7 +1211,7 @@ const HERO_MATERIAL_CONFIG = {
 
   FALLBACK_COLOR: 0xD0D6D6,
 
-  MAX_ANISOTROPY: true
+  _ANISOTROPY: true
 
 };
 
@@ -1252,9 +1252,9 @@ const HERO_LIGHT_CONFIG = {
 
 const HERO_MOTION_CONFIG = {
 
-  MAX_X: THREE.MathUtils.degToRad(180),
+  MAX_X: THREE.MathUtils.degToRad(45),
 
-  MAX_Y: THREE.MathUtils.degToRad(180),
+  MAX_Y: THREE.MathUtils.degToRad(45),
 
   SMOOTHING: 5,
 
