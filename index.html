@@ -1081,7 +1081,7 @@ function initializeHeroModel() {
     0.1,
     100
   );
-  camera.position.set(0, 0, 4.5);
+  camera.position.set(0, 0, 3.5);
   /* RENDERER */
   let renderer;
   try {
@@ -1122,11 +1122,13 @@ function initializeHeroModel() {
   scene.add(rimLight);
   /* ROTATION SETTINGS */
   const SETTINGS = {
-    MAX_X: THREE.MathUtils.degToRad(10),
-    MAX_Y: THREE.MathUtils.degToRad(15),
+    MAX_X: THREE.MathUtils.degToRad(25),
+    MAX_Y: THREE.MathUtils.degToRad(35),
     SMOOTHING: 7,
     FLOAT_AMOUNT: 0.025,
-    FLOAT_SPEED: 0.8
+    FLOAT_SPEED: 0.8,
+    IDLE_ROTATION_SPEED: 0.35,
+    IDLE_ROTATION_AMOUNT: 0.35
   };
   /* MODEL STATE */
   let model = null;
@@ -1188,6 +1190,7 @@ function initializeHeroModel() {
     function(gltf) {
       try {
         model = prepareModel(gltf.scene);
+        model.scale.multiplyScalar(1.25);
         baseX = THREE.MathUtils.degToRad(
           LOGO_CONFIG.ROTATION_X
         );
