@@ -22,6 +22,11 @@
 
   --max: 1180px;
   --header-height: 76px;
+
+  /* CORNER RADIUS CONFIGURATION */
+  --radius-large: 32px;
+  --radius-medium: 24px;
+  --radius-small: 100px;
 }
 
 * {
@@ -150,6 +155,7 @@ header {
   overflow: hidden;
   display: grid;
   place-items: center;
+  border-radius: var(--radius-small);
 }
 
 .logo-stage canvas {
@@ -256,6 +262,7 @@ nav a:hover {
   min-height: 46px;
   padding: 0 20px;
   border: 1px solid var(--specular);
+  border-radius: var(--radius-small);
   color: var(--highlight);
   font-size: 11px;
   letter-spacing: .04em;
@@ -284,10 +291,6 @@ nav a:hover {
 
 /* =====================================================
    04. HERO SIDE / 3D MODEL STAGE
-
-   Adjust HERO_STAGE_HEIGHT to change model area.
-   Aspect ratio is controlled by camera auto-fit,
-   not by stretching the model.
 ===================================================== */
 
 .hero-side {
@@ -301,6 +304,7 @@ nav a:hover {
   height: 360px;
   margin-bottom: 25px;
   overflow: hidden;
+  border-radius: var(--radius-large);
   cursor: grab;
   touch-action: pan-y;
   isolation: isolate;
@@ -371,6 +375,7 @@ nav a:hover {
   padding: 30px;
   background: var(--diffuse);
   border: 1px solid var(--specular);
+  border-radius: var(--radius-medium);
   transition:
     border-color .25s ease,
     transform .25s ease;
@@ -420,6 +425,7 @@ nav a:hover {
   width: 4px;
   height: 4px;
   background: var(--highlight);
+  border-radius: 50%;
 }
 
 .developing {
@@ -427,6 +433,7 @@ nav a:hover {
   margin-top: 14px;
   padding: 5px 9px;
   border: 1px solid var(--specular);
+  border-radius: var(--radius-small);
   color: var(--highlight);
   font-size: 9px;
   letter-spacing: .1em;
@@ -453,6 +460,7 @@ nav a:hover {
   overflow: hidden;
   background: var(--diffuse);
   border: 1px solid var(--specular);
+  border-radius: var(--radius-medium);
   transition:
     border-color .25s ease,
     background .25s ease;
@@ -463,6 +471,7 @@ nav a:hover {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  border-radius: inherit;
   background: linear-gradient(
     135deg,
     var(--specular),
@@ -558,6 +567,7 @@ nav a:hover {
   flex-direction: column;
   background: var(--diffuse);
   border: 1px solid var(--specular);
+  border-radius: var(--radius-medium);
   transition: border-color .25s ease;
 }
 
@@ -1305,11 +1315,6 @@ import { RoomEnvironment } from
 
 /* =====================================================
    01. USER CONFIGURATION
-
-   ALL IMPORTANT 3D SETTINGS ARE HERE.
-
-   You can modify these values without editing
-   the main rendering functions.
 ===================================================== */
 
 
@@ -1319,19 +1324,10 @@ import { RoomEnvironment } from
 
 const DEVICE_CONFIG = {
 
-  // Maximum pixel ratio on desktop.
   DESKTOP_PIXEL_RATIO: 1.75,
-
-  // Maximum pixel ratio on mobile.
   MOBILE_PIXEL_RATIO: 1.25,
-
-  // Detect mobile devices.
   MOBILE_BREAKPOINT: 650,
-
-  // Antialiasing.
   ANTIALIAS: true,
-
-  // Renderer power preference.
   POWER_PREFERENCE: "low-power"
 
 };
@@ -1343,40 +1339,24 @@ const DEVICE_CONFIG = {
 
 const LOGO_CONFIG = {
 
-  // Replace Header GLB URL here.
   MODEL_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
 
-  // Model size.
   MODEL_SCALE: 1.5,
-
-  // Camera distance padding.
   CAMERA_PADDING: 1.35,
-
-  // Camera field of view.
   CAMERA_FOV: 35,
 
-  // Initial rotation in degrees.
   ROTATION_X: 0,
   ROTATION_Y: 0,
   ROTATION_Z: 0,
 
-  // Continuous rotation speed.
   ROTATION_SPEED: 0.18,
-
-  // Small automatic tilt.
   TILT_AMOUNT: 0.035,
-
-  // Floating amplitude.
   FLOAT_AMOUNT: 0.025,
-
-  // Floating speed.
   FLOAT_SPEED: 0.8,
 
-  // Play GLTF animation.
   PLAY_GLTF_ANIMATIONS: false,
 
-  // Light intensity.
   AMBIENT_INTENSITY: 1.4,
   KEY_INTENSITY: 3.5,
   RIM_INTENSITY: 3.0
@@ -1390,37 +1370,24 @@ const LOGO_CONFIG = {
 
 const HERO_ASSET_CONFIG = {
 
-  // Replace Hero GLB URL here.
   MODEL_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
 
-  // Base Color texture.
   BASE_COLOR_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_BC.png",
 
-  // Normal texture.
   NORMAL_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_N.png",
 
-  // ORM texture.
   ORM_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_ORM.png",
 
-  // Model size.
   MODEL_SCALE: 2.0,
 
-  // Camera field of view.
   CAMERA_FOV: 35,
-
-  // Camera padding.
-  // Higher value = model appears smaller.
-  // Lower value = model appears larger.
   CAMERA_PADDING: 1.35,
-
-  // Minimum camera distance.
   MIN_CAMERA_DISTANCE: 1.0,
 
-  // Initial rotation in degrees.
   ROTATION_X: 0,
   ROTATION_Y: 0,
   ROTATION_Z: 0
@@ -1435,9 +1402,7 @@ const HERO_ASSET_CONFIG = {
 const HERO_MATERIAL_CONFIG = {
 
   USE_BASE_COLOR: true,
-
   USE_NORMAL: true,
-
   USE_ORM: true,
 
   NORMAL_SCALE_X: 1.0,
@@ -1445,30 +1410,16 @@ const HERO_MATERIAL_CONFIG = {
 
   AO_INTENSITY: 1.0,
 
-  // 0 = UV0
-  // 1 = UV1
-  //
-  // Most GLTF models use UV0 for ORM.
-  // Use UV1 only when your AO texture is
-  // specifically unwrapped on UV1.
   ORM_AO_UV_CHANNEL: 0,
 
-  // Copy UV0 into UV1 when UV1 is missing.
   COPY_UV_TO_AO_CHANNEL_IF_MISSING: true,
 
-  // Preserve original GLB material when
-  // all textures fail to load.
   FALLBACK_TO_GLTF_MATERIAL: true,
 
-  // Used when a mesh has no original material.
   FALLBACK_COLOR: 0xD0D6D6,
-
   FALLBACK_ROUGHNESS: 0.4,
-
   FALLBACK_METALNESS: 0.5,
 
-  // Maximum anisotropy will be obtained
-  // automatically from renderer capability.
   USE_ANISOTROPY: true
 
 };
@@ -1480,31 +1431,24 @@ const HERO_MATERIAL_CONFIG = {
 
 const HERO_LIGHT_CONFIG = {
 
-  // Environment reflections.
   ENVIRONMENT_INTENSITY: 0.8,
 
-  // General ambient light.
   AMBIENT_INTENSITY: 0.3,
 
-  // Main lighting.
   KEY_INTENSITY: 4.0,
   KEY_COLOR: 0xD0D6D6,
   KEY_POSITION: [-3, 4, 5],
 
-  // Shadow detail.
   FILL_INTENSITY: 1.0,
   FILL_COLOR: 0x77716B,
   FILL_POSITION: [4, 1, 3],
 
-  // Silhouette separation.
   RIM_INTENSITY: 5.0,
   RIM_COLOR: 0xD0D6D6,
   RIM_POSITION: [3, 2, -4],
 
-  // Exposure.
   EXPOSURE: 1.1,
 
-  // Tone mapping.
   TONE_MAPPING: THREE.ACESFilmicToneMapping
 
 };
@@ -1516,36 +1460,20 @@ const HERO_LIGHT_CONFIG = {
 
 const HERO_MOTION_CONFIG = {
 
-  // Mouse rotation range.
-  // 360 degrees = full rotation range.
-  // 180 degrees = half rotation range.
   MAX_X: THREE.MathUtils.degToRad(360),
-
   MAX_Y: THREE.MathUtils.degToRad(360),
 
-  // Higher = faster response.
-  // Lower = smoother/slower response.
   SMOOTHING: 3.0,
 
-  // Automatic rotation speed.
   IDLE_ROTATION_SPEED: 0.35,
-
-  // Automatic rotation amplitude.
   IDLE_ROTATION_AMOUNT: 0.35,
 
-  // Floating movement.
   FLOAT_AMOUNT: 0.025,
-
-  // Floating speed.
   FLOAT_SPEED: 0.8,
 
-  // Mouse sensitivity.
   MOUSE_SENSITIVITY: 1.0,
 
-  // Enable automatic rotation.
   ENABLE_IDLE_ROTATION: true,
-
-  // Enable floating.
   ENABLE_FLOAT: true
 
 };
@@ -1560,7 +1488,6 @@ const prefersReducedMotion = window.matchMedia(
 );
 
 const loader = new GLTFLoader();
-
 const textureLoader = new THREE.TextureLoader();
 
 const isMobile = () =>
@@ -1589,9 +1516,7 @@ function createRenderer(container) {
   const renderer = new THREE.WebGLRenderer({
 
     alpha: true,
-
     antialias: DEVICE_CONFIG.ANTIALIAS,
-
     powerPreference: DEVICE_CONFIG.POWER_PREFERENCE
 
   });
@@ -1641,7 +1566,6 @@ function createEnvironment(renderer, scene) {
   scene.environment = renderTarget.texture;
 
   environment.dispose();
-
   pmrem.dispose();
 
   return renderTarget;
@@ -1701,17 +1625,6 @@ function prepareModel(model, scale) {
 
 /* =====================================================
    06. CAMERA AUTO-FIT
-
-   IMPORTANT MOBILE FIX.
-
-   Calculate camera distance from:
-   - Model bounding sphere.
-   - Camera FOV.
-   - Current aspect ratio.
-   - User camera padding.
-
-   This prevents clipping and maintains
-   the original model proportions.
 ===================================================== */
 
 function fitCamera(
@@ -1730,7 +1643,6 @@ function fitCamera(
   if (!width || !height) return;
 
   camera.aspect = width / height;
-
   camera.updateProjectionMatrix();
 
   model.updateMatrixWorld(true);
@@ -1764,11 +1676,7 @@ function fitCamera(
     minimumDistance
   );
 
-  camera.position.set(
-    0,
-    0,
-    distance
-  );
+  camera.position.set(0, 0, distance);
 
   camera.near = Math.max(
     0.01,
@@ -1814,7 +1722,6 @@ function resizeRenderer(
   );
 
   camera.aspect = width / height;
-
   camera.updateProjectionMatrix();
 
   if (model) {
@@ -1860,8 +1767,6 @@ function loadHeroTexture(
       texture => {
 
         texture.colorSpace = colorSpace;
-
-        // GLTF texture orientation.
         texture.flipY = false;
 
         texture.wrapS = THREE.RepeatWrapping;
@@ -1961,14 +1866,6 @@ async function loadHeroTextures(renderer) {
 
 /* =====================================================
    10. APPLY HERO PBR MATERIALS
-
-   ORM:
-   R = Ambient Occlusion
-   G = Roughness
-   B = Metallic
-
-   AO and ORM maps use separate texture instances
-   if AO needs a different UV channel.
 ===================================================== */
 
 function applyHeroTextures(model, textures) {
@@ -2015,7 +1912,6 @@ function applyHeroTextures(model, textures) {
       if (textures.baseColor) {
 
         material.map = textures.baseColor;
-
         material.color.set(0xffffff);
 
       }
@@ -2033,12 +1929,9 @@ function applyHeroTextures(model, textures) {
 
       if (textures.orm) {
 
-        // Roughness and metallic use UV0.
         material.roughnessMap = textures.orm;
-
         material.metalnessMap = textures.orm;
 
-        // AO can use a separate UV channel.
         const aoTexture = textures.orm.clone();
 
         aoTexture.channel =
@@ -2049,7 +1942,6 @@ function applyHeroTextures(model, textures) {
         material.aoMapIntensity =
           HERO_MATERIAL_CONFIG.AO_INTENSITY;
 
-        // Ensure UV1 exists if required.
         if (
           HERO_MATERIAL_CONFIG.ORM_AO_UV_CHANNEL === 1 &&
           HERO_MATERIAL_CONFIG.COPY_UV_TO_AO_CHANNEL_IF_MISSING &&
@@ -2211,7 +2103,6 @@ function initializeHeaderLogo() {
     );
 
     keyLight.position.set(-3, 4, 5);
-
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(
@@ -2220,7 +2111,6 @@ function initializeHeaderLogo() {
     );
 
     rimLight.position.set(3, 1, -4);
-
     scene.add(rimLight);
 
   } catch(error) {
@@ -2231,7 +2121,6 @@ function initializeHeaderLogo() {
     );
 
     fallback.style.display = "grid";
-
     return;
 
   }
@@ -2283,11 +2172,9 @@ function initializeHeaderLogo() {
         fallback.style.display = "none";
 
         active = true;
-
         clock.start();
 
         resize();
-
         animate();
 
       } catch(error) {
@@ -2336,7 +2223,6 @@ function initializeHeaderLogo() {
 
 
   const resizeObserver = new ResizeObserver(resize);
-
   resizeObserver.observe(container);
 
 
@@ -2387,19 +2273,14 @@ function initializeHeaderLogo() {
         active = false;
 
         if (animationFrame !== null) {
-
           cancelAnimationFrame(animationFrame);
-
           animationFrame = null;
-
         }
 
       } else if (logo && !disposed) {
 
         active = true;
-
         clock.start();
-
         animate();
 
       }
@@ -2454,7 +2335,6 @@ function initializeHeroModel() {
   );
 
   const targetRotation = new THREE.Vector2(0, 0);
-
   const currentRotation = new THREE.Vector2(0, 0);
 
 
@@ -2534,9 +2414,7 @@ function initializeHeroModel() {
   container.addEventListener(
     "pointerleave",
     () => {
-
       targetRotation.set(0, 0);
-
     }
   );
 
@@ -2603,7 +2481,6 @@ function initializeHeroModel() {
 
       scene.add(model);
 
-      // Fit camera immediately using original GLB.
       fitCamera(
         camera,
         model,
@@ -2614,12 +2491,10 @@ function initializeHeroModel() {
 
       renderer.render(scene, camera);
 
-      // Load textures independently.
       const textures = await loadHeroTextures(renderer);
 
       if (disposed) return;
 
-      // Apply only successfully loaded textures.
       applyHeroTextures(model, textures);
 
       console.log(
@@ -2629,7 +2504,6 @@ function initializeHeroModel() {
       resize();
 
       active = true;
-
       clock.start();
 
       animate();
@@ -2669,8 +2543,6 @@ function initializeHeroModel() {
 
     if (!prefersReducedMotion.matches) {
 
-      // Exponential smoothing.
-      // Frame-rate independent interpolation.
       const damping = 1 - Math.exp(
         -HERO_MOTION_CONFIG.SMOOTHING * delta
       );
@@ -2687,7 +2559,6 @@ function initializeHeroModel() {
         damping
       );
 
-      // Idle rotation.
       const idleRotation =
         HERO_MOTION_CONFIG.ENABLE_IDLE_ROTATION
           ? Math.sin(
@@ -2704,7 +2575,6 @@ function initializeHeroModel() {
       model.rotation.z =
         baseRotation.z;
 
-      // Floating.
       if (HERO_MOTION_CONFIG.ENABLE_FLOAT) {
 
         model.position.y =
@@ -2744,7 +2614,6 @@ function initializeHeroModel() {
       if (prefersReducedMotion.matches) {
 
         targetRotation.set(0, 0);
-
         currentRotation.set(0, 0);
 
         model.rotation.set(
@@ -2776,17 +2645,13 @@ function initializeHeroModel() {
         active = false;
 
         if (frame !== null) {
-
           cancelAnimationFrame(frame);
-
           frame = null;
-
         }
 
       } else if (model && !disposed) {
 
         active = true;
-
         clock.start();
 
         animate();
@@ -2804,7 +2669,6 @@ function initializeHeroModel() {
 ===================================================== */
 
 initializeHeaderLogo();
-
 initializeHeroModel();
 
 </script>
