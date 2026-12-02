@@ -1,13 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090909">
-
 <title>Phatarian — 3D Artist</title>
-
 <style>
 :root {
   --base: #090909;
@@ -18,63 +15,32 @@
   --shadow: #000000;
   --max: 1180px;
 }
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
+* { box-sizing: border-box; margin: 0; padding: 0; }
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 90px;
 }
-
 body {
   min-height: 100vh;
-  background:
-    radial-gradient(
-      ellipse at 50% 0%,
-      var(--diffuse) 0%,
-      var(--base) 65%
-    );
+  background: radial-gradient(ellipse at 50% 0%, var(--diffuse) 0%, var(--base) 65%);
   background-color: var(--base);
   color: var(--highlight);
   font-family: Arial, Helvetica, sans-serif;
   line-height: 1.65;
   overflow-x: hidden;
 }
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-::selection {
-  background: var(--specular);
-  color: var(--highlight);
-}
-
-/* =========================
-   GLOBAL
-========================= */
-
+a { color: inherit; text-decoration: none; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--specular); color: var(--highlight); }
 .wrap {
   width: min(var(--max), calc(100% - 48px));
   margin: 0 auto;
 }
-
 section {
   position: relative;
   padding: 105px 0;
   border-top: 1px solid var(--specular);
 }
-
 .section-heading {
   display: flex;
   justify-content: space-between;
@@ -82,23 +48,13 @@ section {
   gap: 30px;
   margin-bottom: 48px;
 }
-
-.section-index,
-.eyebrow,
-.project-category,
-.tool-type,
-.hero-bottom,
-.footer-meta {
+.section-index, .eyebrow, .project-category,
+.tool-type, .hero-bottom, .footer-meta {
   font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
 }
-
-.section-index,
-.eyebrow {
-  color: var(--highlight);
-}
-
+.section-index, .eyebrow { color: var(--highlight); }
 h2 {
   margin-top: 10px;
   font-size: clamp(34px, 5vw, 56px);
@@ -106,23 +62,15 @@ h2 {
   letter-spacing: -.055em;
   font-weight: 700;
   color: var(--title);
-  text-shadow:
-    0 2px 2px var(--shadow),
-    0 5px 12px var(--shadow),
-    0 12px 28px var(--shadow);
+  text-shadow: 0 2px 2px var(--shadow), 0 5px 12px var(--shadow), 0 12px 28px var(--shadow);
 }
-
 .section-description {
   max-width: 390px;
   color: var(--highlight);
   opacity: .72;
   font-size: 13px;
 }
-
-/* =========================
-   HEADER
-========================= */
-
+/* HEADER */
 header {
   position: sticky;
   top: 0;
@@ -130,7 +78,6 @@ header {
   background: var(--base);
   border-bottom: 1px solid var(--specular);
 }
-
 .header-inner {
   width: min(var(--max), calc(100% - 48px));
   min-height: 76px;
@@ -140,7 +87,6 @@ header {
   justify-content: space-between;
   gap: 30px;
 }
-
 .brand {
   display: flex;
   align-items: center;
@@ -148,7 +94,6 @@ header {
   flex-shrink: 0;
   color: var(--highlight);
 }
-
 .logo-stage {
   position: relative;
   width: 48px;
@@ -158,13 +103,11 @@ header {
   display: grid;
   place-items: center;
 }
-
 .logo-stage canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-
 .logo-fallback {
   position: absolute;
   inset: 0;
@@ -175,7 +118,6 @@ header {
   font-weight: 800;
   letter-spacing: -.06em;
 }
-
 .brand-name {
   color: var(--highlight);
   font-size: 16px;
@@ -183,46 +125,26 @@ header {
   letter-spacing: .12em;
   white-space: nowrap;
 }
-
-nav {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
+nav { display: flex; align-items: center; gap: 28px; }
 nav a {
   color: var(--highlight);
   opacity: .72;
   font-size: 11px;
   transition: opacity .25s ease;
 }
-
-nav a:hover {
-  opacity: 1;
-}
-
-/* =========================
-   HERO / ABOUT
-========================= */
-
+nav a:hover { opacity: 1; }
+/* HERO */
 .hero {
   padding: 112px 0 75px;
   border-top: none;
-  background:
-    radial-gradient(
-      ellipse at 50% 35%,
-      var(--diffuse) 0%,
-      var(--base) 75%
-    );
+  background: radial-gradient(ellipse at 50% 35%, var(--diffuse) 0%, var(--base) 75%);
 }
-
 .hero-grid {
   display: grid;
   grid-template-columns: 1.4fr .6fr;
   gap: 60px;
   align-items: end;
 }
-
 .hero h1 {
   max-width: 850px;
   margin: 22px 0 28px;
@@ -231,12 +153,8 @@ nav a:hover {
   letter-spacing: -.075em;
   font-weight: 800;
   color: var(--title);
-  text-shadow:
-    0 2px 2px var(--shadow),
-    0 5px 10px var(--shadow),
-    0 12px 24px var(--shadow);
+  text-shadow: 0 2px 2px var(--shadow), 0 5px 10px var(--shadow), 0 12px 24px var(--shadow);
 }
-
 .hero-copy {
   max-width: 620px;
   color: var(--highlight);
@@ -244,14 +162,12 @@ nav a:hover {
   font-size: clamp(15px, 1.7vw, 18px);
   line-height: 1.8;
 }
-
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 34px;
 }
-
 .button {
   display: inline-flex;
   align-items: center;
@@ -262,38 +178,27 @@ nav a:hover {
   color: var(--highlight);
   font-size: 11px;
   letter-spacing: .04em;
-  transition:
-    background .25s ease,
-    border-color .25s ease,
-    transform .25s ease;
+  transition: background .25s ease, border-color .25s ease, transform .25s ease;
 }
-
 .button:hover {
   background: var(--diffuse);
   border-color: var(--highlight);
   transform: translateY(-2px);
 }
-
 .button.primary {
   background: var(--specular);
   border-color: var(--specular);
 }
-
 .button.primary:hover {
   background: var(--highlight);
   color: var(--base);
   border-color: var(--highlight);
 }
-
 .hero-side {
   padding-left: 28px;
   border-left: 1px solid var(--specular);
 }
-
-.hero-stat {
-  margin-bottom: 30px;
-}
-
+.hero-stat { margin-bottom: 30px; }
 .hero-stat strong {
   display: block;
   color: var(--highlight);
@@ -301,7 +206,6 @@ nav a:hover {
   letter-spacing: -.04em;
   line-height: 1.3;
 }
-
 .hero-stat span {
   display: block;
   margin-top: 5px;
@@ -309,7 +213,23 @@ nav a:hover {
   opacity: .65;
   font-size: 11px;
 }
-
+/* HERO 3D MODEL */
+.hero-model-stage {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  margin-bottom: 25px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.hero-model-stage:active { cursor: grabbing; }
+.hero-model-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .hero-bottom {
   display: flex;
   justify-content: space-between;
@@ -320,55 +240,37 @@ nav a:hover {
   color: var(--highlight);
   opacity: .75;
 }
-
-/* =========================
-   CAPABILITIES
-========================= */
-
+/* CAPABILITIES */
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
-
 .skill-card {
   min-height: 260px;
   padding: 30px;
   background: var(--diffuse);
   border: 1px solid var(--specular);
-  transition:
-    border-color .25s ease,
-    transform .25s ease;
+  transition: border-color .25s ease, transform .25s ease;
 }
-
 .skill-card:hover {
   border-color: var(--highlight);
   transform: translateY(-3px);
 }
-
 .skill-number {
   color: var(--highlight);
   opacity: .55;
   font-size: 10px;
   letter-spacing: .15em;
 }
-
 .skill-card h3 {
   margin: 17px 0 20px;
   color: var(--title);
   font-size: 23px;
   letter-spacing: -.04em;
-  text-shadow:
-    0 2px 3px var(--shadow),
-    0 5px 10px var(--shadow);
+  text-shadow: 0 2px 3px var(--shadow), 0 5px 10px var(--shadow);
 }
-
-.skill-card ul {
-  list-style: none;
-  display: grid;
-  gap: 9px;
-}
-
+.skill-card ul { list-style: none; display: grid; gap: 9px; }
 .skill-card li {
   position: relative;
   padding-left: 15px;
@@ -376,7 +278,6 @@ nav a:hover {
   opacity: .78;
   font-size: 12px;
 }
-
 .skill-card li::before {
   content: "";
   position: absolute;
@@ -386,7 +287,6 @@ nav a:hover {
   height: 4px;
   background: var(--highlight);
 }
-
 .developing {
   display: inline-block;
   margin-top: 14px;
@@ -397,17 +297,12 @@ nav a:hover {
   letter-spacing: .1em;
   text-transform: uppercase;
 }
-
-/* =========================
-   PROJECT EXPERIENCE
-========================= */
-
+/* PROJECT EXPERIENCE */
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
 }
-
 .project-card {
   position: relative;
   min-height: 180px;
@@ -418,51 +313,29 @@ nav a:hover {
   overflow: hidden;
   background: var(--diffuse);
   border: 1px solid var(--specular);
-  transition:
-    border-color .25s ease,
-    background .25s ease;
+  transition: border-color .25s ease, background .25s ease;
 }
-
 .project-card::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(
-      135deg,
-      var(--specular),
-      transparent 48%
-    );
+  background: linear-gradient(135deg, var(--specular), transparent 48%);
   opacity: .16;
 }
-
 .project-card:hover {
   border-color: var(--highlight);
   background: var(--specular);
 }
-
-.project-top,
-.project-bottom {
-  position: relative;
-  z-index: 1;
-}
-
-.project-category {
-  color: var(--highlight);
-  opacity: .65;
-}
-
+.project-top, .project-bottom { position: relative; z-index: 1; }
+.project-category { color: var(--highlight); opacity: .65; }
 .project-card h3 {
   margin-top: 18px;
   color: var(--title);
   font-size: 25px;
   letter-spacing: -.045em;
-  text-shadow:
-    0 2px 3px var(--shadow),
-    0 5px 10px var(--shadow);
+  text-shadow: 0 2px 3px var(--shadow), 0 5px 10px var(--shadow);
 }
-
 .project-bottom {
   display: flex;
   justify-content: space-between;
@@ -470,13 +343,7 @@ nav a:hover {
   gap: 15px;
   margin-top: 25px;
 }
-
-.project-task {
-  color: var(--highlight);
-  opacity: .8;
-  font-size: 11px;
-}
-
+.project-task { color: var(--highlight); opacity: .8; font-size: 11px; }
 .project-type {
   color: var(--highlight);
   opacity: .55;
@@ -485,9 +352,6 @@ nav a:hover {
   text-transform: uppercase;
   text-align: right;
 }
-
-/* NDA NOTICE */
-
 .nda-note {
   margin-top: 32px;
   padding-top: 22px;
@@ -498,7 +362,6 @@ nav a:hover {
   letter-spacing: .01em;
   opacity: .85;
 }
-
 .nda-note::before {
   content: "*";
   display: inline-block;
@@ -508,17 +371,12 @@ nav a:hover {
   font-weight: 700;
   vertical-align: -1px;
 }
-
-/* =========================
-   INDEPENDENT WORK
-========================= */
-
+/* INDEPENDENT WORK */
 .tools-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
 }
-
 .tool-card {
   min-height: 235px;
   padding: 27px;
@@ -528,26 +386,15 @@ nav a:hover {
   border: 1px solid var(--specular);
   transition: border-color .25s ease;
 }
-
-.tool-card:hover {
-  border-color: var(--highlight);
-}
-
-.tool-type {
-  color: var(--highlight);
-  opacity: .6;
-}
-
+.tool-card:hover { border-color: var(--highlight); }
+.tool-type { color: var(--highlight); opacity: .6; }
 .tool-card h3 {
   margin-top: 24px;
   color: var(--title);
   font-size: 21px;
   letter-spacing: -.04em;
-  text-shadow:
-    0 2px 3px var(--shadow),
-    0 5px 10px var(--shadow);
+  text-shadow: 0 2px 3px var(--shadow), 0 5px 10px var(--shadow);
 }
-
 .tool-card p {
   margin-top: 12px;
   color: var(--highlight);
@@ -555,7 +402,6 @@ nav a:hover {
   font-size: 12px;
   line-height: 1.8;
 }
-
 .tool-link {
   margin-top: auto;
   padding-top: 25px;
@@ -564,39 +410,24 @@ nav a:hover {
   letter-spacing: .1em;
   text-transform: uppercase;
 }
-
-.tool-link:hover {
-  opacity: .7;
-}
-
+.tool-link:hover { opacity: .7; }
 .tools-footer {
   margin-top: 28px;
   padding: 20px 0;
   border-top: 1px solid var(--specular);
 }
-
 .tools-footer a {
   color: var(--highlight);
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-
-/* =========================
-   CONTACT
-========================= */
-
+/* CONTACT */
 .contact {
   padding: 115px 0;
   text-align: center;
-  background:
-    radial-gradient(
-      ellipse at 50% 45%,
-      var(--diffuse) 0%,
-      var(--base) 75%
-    );
+  background: radial-gradient(ellipse at 50% 45%, var(--diffuse) 0%, var(--base) 75%);
 }
-
 .contact h2 {
   max-width: 750px;
   margin: 15px auto 20px;
@@ -604,12 +435,8 @@ nav a:hover {
   line-height: 1;
   letter-spacing: -.065em;
   color: var(--title);
-  text-shadow:
-    0 2px 2px var(--shadow),
-    0 5px 12px var(--shadow),
-    0 12px 28px var(--shadow);
+  text-shadow: 0 2px 2px var(--shadow), 0 5px 12px var(--shadow), 0 12px 28px var(--shadow);
 }
-
 .contact p {
   max-width: 520px;
   margin: 0 auto;
@@ -617,59 +444,38 @@ nav a:hover {
   opacity: .75;
   font-size: 14px;
 }
-
-.contact .button {
-  margin-top: 32px;
-}
-
-/* =========================
-   FOOTER
-========================= */
-
+.contact .button { margin-top: 32px; }
+/* FOOTER */
 footer {
   padding: 25px 0;
   border-top: 1px solid var(--specular);
 }
-
 .footer-inner {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
 }
-
 .footer-brand {
   color: var(--highlight);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: .12em;
 }
-
 .footer-meta {
   color: var(--highlight);
   opacity: .6;
   font-size: 9px;
   text-align: right;
 }
-
-/* =========================
-   RESPONSIVE
-========================= */
-
+/* RESPONSIVE */
 @media (max-width: 900px) {
-  nav {
-    gap: 16px;
-  }
-
-  nav a {
-    font-size: 10px;
-  }
-
+  nav { gap: 16px; }
+  nav a { font-size: 10px; }
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 40px;
   }
-
   .hero-side {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -678,22 +484,16 @@ footer {
     border-left: none;
     border-top: 1px solid var(--specular);
   }
-
-  .hero-stat {
-    margin-bottom: 0;
+  .hero-model-stage {
+    grid-column: 1 / -1;
+    height: 300px;
+    margin-bottom: 10px;
   }
-
-  .tools-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .hero-stat { margin-bottom: 0; }
+  .tools-grid { grid-template-columns: repeat(2, 1fr); }
 }
-
 @media (max-width: 650px) {
-  .wrap,
-  .header-inner {
-    width: calc(100% - 36px);
-  }
-
+  .wrap, .header-inner { width: calc(100% - 36px); }
   .header-inner {
     min-height: auto;
     padding: 8px 0;
@@ -702,17 +502,8 @@ footer {
     justify-content: center;
     gap: 7px;
   }
-
-  .logo-stage {
-    width: 42px;
-    height: 42px;
-  }
-
-  .brand-name {
-    font-size: 14px;
-    letter-spacing: .1em;
-  }
-
+  .logo-stage { width: 42px; height: 42px; }
+  .brand-name { font-size: 14px; letter-spacing: .1em; }
   nav {
     width: 100%;
     gap: 17px;
@@ -720,109 +511,58 @@ footer {
     white-space: nowrap;
     padding-bottom: 2px;
   }
-
-  nav a {
-    font-size: 9px;
-  }
-
-  .hero {
-    padding: 75px 0 55px;
-  }
-
-  .hero h1 {
-    font-size: clamp(45px, 13vw, 68px);
-  }
-
+  nav a { font-size: 9px; }
+  .hero { padding: 75px 0 55px; }
+  .hero h1 { font-size: clamp(45px, 13vw, 68px); }
   .hero-side {
     grid-template-columns: 1fr;
     gap: 22px;
   }
-
+  .hero-model-stage { height: 260px; }
   .hero-bottom {
     flex-direction: column;
     gap: 8px;
     margin-top: 55px;
   }
-
-  section {
-    padding: 75px 0;
-  }
-
+  section { padding: 75px 0; }
   .section-heading {
     align-items: flex-start;
     flex-direction: column;
     gap: 15px;
     margin-bottom: 30px;
   }
-
-  .skills-grid,
-  .projects-grid,
-  .tools-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .skill-card {
-    min-height: auto;
-    padding: 25px;
-  }
-
-  .project-card {
-    min-height: 165px;
-  }
-
-  .tool-card {
-    min-height: 205px;
-  }
-
+  .skills-grid, .projects-grid, .tools-grid { grid-template-columns: 1fr; }
+  .skill-card { min-height: auto; padding: 25px; }
+  .project-card { min-height: 165px; }
+  .tool-card { min-height: 205px; }
   .nda-note {
     margin-top: 26px;
     padding-top: 18px;
     font-size: 13px;
   }
-
-  .contact {
-    padding: 85px 0;
-  }
-
+  .contact { padding: 85px 0; }
   .footer-inner {
     align-items: flex-start;
     flex-direction: column;
   }
-
-  .footer-meta {
-    text-align: left;
-  }
+  .footer-meta { text-align: left; }
 }
-
-/* Reduced motion */
-
+/* REDUCED MOTION */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
 }
 </style>
 </head>
-
 <body>
-
-<!-- =========================
-     HEADER
-========================= -->
-
+<!-- HEADER -->
 <header>
   <div class="header-inner">
-
     <a href="#about" class="brand" aria-label="Phatarian home">
-
       <div class="logo-stage" id="logoStage">
         <div class="logo-fallback">P</div>
       </div>
-
       <span class="brand-name">PHATARIAN.</span>
-
     </a>
-
     <nav aria-label="Main navigation">
       <a href="#about">About</a>
       <a href="#skills">Capabilities</a>
@@ -830,33 +570,22 @@ footer {
       <a href="#tools">Independent Work</a>
       <a href="#contact">Contact</a>
     </nav>
-
   </div>
 </header>
-
 <main>
-
-<!-- =========================
-     HERO / ABOUT
-========================= -->
-
+<!-- HERO / ABOUT -->
 <section id="about" class="hero">
   <div class="wrap">
-
     <div class="hero-grid">
-
       <div class="hero-main">
-
         <div class="eyebrow">
           3D Artist · Vehicle & Hard Surface
         </div>
-
         <h1>
           Building<br>
           production-ready<br>
           3D assets.
         </h1>
-
         <p class="hero-copy">
           I'm Phatarian, a 3D Artist with 3 years and
           1 month of professional experience at Glass Egg Studio.
@@ -864,119 +593,88 @@ footer {
           UV mapping, baking, texturing, and technical
           workflows for game production.
         </p>
-
         <div class="hero-actions">
-
           <a class="button primary" href="#work">
             Explore selected work ↘
           </a>
-
           <a class="button" href="#contact">
             Get in touch
           </a>
-
         </div>
-
       </div>
-
       <aside class="hero-side">
-
+        <!-- INTERACTIVE HERO MODEL -->
+        <div
+          class="hero-model-stage"
+          id="heroModelStage"
+          aria-label="Interactive 3D model"
+        ></div>
         <div class="hero-stat">
           <strong>3+ years</strong>
           <span>Professional production experience</span>
         </div>
-
         <div class="hero-stat">
           <strong>Glass Egg Studio</strong>
           <span>Professional experience</span>
         </div>
-
         <div class="hero-stat">
           <strong>HCMC</strong>
           <span>Ho Chi Minh City, Vietnam</span>
         </div>
-
       </aside>
-
     </div>
-
     <div class="hero-bottom">
       <span>01 / About</span>
       <span>Vehicle · Hard Surface · UV · Technical Workflow</span>
     </div>
-
   </div>
 </section>
-
-<!-- =========================
-     CAPABILITIES
-========================= -->
-
+<!-- CAPABILITIES -->
 <section id="skills">
   <div class="wrap">
-
     <div class="section-heading">
-
       <div>
         <div class="section-index">02 / Capabilities</div>
-        <h2>What can I do ? </h2>
+        <h2>What can I do ?</h2>
       </div>
-
       <p class="section-description">
         Core production skills and technical capabilities
         developed through professional work and independent practice.
       </p>
-
     </div>
-
     <div class="skills-grid">
-
       <article class="skill-card">
-
         <div class="skill-number">01 / MODELING & UV</div>
         <h3>Modeling & UV</h3>
-
         <ul>
-          <li>Hard Surface / Vehicle & Mechanical Modeling /Prop & Asset </li>
-          <li>High-poly / Low-poly / LODS Optimization </li>
+          <li>Hard Surface / Vehicle & Mechanical Modeling / Prop & Asset</li>
+          <li>High-poly / Low-poly / LODS Optimization</li>
           <li>Blueprint & Reference-based / Camera Matching / 3D Scan CAD-based Modeling</li>
           <li>UV Unwrapping & Layout</li>
         </ul>
-
       </article>
-
       <article class="skill-card">
-
         <div class="skill-number">02 / BAKING & TEXTURING</div>
         <h3>Baking & Texturing</h3>
-
         <ul>
           <li>Texture Baking</li>
           <li>PBR Texturing — Substance 3D Painter</li>
           <li>Procedural Material Creation — Substance 3D Designer</li>
           <li>Material Authoring</li>
         </ul>
-
       </article>
-
       <article class="skill-card">
-
         <div class="skill-number">03 / VEHICLE RIGGING</div>
         <h3>Vehicle Rigging</h3>
-
         <ul>
           <li>Bone-based Vehicle Rigging</li>
           <li>Skinning & Weight Painting</li>
           <li>Vehicle Mesh Deformation</li>
         </ul>
-
       </article>
-
       <article class="skill-card">
-
         <div class="skill-number">04 / RENDERING & LOOK DEVELOPMENT</div>
         <h3>Rendering & Look Development</h3>
-
         <ul>
           <li>Look Development (LookDev)</li>
           <li>Lighting Setup</li>
@@ -984,207 +682,139 @@ footer {
           <li>Render Setup & Optimization</li>
           <li>Automotive Visualization</li>
         </ul>
-
         <span class="developing">Currently Developing</span>
-
       </article>
-
     </div>
   </div>
 </section>
-
-<!-- =========================
-     PROJECT EXPERIENCE
-========================= -->
-
+<!-- PROJECT EXPERIENCE -->
 <section id="work">
   <div class="wrap">
-
     <div class="section-heading">
-
       <div>
         <div class="section-index">03 / Project Experience</div>
         <h2>Selected Projects.</h2>
       </div>
-
       <p class="section-description">
         Professional production experience across vehicle,
         automotive interior, and game assets.
       </p>
-
     </div>
-
     <div class="projects-grid">
-
       <article class="project-card">
-
         <div class="project-top">
           <div class="project-category">Vehicle Asset</div>
           <h3>The Crew Motorfest</h3>
         </div>
-
         <div class="project-bottom">
-          <span class="project-task">Engine modeling </span>
+          <span class="project-task">Engine modeling</span>
           <span class="project-type">Vehicle</span>
         </div>
-
       </article>
-
       <article class="project-card">
-
         <div class="project-top">
           <div class="project-category">Automotive Interior</div>
           <h3>CSR3</h3>
         </div>
-
         <div class="project-bottom">
-          <span class="project-task">Interior modeling </span>
+          <span class="project-task">Interior modeling</span>
           <span class="project-type">Interior</span>
         </div>
-
       </article>
-
       <article class="project-card">
-
         <div class="project-top">
           <div class="project-category">Automotive Interior</div>
           <h3>Real Racing 3</h3>
         </div>
-
         <div class="project-bottom">
-          <span class="project-task">Interior modeling </span>
+          <span class="project-task">Interior modeling</span>
           <span class="project-type">Interior</span>
         </div>
-
       </article>
-
       <article class="project-card">
-
         <div class="project-top">
           <div class="project-category">Technical Asset Work</div>
           <h3>Mafia: The Old Country</h3>
         </div>
-
         <div class="project-bottom">
           <span class="project-task">Vehicle rigging · Deformation</span>
           <span class="project-type">Vehicle</span>
         </div>
-
       </article>
-
     </div>
-
     <p class="nda-note">
       Additional projects and production work are not displayed
       due to Non-Disclosure Agreements (NDA).
     </p>
-
   </div>
 </section>
-
-<!-- =========================
-     INDEPENDENT WORK
-========================= -->
-
+<!-- INDEPENDENT WORK -->
 <section id="tools">
   <div class="wrap">
-
     <div class="section-heading">
-
       <div>
         <div class="section-index">04 / Independent Work</div>
         <h2>Tools & workflow.</h2>
       </div>
-
       <p class="section-description">
         Independent tools and workflow utilities developed
         to improve production efficiency.
       </p>
-
     </div>
-
     <div class="tools-grid">
-
       <article class="tool-card">
-
         <div class="tool-type">Blender · 3ds Max</div>
         <h3>MaxBlend Object Transfer</h3>
-
         <p>
           A workflow tool for transferring objects between
           Blender and 3ds Max through FBX exchange.
         </p>
-
         <a class="tool-link" href="https://beacons.ai/phatarian3d">
           Explore tool ↗
         </a>
-
       </article>
-
       <article class="tool-card">
-
         <div class="tool-type">Blender Add-on</div>
         <h3>Side Panel Browser</h3>
-
         <p>
           Browse and manage Blender side panels directly
           in the 3D Viewport and UV Editor.
         </p>
-
         <a class="tool-link" href="https://beacons.ai/phatarian3d">
           Explore tool ↗
         </a>
-
       </article>
-
       <article class="tool-card">
-
         <div class="tool-type">Workflow Utilities</div>
         <h3>Phatarian Utilities</h3>
-
         <p>
           A collection of custom utilities designed to
           streamline repetitive 3D production tasks.
         </p>
-
         <a class="tool-link" href="https://beacons.ai/phatarian3d">
           Explore tools ↗
         </a>
-
       </article>
-
     </div>
-
     <div class="tools-footer">
-
       <a href="https://beacons.ai/phatarian3d"
          target="_blank"
          rel="noopener noreferrer">
         Discover more from Phatarian ↗
       </a>
-
     </div>
-
   </div>
 </section>
-
-<!-- =========================
-     CONTACT
-========================= -->
-
+<!-- CONTACT -->
 <section id="contact" class="contact">
   <div class="wrap">
-
     <div class="section-index">05 / Contact</div>
-
     <h2>Let's make<br>something great.</h2>
-
     <p>
       Open to professional opportunities and collaboration
       in 3D vehicle modeling, hard-surface asset production,
       and technical workflows.
     </p>
-
     <a
       class="button primary"
       href="https://beacons.ai/phatarian3d"
@@ -1193,33 +823,20 @@ footer {
     >
       Get in touch ↗
     </a>
-
   </div>
 </section>
-
 </main>
-
-<!-- =========================
-     FOOTER
-========================= -->
-
+<!-- FOOTER -->
 <footer>
   <div class="wrap footer-inner">
-
     <div class="footer-brand">PHATARIAN.</div>
-
     <div class="footer-meta">
       © 2026 PHATARIAN. ALL RIGHTS RESERVED.<br>
       3D ARTIST · VEHICLE & HARD SURFACE
     </div>
-
   </div>
 </footer>
-
-<!-- =========================
-     THREE.JS IMPORTS
-========================= -->
-
+<!-- THREE.JS IMPORTS -->
 <script type="importmap">
 {
   "imports": {
@@ -1228,438 +845,464 @@ footer {
   }
 }
 </script>
-
-<!-- =========================
-     3D LOGO CONFIGURATION
-========================= -->
-
+<!-- THREE.JS MODEL SYSTEM -->
 <script type="module">
-
 import * as THREE from "three";
-
 import { GLTFLoader } from
 "three/addons/loaders/GLTFLoader.js";
-
 import { RoomEnvironment } from
 "three/addons/environments/RoomEnvironment.js";
-
-
 /* =========================================
    MODEL CONFIGURATION
 ========================================= */
-
 const LOGO_CONFIG = {
-
-  // Replace this URL when changing the GLB model
   MODEL_URL:
     "https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
-
   ROTATION_SPEED: 0.18,
-
   TILT_AMOUNT: 0.035,
-
   FLOAT_AMOUNT: 0.025,
-
   MODEL_SCALE: 1.5,
-
   ROTATION_X: 0,
   ROTATION_Y: 0,
   ROTATION_Z: 0,
-
   PLAY_GLTF_ANIMATIONS: false
-
 };
-
-
 /* =========================================
-   DOM
+   GLOBAL SETTINGS
 ========================================= */
-
-const container = document.getElementById("logoStage");
-const fallback = container.querySelector(".logo-fallback");
-
-let renderer = null;
-let animationFrame = null;
-let resizeObserver = null;
-let mixer = null;
-let clock = null;
-let logo = null;
-let active = false;
-
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
 );
-
-
+const loader = new GLTFLoader();
 /* =========================================
-   SCENE
+   SHARED ENVIRONMENT HELPER
 ========================================= */
-
-const scene = new THREE.Scene();
-
-const camera = new THREE.PerspectiveCamera(
-  35,
-  1,
-  0.1,
-  100
-);
-
-camera.position.set(0, 0, 5);
-
-
-/* =========================================
-   RENDERER
-========================================= */
-
-try {
-
-  renderer = new THREE.WebGLRenderer({
-    alpha: true,
-    antialias: true,
-    powerPreference: "low-power"
-  });
-
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
-  );
-
-  renderer.setSize(
-    container.clientWidth,
-    container.clientHeight
-  );
-
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-
-  renderer.toneMappingExposure = 1.1;
-
-  renderer.setClearColor(0x090909, 0);
-
-  container.appendChild(renderer.domElement);
-
-
-  /* =====================================
-     ENVIRONMENT LIGHTING
-  ===================================== */
-
+function createEnvironment(renderer, scene) {
   const pmrem = new THREE.PMREMGenerator(renderer);
-
   const environment = new RoomEnvironment();
-
-  const environmentTexture = pmrem.fromScene(
+  const texture = pmrem.fromScene(
     environment,
     0.04
   ).texture;
-
-  scene.environment = environmentTexture;
-
+  scene.environment = texture;
   environment.dispose();
   pmrem.dispose();
-
-
-  /* =====================================
-     LIGHTING
-  ===================================== */
-
-  const ambientLight = new THREE.AmbientLight(
-    0x77716B,
-    1.4
+}
+/* =========================================
+   MODEL CENTERING HELPER
+========================================= */
+function prepareModel(model) {
+  const bounds = new THREE.Box3().setFromObject(model);
+  const center = bounds.getCenter(
+    new THREE.Vector3()
   );
-
-  scene.add(ambientLight);
-
-
+  const size = bounds.getSize(
+    new THREE.Vector3()
+  );
+  const maxDimension = Math.max(
+    size.x,
+    size.y,
+    size.z
+  );
+  if (
+    !Number.isFinite(maxDimension) ||
+    maxDimension <= 0
+  ) {
+    throw new Error("Invalid GLB model dimensions.");
+  }
+  model.position.sub(center);
+  model.scale.setScalar(
+    LOGO_CONFIG.MODEL_SCALE / maxDimension
+  );
+  model.rotation.order = "XYZ";
+  return model;
+}
+/* =========================================
+   HEADER LOGO
+========================================= */
+function initializeHeaderLogo() {
+  const container = document.getElementById("logoStage");
+  if (!container) return;
+  const fallback = container.querySelector(".logo-fallback");
+  let renderer;
+  let logo = null;
+  let mixer = null;
+  let animationFrame = null;
+  let active = false;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(
+    35,
+    1,
+    0.1,
+    100
+  );
+  camera.position.set(0, 0, 5);
+  try {
+    renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "low-power"
+    });
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 2)
+    );
+    renderer.setSize(
+      container.clientWidth,
+      container.clientHeight
+    );
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.setClearColor(0x090909, 0);
+    container.appendChild(renderer.domElement);
+    createEnvironment(renderer, scene);
+    scene.add(
+      new THREE.AmbientLight(0x77716B, 1.4)
+    );
+    const keyLight = new THREE.DirectionalLight(
+      0xD0D6D6,
+      3.5
+    );
+    keyLight.position.set(-3, 4, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(
+      0x77716B,
+      3
+    );
+    rimLight.position.set(3, 1, -4);
+    scene.add(rimLight);
+    const clock = new THREE.Clock();
+    loader.load(
+      LOGO_CONFIG.MODEL_URL,
+      function(gltf) {
+        try {
+          logo = prepareModel(gltf.scene);
+          logo.rotation.x = THREE.MathUtils.degToRad(
+            LOGO_CONFIG.ROTATION_X
+          );
+          logo.rotation.y = THREE.MathUtils.degToRad(
+            LOGO_CONFIG.ROTATION_Y
+          );
+          logo.rotation.z = THREE.MathUtils.degToRad(
+            LOGO_CONFIG.ROTATION_Z
+          );
+          scene.add(logo);
+          if (
+            LOGO_CONFIG.PLAY_GLTF_ANIMATIONS &&
+            gltf.animations.length > 0
+          ) {
+            mixer = new THREE.AnimationMixer(logo);
+            mixer.clipAction(
+              gltf.animations[0]
+            ).play();
+          }
+          fallback.style.display = "none";
+          active = true;
+          clock.start();
+          animate();
+        } catch(error) {
+          console.error("Header model setup failed:", error);
+          fallback.style.display = "grid";
+        }
+      },
+      undefined,
+      function(error) {
+        console.error("Header GLB loading failed:", error);
+        fallback.style.display = "grid";
+      }
+    );
+    function animate() {
+      if (!active || !logo) return;
+      animationFrame = requestAnimationFrame(animate);
+      const delta = Math.min(
+        clock.getDelta(),
+        0.05
+      );
+      const time = clock.elapsedTime;
+      if (!prefersReducedMotion.matches) {
+        logo.rotation.y +=
+          LOGO_CONFIG.ROTATION_SPEED * delta;
+        logo.rotation.x =
+          THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_X) +
+          Math.sin(time * 0.55) *
+          LOGO_CONFIG.TILT_AMOUNT;
+        logo.position.y =
+          Math.sin(time * 0.8) *
+          LOGO_CONFIG.FLOAT_AMOUNT;
+      }
+      if (mixer) mixer.update(delta);
+      renderer.render(scene, camera);
+    }
+    function resizeLogo() {
+      if (!renderer) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (!width || !height) return;
+      renderer.setSize(width, height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      if (logo) renderer.render(scene, camera);
+    }
+    const resizeObserver = new ResizeObserver(resizeLogo);
+    resizeObserver.observe(container);
+    document.addEventListener(
+      "visibilitychange",
+      function() {
+        if (document.hidden) {
+          active = false;
+          if (animationFrame !== null) {
+            cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+          }
+        } else if (logo) {
+          active = true;
+          clock.start();
+          animate();
+        }
+      }
+    );
+  } catch(error) {
+    console.error("Header 3D initialization failed:", error);
+    fallback.style.display = "grid";
+  }
+}
+/* =========================================
+   HERO INTERACTIVE 3D MODEL
+========================================= */
+function initializeHeroModel() {
+  const container = document.getElementById(
+    "heroModelStage"
+  );
+  if (!container) return;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(
+    35,
+    1,
+    0.1,
+    100
+  );
+  camera.position.set(0, 0, 4.5);
+  /* RENDERER */
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "low-power"
+    });
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 2)
+    );
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.setClearColor(0x090909, 0);
+    container.appendChild(renderer.domElement);
+  } catch(error) {
+    console.error("Hero WebGL initialization failed:", error);
+    return;
+  }
+  /* ENVIRONMENT */
+  createEnvironment(renderer, scene);
+  /* LIGHTING */
+  scene.add(
+    new THREE.AmbientLight(0x77716B, 1.4)
+  );
   const keyLight = new THREE.DirectionalLight(
     0xD0D6D6,
     3.5
   );
-
   keyLight.position.set(-3, 4, 5);
-
   scene.add(keyLight);
-
-
   const rimLight = new THREE.DirectionalLight(
     0x77716B,
     3
   );
-
   rimLight.position.set(3, 1, -4);
-
   scene.add(rimLight);
-
-
-  /* =====================================
-     LOAD GLB MODEL
-  ===================================== */
-
-  const loader = new GLTFLoader();
-
-  loader.load(
-
-    LOGO_CONFIG.MODEL_URL,
-
-    function(gltf) {
-
-      logo = gltf.scene;
-
-      /* MODEL CENTERING */
-
-      const bounds = new THREE.Box3().setFromObject(logo);
-
-      const center = bounds.getCenter(
-        new THREE.Vector3()
-      );
-
-      const size = bounds.getSize(
-        new THREE.Vector3()
-      );
-
-      const maxDimension = Math.max(
-        size.x,
-        size.y,
-        size.z
-      );
-
-      if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
-        console.error("Invalid GLB model dimensions.");
-        logo = null;
-        fallback.style.display = "grid";
-        return;
-      }
-
-      logo.position.sub(center);
-
-      logo.scale.setScalar(
-        LOGO_CONFIG.MODEL_SCALE / maxDimension
-      );
-
-
-      /* INITIAL ROTATION */
-
-      logo.rotation.order = "XYZ";
-
-      logo.rotation.x =
-        THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_X);
-
-      logo.rotation.y =
-        THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_Y);
-
-      logo.rotation.z =
-        THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_Z);
-
-
-      /* ADD TO SCENE */
-
-      scene.add(logo);
-
-
-      /* OPTIONAL GLB ANIMATIONS */
-
+  /* ROTATION SETTINGS */
+  const SETTINGS = {
+    MAX_X: THREE.MathUtils.degToRad(10),
+    MAX_Y: THREE.MathUtils.degToRad(15),
+    SMOOTHING: 7,
+    FLOAT_AMOUNT: 0.025,
+    FLOAT_SPEED: 0.8
+  };
+  /* MODEL STATE */
+  let model = null;
+  let baseX = 0;
+  let baseY = 0;
+  let baseZ = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let frame = null;
+  let active = false;
+  const clock = new THREE.Clock();
+  /* MOUSE TRACKING */
+  container.addEventListener(
+    "pointermove",
+    function(event) {
       if (
-        LOGO_CONFIG.PLAY_GLTF_ANIMATIONS &&
-        gltf.animations.length > 0
-      ) {
-
-        mixer = new THREE.AnimationMixer(logo);
-
-        const action = mixer.clipAction(
-          gltf.animations[0]
-        );
-
-        action.play();
-
-      }
-
-
-      /* HIDE FALLBACK */
-
-      fallback.style.display = "none";
-
-
-      /* START ANIMATION */
-
-      clock = new THREE.Clock();
-
-      startAnimation();
-
-    },
-
-    function(xhr) {
-
-      if (xhr.total > 0) {
-
-        const progress = (
-          xhr.loaded / xhr.total
-        ) * 100;
-
-        console.log(
-          "PHATARIAN logo loading:",
-          progress.toFixed(1) + "%"
-        );
-
-      }
-
-    },
-
-    function(error) {
-
-      console.error(
-        "PHATARIAN GLB loading failed:",
-        error
-      );
-
-      fallback.style.display = "grid";
-
+        event.pointerType !== "mouse" &&
+        event.pointerType !== "pen"
+      ) return;
+      if (prefersReducedMotion.matches) return;
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (
+        (event.clientX - rect.left) / rect.width
+      ) * 2 - 1;
+      const y = (
+        (event.clientY - rect.top) / rect.height
+      ) * 2 - 1;
+      targetY = x * SETTINGS.MAX_Y;
+      targetX = -y * SETTINGS.MAX_X;
     }
-
   );
-
-
-  /* =====================================
-     IDLE ANIMATION
-  ===================================== */
-
+  /* RESET ON POINTER LEAVE */
+  container.addEventListener(
+    "pointerleave",
+    function() {
+      targetX = 0;
+      targetY = 0;
+    }
+  );
+  /* RESIZE */
+  function resize() {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    if (model) renderer.render(scene, camera);
+  }
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(container);
+  resize();
+  /* LOAD HERO MODEL */
+  loader.load(
+    LOGO_CONFIG.MODEL_URL,
+    function(gltf) {
+      try {
+        model = prepareModel(gltf.scene);
+        baseX = THREE.MathUtils.degToRad(
+          LOGO_CONFIG.ROTATION_X
+        );
+        baseY = THREE.MathUtils.degToRad(
+          LOGO_CONFIG.ROTATION_Y
+        );
+        baseZ = THREE.MathUtils.degToRad(
+          LOGO_CONFIG.ROTATION_Z
+        );
+        currentX = baseX;
+        currentY = baseY;
+        model.rotation.set(
+          baseX,
+          baseY,
+          baseZ
+        );
+        scene.add(model);
+        clock.start();
+        active = true;
+        animate();
+      } catch(error) {
+        console.error("Hero model setup failed:", error);
+        model = null;
+      }
+    },
+    undefined,
+    function(error) {
+      console.error("Hero GLB loading failed:", error);
+    }
+  );
+  /* ANIMATION LOOP */
   function animate() {
-
-    if (!active || !renderer || !logo) return;
-
-    animationFrame = requestAnimationFrame(animate);
-
+    if (!active || !model) return;
+    frame = requestAnimationFrame(animate);
     const delta = Math.min(
       clock.getDelta(),
       0.05
     );
-
     const time = clock.elapsedTime;
-
     if (!prefersReducedMotion.matches) {
-
-      logo.rotation.y +=
-        LOGO_CONFIG.ROTATION_SPEED * delta;
-
-      logo.rotation.x =
-        THREE.MathUtils.degToRad(LOGO_CONFIG.ROTATION_X) +
-        Math.sin(time * 0.55) *
-        LOGO_CONFIG.TILT_AMOUNT;
-
-      logo.position.y =
-        Math.sin(time * 0.8) *
-        LOGO_CONFIG.FLOAT_AMOUNT;
-
+      const damping = 1 - Math.exp(
+        -SETTINGS.SMOOTHING * delta
+      );
+      /* SMOOTH ROTATION */
+      currentX = THREE.MathUtils.lerp(
+        currentX,
+        baseX + targetX,
+        damping
+      );
+      currentY = THREE.MathUtils.lerp(
+        currentY,
+        baseY + targetY,
+        damping
+      );
+      model.rotation.x = currentX;
+      model.rotation.y = currentY;
+      model.rotation.z = baseZ;
+      /* FLOATING */
+      model.position.y =
+        Math.sin(time * SETTINGS.FLOAT_SPEED) *
+        SETTINGS.FLOAT_AMOUNT;
+    } else {
+      model.rotation.set(
+        baseX,
+        baseY,
+        baseZ
+      );
+      model.position.y = 0;
     }
-
-    if (mixer) {
-      mixer.update(delta);
-    }
-
     renderer.render(scene, camera);
-
   }
-
-
-  function startAnimation() {
-
-    if (active || !logo) return;
-
-    active = true;
-
-    clock.start();
-
-    animate();
-
-  }
-
-
-  function stopAnimation() {
-
-    active = false;
-
-    if (animationFrame !== null) {
-
-      cancelAnimationFrame(animationFrame);
-
-      animationFrame = null;
-
-    }
-
-  }
-
-
-  /* =====================================
-     RESIZE
-  ===================================== */
-
-  function resizeLogo() {
-
-    if (!renderer) return;
-
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-
-    if (!width || !height) return;
-
-    renderer.setSize(width, height);
-
-    camera.aspect = width / height;
-
-    camera.updateProjectionMatrix();
-
-    if (logo) {
-      renderer.render(scene, camera);
-    }
-
-  }
-
-
-  resizeObserver = new ResizeObserver(resizeLogo);
-
-  resizeObserver.observe(container);
-
-
-  /* =====================================
-     PERFORMANCE
-  ===================================== */
-
-  document.addEventListener(
-    "visibilitychange",
-    function() {
-
-      if (document.hidden) {
-        stopAnimation();
-      } else if (logo) {
-        startAnimation();
-      }
-
-    }
-  );
-
-
+  /* REDUCED MOTION CHANGE */
   prefersReducedMotion.addEventListener(
     "change",
     function() {
-
-      if (active && renderer && logo) {
+      if (model && active) {
+        if (prefersReducedMotion.matches) {
+          targetX = 0;
+          targetY = 0;
+          currentX = baseX;
+          currentY = baseY;
+          model.rotation.set(
+            baseX,
+            baseY,
+            baseZ
+          );
+          model.position.y = 0;
+        }
         renderer.render(scene, camera);
       }
-
     }
   );
-
-
-} catch(error) {
-
-  console.error(
-    "PHATARIAN 3D initialization failed:",
-    error
+  /* PAGE VISIBILITY */
+  document.addEventListener(
+    "visibilitychange",
+    function() {
+      if (document.hidden) {
+        active = false;
+        if (frame !== null) {
+          cancelAnimationFrame(frame);
+          frame = null;
+        }
+      } else if (model) {
+        active = true;
+        clock.start();
+        animate();
+      }
+    }
   );
-
-  fallback.style.display = "grid";
-
 }
-
+/* =========================================
+   INITIALIZE
+========================================= */
+initializeHeaderLogo();
+initializeHeroModel();
 </script>
-
 </body>
 </html>
