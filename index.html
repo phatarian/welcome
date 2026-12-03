@@ -9,7 +9,7 @@
 
 <style>
 /* =====================================================
-   01. GLOBAL COLOR & LAYOUT CONFIGURATION
+   01. GLOBAL CONFIGURATION
 ===================================================== */
 
 :root {
@@ -23,10 +23,18 @@
   --max: 1180px;
   --header-height: 76px;
 
-  /* CORNER RADIUS CONFIGURATION */
   --radius-large: 32px;
   --radius-medium: 24px;
   --radius-small: 100px;
+
+  /* CONTACT MODAL */
+  --modal-overlay: rgba(0, 0, 0, .82);
+  --modal-background: #11100F;
+
+  /* SOCIAL INTERACTION */
+  --social-hover-scale: 1.12;
+  --social-transition: .25s ease;
+  --social-glow: rgba(208, 214, 214, .35);
 }
 
 * {
@@ -43,11 +51,7 @@ html {
 body {
   min-height: 100vh;
   background:
-    radial-gradient(
-      ellipse at 50% 0%,
-      var(--diffuse) 0%,
-      var(--base) 65%
-    );
+    radial-gradient(ellipse at 50% 0%, var(--diffuse) 0%, var(--base) 65%);
   background-color: var(--base);
   color: var(--highlight);
   font-family: Arial, Helvetica, sans-serif;
@@ -55,13 +59,22 @@ body {
   overflow-x: hidden;
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 a {
   color: inherit;
   text-decoration: none;
 }
 
-button, a {
+button,
+a {
   -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font-family: inherit;
 }
 
 ::selection {
@@ -116,6 +129,7 @@ h2 {
     0 5px 12px var(--shadow),
     0 12px 28px var(--shadow);
 }
+
 
 /* =====================================================
    02. HEADER
@@ -200,6 +214,7 @@ nav a:hover {
   opacity: 1;
 }
 
+
 /* =====================================================
    03. HERO
 ===================================================== */
@@ -208,11 +223,7 @@ nav a:hover {
   padding: 112px 0 75px;
   border-top: none;
   background:
-    radial-gradient(
-      ellipse at 50% 35%,
-      var(--diffuse) 0%,
-      var(--base) 75%
-    );
+    radial-gradient(ellipse at 50% 35%, var(--diffuse) 0%, var(--base) 75%);
 }
 
 .hero-grid {
@@ -266,6 +277,8 @@ nav a:hover {
   color: var(--highlight);
   font-size: 11px;
   letter-spacing: .04em;
+  cursor: pointer;
+  background: transparent;
   transition:
     background .25s ease,
     border-color .25s ease,
@@ -289,8 +302,9 @@ nav a:hover {
   border-color: var(--highlight);
 }
 
+
 /* =====================================================
-   04. HERO SIDE / 3D MODEL STAGE
+   04. HERO 3D MODEL
 ===================================================== */
 
 .hero-side {
@@ -353,8 +367,112 @@ nav a:hover {
   opacity: .75;
 }
 
+
 /* =====================================================
-   05. CAPABILITIES
+   05. SOCIAL LINKS
+===================================================== */
+
+.social-section {
+  margin-top: 43px;
+}
+
+.social-heading {
+  margin-bottom: 16px;
+  color: var(--highlight);
+  opacity: .65;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.social-link {
+  position: relative;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  color: var(--highlight);
+  background: rgba(255,255,255,.025);
+  border: 1px solid var(--specular);
+  border-radius: 14px;
+
+  transition:
+    transform var(--social-transition),
+    color var(--social-transition),
+    background var(--social-transition),
+    border-color var(--social-transition),
+    box-shadow var(--social-transition);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.social-link img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: .8;
+  transition:
+    transform var(--social-transition),
+    opacity var(--social-transition),
+    filter var(--social-transition);
+}
+
+.social-link .social-letter {
+  color: var(--highlight);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.06em;
+  transition: transform var(--social-transition);
+}
+
+.social-link:hover {
+  transform: scale(var(--social-hover-scale));
+  color: var(--title);
+  background: var(--specular);
+  border-color: var(--highlight);
+  box-shadow: 0 0 18px rgba(208,214,214,.08);
+  z-index: 2;
+}
+
+.social-link:hover img {
+  filter: grayscale(0);
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.social-link:hover .social-letter {
+  color: var(--title);
+  transform: scale(1.1);
+}
+
+/* Click pop glowing */
+
+.social-link:active {
+  transform: scale(.92);
+  box-shadow:
+    0 0 8px var(--social-glow),
+    0 0 22px var(--social-glow),
+    0 0 40px rgba(208,214,214,.12);
+  border-color: var(--title);
+}
+
+.social-link:focus-visible {
+  outline: 2px solid var(--title);
+  outline-offset: 4px;
+}
+
+
+/* =====================================================
+   06. CAPABILITIES
 ===================================================== */
 
 .section-description {
@@ -440,8 +558,9 @@ nav a:hover {
   text-transform: uppercase;
 }
 
+
 /* =====================================================
-   06. PROJECT EXPERIENCE
+   07. PROJECT EXPERIENCE
 ===================================================== */
 
 .projects-grid {
@@ -472,11 +591,7 @@ nav a:hover {
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    var(--specular),
-    transparent 48%
-  );
+  background: linear-gradient(135deg, var(--specular), transparent 48%);
   opacity: .16;
 }
 
@@ -550,8 +665,9 @@ nav a:hover {
   vertical-align: -1px;
 }
 
+
 /* =====================================================
-   07. INDEPENDENT WORK
+   08. INDEPENDENT WORK
 ===================================================== */
 
 .tools-grid {
@@ -624,19 +740,16 @@ nav a:hover {
   text-underline-offset: 5px;
 }
 
+
 /* =====================================================
-   08. CONTACT
+   09. CONTACT
 ===================================================== */
 
 .contact {
   padding: 115px 0;
   text-align: center;
   background:
-    radial-gradient(
-      ellipse at 50% 45%,
-      var(--diffuse) 0%,
-      var(--base) 75%
-    );
+    radial-gradient(ellipse at 50% 45%, var(--diffuse) 0%, var(--base) 75%);
 }
 
 .contact h2 {
@@ -664,8 +777,252 @@ nav a:hover {
   margin-top: 32px;
 }
 
+
 /* =====================================================
-   09. FOOTER
+   10. CONTACT MODAL
+===================================================== */
+
+.contact-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: var(--modal-overlay);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity .3s ease,
+    visibility .3s ease;
+}
+
+.contact-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-panel {
+  position: relative;
+  width: min(100%, 560px);
+  max-height: min(90vh, 850px);
+  overflow-y: auto;
+
+  padding: 42px;
+
+  background: var(--modal-background);
+  border: 1px solid var(--specular);
+  border-radius: var(--radius-large);
+
+  box-shadow:
+    0 25px 100px rgba(0,0,0,.65),
+    0 0 40px rgba(208,214,214,.035);
+
+  transform: translateY(25px) scale(.97);
+
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.contact-modal.is-open .modal-panel {
+  transform: translateY(0) scale(1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+
+  width: 36px;
+  height: 36px;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--highlight);
+  background: transparent;
+  border: 1px solid var(--specular);
+  border-radius: 50%;
+
+  font-size: 20px;
+  cursor: pointer;
+
+  transition:
+    background .2s ease,
+    color .2s ease,
+    transform .2s ease;
+}
+
+.modal-close:hover {
+  background: var(--specular);
+  color: var(--title);
+  transform: rotate(90deg);
+}
+
+.modal-eyebrow {
+  color: var(--highlight);
+  opacity: .65;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.modal-title {
+  margin-top: 12px;
+  color: var(--title);
+  font-size: clamp(36px, 7vw, 52px);
+  letter-spacing: -.065em;
+  line-height: 1.05;
+  text-shadow: 0 5px 15px var(--shadow);
+}
+
+.modal-description {
+  margin-top: 14px;
+  margin-bottom: 30px;
+  color: var(--highlight);
+  opacity: .75;
+  font-size: 13px;
+}
+
+.contact-form {
+  display: grid;
+  gap: 18px;
+}
+
+.form-field {
+  display: grid;
+  gap: 8px;
+}
+
+.form-field label {
+  color: var(--highlight);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 14px 16px;
+
+  color: var(--title);
+  background: rgba(255,255,255,.025);
+
+  border: 1px solid var(--specular);
+  border-radius: 12px;
+
+  outline: none;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+
+  transition:
+    border-color .25s ease,
+    background .25s ease,
+    box-shadow .25s ease;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: var(--highlight);
+  opacity: .45;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  border-color: var(--highlight);
+  background: rgba(255,255,255,.045);
+  box-shadow: 0 0 0 3px rgba(208,214,214,.04);
+}
+
+.form-field textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.form-submit {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 8px;
+
+  color: var(--title);
+  background: var(--specular);
+
+  border: 1px solid var(--specular);
+  border-radius: var(--radius-small);
+
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+
+  cursor: pointer;
+
+  transition:
+    background .25s ease,
+    color .25s ease,
+    transform .25s ease,
+    box-shadow .25s ease;
+}
+
+.form-submit:hover {
+  color: var(--base);
+  background: var(--title);
+  border-color: var(--title);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 25px rgba(208,214,214,.12);
+}
+
+.modal-footer {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--highlight);
+  opacity: .55;
+  font-size: 10px;
+}
+
+.modal-footer a {
+  color: var(--title);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.form-notice {
+  display: none;
+  padding: 12px;
+  border: 1px solid var(--specular);
+  border-radius: 10px;
+  color: var(--title);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.form-notice.is-visible {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-modal,
+  .modal-panel,
+  .social-link,
+  .social-link img {
+    transition: none !important;
+  }
+}
+
+
+/* =====================================================
+   11. FOOTER
 ===================================================== */
 
 footer {
@@ -694,8 +1051,9 @@ footer {
   text-align: right;
 }
 
+
 /* =====================================================
-   10. TABLET RESPONSIVE
+   12. TABLET RESPONSIVE
 ===================================================== */
 
 @media (max-width: 900px) {
@@ -735,8 +1093,9 @@ footer {
   }
 }
 
+
 /* =====================================================
-   11. MOBILE RESPONSIVE
+   13. MOBILE RESPONSIVE
 ===================================================== */
 
 @media (max-width: 650px) {
@@ -805,6 +1164,19 @@ footer {
     margin-bottom: 0;
   }
 
+  .social-section {
+    margin-top: 32px;
+  }
+
+  .social-links {
+    gap: 10px;
+  }
+
+  .social-link {
+    width: 42px;
+    height: 42px;
+  }
+
   .hero-bottom {
     flex-direction: column;
     gap: 8px;
@@ -859,10 +1231,29 @@ footer {
   .footer-meta {
     text-align: left;
   }
+
+  .modal-panel {
+    padding: 30px 23px;
+    border-radius: 24px;
+  }
+
+  .modal-close {
+    top: 17px;
+    right: 17px;
+  }
+
+  .modal-title {
+    padding-right: 30px;
+  }
+
+  .contact-modal {
+    padding: 12px;
+  }
 }
 
+
 /* =====================================================
-   12. SMALL MOBILE
+   14. SMALL MOBILE
 ===================================================== */
 
 @media (max-width: 380px) {
@@ -891,8 +1282,9 @@ footer {
 
 }
 
+
 /* =====================================================
-   13. REDUCED MOTION
+   15. REDUCED MOTION
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -975,9 +1367,115 @@ footer {
           <a class="button primary" href="#work">
             Explore selected work ↘
           </a>
-          <a class="button" href="#contact">
-            Get in touch
-          </a>
+
+          <button
+            class="button"
+            type="button"
+            data-open-contact
+          >
+            Let's do it.
+          </button>
+        </div>
+
+        <!-- SOCIAL LINKS -->
+
+        <div class="social-section">
+
+          <div class="social-heading">
+            Find me elsewhere
+          </div>
+
+          <div class="social-links">
+
+            <a
+              class="social-link"
+              data-social="linkedin"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+            >
+              <img
+                src="https://cdn.simpleicons.org/linkedin/77716B"
+                alt=""
+              >
+            </a>
+
+            <a
+              class="social-link"
+              data-social="facebook"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              title="Facebook"
+            >
+              <img
+                src="https://cdn.simpleicons.org/facebook/77716B"
+                alt=""
+              >
+            </a>
+
+            <a
+              class="social-link"
+              data-social="instagram"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              title="Instagram"
+            >
+              <img
+                src="https://cdn.simpleicons.org/instagram/77716B"
+                alt=""
+              >
+            </a>
+
+            <a
+              class="social-link"
+              data-social="tiktok"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok"
+              title="TikTok"
+            >
+              <img
+                src="https://cdn.simpleicons.org/tiktok/77716B"
+                alt=""
+              >
+            </a>
+
+            <a
+              class="social-link"
+              data-social="superhive"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Superhive Market"
+              title="Superhive Market"
+            >
+              <span class="social-letter">S</span>
+            </a>
+
+            <a
+              class="social-link"
+              data-social="gumroad"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Gumroad"
+              title="Gumroad"
+            >
+              <img
+                src="https://cdn.simpleicons.org/gumroad/77716B"
+                alt=""
+              >
+            </a>
+
+          </div>
+
         </div>
 
       </div>
@@ -1016,6 +1514,7 @@ footer {
 
   </div>
 </section>
+
 
 <!-- =====================================================
      CAPABILITIES
@@ -1086,6 +1585,7 @@ footer {
     </div>
   </div>
 </section>
+
 
 <!-- =====================================================
      PROJECT EXPERIENCE
@@ -1162,6 +1662,7 @@ footer {
   </div>
 </section>
 
+
 <!-- =====================================================
      INDEPENDENT WORK
 ===================================================== -->
@@ -1190,8 +1691,12 @@ footer {
           A workflow tool for transferring objects between
           Blender and 3ds Max through FBX exchange.
         </p>
-        <a class="tool-link" href="https://beacons.ai/phatarian3d"
-           target="_blank" rel="noopener noreferrer">
+        <a
+          class="tool-link"
+          href="https://beacons.ai/phatarian3d"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Explore tool ↗
         </a>
       </article>
@@ -1203,8 +1708,12 @@ footer {
           Browse and manage Blender side panels directly
           in the 3D Viewport and UV Editor.
         </p>
-        <a class="tool-link" href="https://beacons.ai/phatarian3d"
-           target="_blank" rel="noopener noreferrer">
+        <a
+          class="tool-link"
+          href="https://beacons.ai/phatarian3d"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Explore tool ↗
         </a>
       </article>
@@ -1216,8 +1725,12 @@ footer {
           A collection of custom utilities designed to
           streamline repetitive 3D production tasks.
         </p>
-        <a class="tool-link" href="https://beacons.ai/phatarian3d"
-           target="_blank" rel="noopener noreferrer">
+        <a
+          class="tool-link"
+          href="https://beacons.ai/phatarian3d"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Explore tools ↗
         </a>
       </article>
@@ -1225,15 +1738,18 @@ footer {
     </div>
 
     <div class="tools-footer">
-      <a href="https://beacons.ai/phatarian3d"
-         target="_blank"
-         rel="noopener noreferrer">
+      <a
+        href="https://beacons.ai/phatarian3d"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         Discover more from Phatarian ↗
       </a>
     </div>
 
   </div>
 </section>
+
 
 <!-- =====================================================
      CONTACT
@@ -1252,19 +1768,137 @@ footer {
       and technical workflows.
     </p>
 
-    <a
+    <button
       class="button primary"
-      href="https://beacons.ai/phatarian3d"
-      target="_blank"
-      rel="noopener noreferrer"
+      type="button"
+      data-open-contact
     >
-      Get in touch ↗
-    </a>
+      Let's do it. ↗
+    </button>
 
   </div>
 </section>
 
 </main>
+
+
+<!-- =====================================================
+     CONTACT MODAL
+===================================================== -->
+
+<div
+  class="contact-modal"
+  id="contactModal"
+  aria-hidden="true"
+>
+
+  <div
+    class="modal-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+
+    <button
+      class="modal-close"
+      type="button"
+      id="closeContact"
+      aria-label="Close contact form"
+    >
+      ×
+    </button>
+
+    <div class="modal-eyebrow">
+      PHATARIAN / CONTACT
+    </div>
+
+    <h2 class="modal-title" id="modalTitle">
+      Let's do it.
+    </h2>
+
+    <p class="modal-description">
+      Have a project, an opportunity, or just want to connect?
+      Send me a message.
+    </p>
+
+    <form class="contact-form" id="contactForm">
+
+      <div class="form-field">
+        <label for="contactSubject">Title / Subject *</label>
+        <input
+          type="text"
+          id="contactSubject"
+          name="subject"
+          placeholder="Project collaboration..."
+          required
+          maxlength="150"
+        >
+      </div>
+
+      <div class="form-field">
+        <label for="contactName">Your Name *</label>
+        <input
+          type="text"
+          id="contactName"
+          name="name"
+          placeholder="Enter your name"
+          autocomplete="name"
+          required
+          maxlength="100"
+        >
+      </div>
+
+      <div class="form-field">
+        <label for="contactEmail">Your Email *</label>
+        <input
+          type="email"
+          id="contactEmail"
+          name="email"
+          placeholder="name@example.com"
+          autocomplete="email"
+          required
+          maxlength="254"
+        >
+      </div>
+
+      <div class="form-field">
+        <label for="contactMessage">Message *</label>
+        <textarea
+          id="contactMessage"
+          name="message"
+          placeholder="Tell me about your project or opportunity..."
+          required
+          maxlength="5000"
+        ></textarea>
+      </div>
+
+      <div
+        class="form-notice"
+        id="formNotice"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <button
+        type="submit"
+        class="form-submit"
+      >
+        Open Email & Send ↗
+      </button>
+
+    </form>
+
+    <div class="modal-footer">
+      Or email me directly at
+      <a href="mailto:phatarian.3d@gmail.com">
+        phatarian.3d@gmail.com
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
 
 <!-- =====================================================
      FOOTER
@@ -1282,6 +1916,328 @@ footer {
 
   </div>
 </footer>
+
+
+<!-- =====================================================
+     CONTACT + SOCIAL CONFIGURATION
+===================================================== -->
+
+<script>
+
+/* =====================================================
+   01. EMAIL CONFIGURATION
+===================================================== */
+
+const CONTACT_CONFIG = {
+
+  RECIPIENT: "phatarian.3d@gmail.com",
+
+  /*
+    Gmail Compose:
+    Opens Gmail with prefilled subject and body.
+    User must confirm sending.
+  */
+
+  GMAIL_COMPOSE_URL:
+    "https://mail.google.com/mail/?view=cm&fs=1"
+
+};
+
+
+/* =====================================================
+   02. SOCIAL LINKS CONFIGURATION
+===================================================== */
+
+/*
+  REPLACE THESE URLS WITH YOUR OWN PROFILES.
+
+  Example:
+  LINKEDIN: "https://www.linkedin.com/in/your-profile/"
+*/
+
+const SOCIAL_LINKS = {
+
+  LINKEDIN: "https://www.linkedin.com/",
+
+  FACEBOOK: "https://www.facebook.com/",
+
+  INSTAGRAM: "https://www.instagram.com/",
+
+  TIKTOK: "https://www.tiktok.com/",
+
+  SUPERHIVE: "https://superhivemarket.com/",
+
+  GUMROAD: "https://gumroad.com/"
+
+};
+
+
+/* =====================================================
+   03. APPLY SOCIAL LINKS
+===================================================== */
+
+const socialLinkMap = {
+
+  linkedin: SOCIAL_LINKS.LINKEDIN,
+  facebook: SOCIAL_LINKS.FACEBOOK,
+  instagram: SOCIAL_LINKS.INSTAGRAM,
+  tiktok: SOCIAL_LINKS.TIKTOK,
+  superhive: SOCIAL_LINKS.SUPERHIVE,
+  gumroad: SOCIAL_LINKS.GUMROAD
+
+};
+
+document.querySelectorAll("[data-social]").forEach(link => {
+
+  const key = link.dataset.social;
+  const url = socialLinkMap[key];
+
+  if (url) {
+    link.href = url;
+  }
+
+});
+
+
+/* =====================================================
+   04. CONTACT MODAL
+===================================================== */
+
+const contactModal = document.getElementById("contactModal");
+const contactForm = document.getElementById("contactForm");
+const closeContact = document.getElementById("closeContact");
+const formNotice = document.getElementById("formNotice");
+
+const openContactButtons = document.querySelectorAll(
+  "[data-open-contact]"
+);
+
+let previousFocusedElement = null;
+
+
+function openContactModal() {
+
+  previousFocusedElement = document.activeElement;
+
+  contactModal.classList.add("is-open");
+
+  contactModal.setAttribute("aria-hidden", "false");
+
+  document.body.classList.add("modal-open");
+
+  setTimeout(() => {
+
+    document.getElementById("contactSubject").focus();
+
+  }, 150);
+
+}
+
+
+function closeContactModal() {
+
+  contactModal.classList.remove("is-open");
+
+  contactModal.setAttribute("aria-hidden", "true");
+
+  document.body.classList.remove("modal-open");
+
+  if (previousFocusedElement) {
+    previousFocusedElement.focus();
+  }
+
+}
+
+
+openContactButtons.forEach(button => {
+
+  button.addEventListener("click", openContactModal);
+
+});
+
+
+closeContact.addEventListener(
+  "click",
+  closeContactModal
+);
+
+
+/* Close when clicking outside modal */
+
+contactModal.addEventListener("click", event => {
+
+  if (event.target === contactModal) {
+    closeContactModal();
+  }
+
+});
+
+
+/* Close using ESC */
+
+document.addEventListener("keydown", event => {
+
+  if (
+    event.key === "Escape" &&
+    contactModal.classList.contains("is-open")
+  ) {
+
+    closeContactModal();
+
+  }
+
+});
+
+
+/* =====================================================
+   05. CONTACT FORM SUBMISSION
+===================================================== */
+
+contactForm.addEventListener("submit", event => {
+
+  event.preventDefault();
+
+  if (!contactForm.reportValidity()) {
+    return;
+  }
+
+  const subject = document
+    .getElementById("contactSubject")
+    .value
+    .trim();
+
+  const name = document
+    .getElementById("contactName")
+    .value
+    .trim();
+
+  const senderEmail = document
+    .getElementById("contactEmail")
+    .value
+    .trim();
+
+  const message = document
+    .getElementById("contactMessage")
+    .value
+    .trim();
+
+
+  if (!subject || !name || !senderEmail || !message) {
+
+    formNotice.textContent =
+      "Please complete all required fields.";
+
+    formNotice.classList.add("is-visible");
+
+    return;
+
+  }
+
+
+  /* Construct email body */
+
+  const emailBody = [
+
+    "Hello Phatarian,",
+
+    "",
+
+    message,
+
+    "",
+
+    "--------------------------------",
+
+    "CONTACT INFORMATION",
+
+    "Name: " + name,
+
+    "Email: " + senderEmail,
+
+    "--------------------------------",
+
+    "",
+
+    "Sent from Phatarian Portfolio."
+
+  ].join("\n");
+
+
+  /* Gmail Compose URL */
+
+  const params = new URLSearchParams({
+
+    view: "cm",
+
+    fs: "1",
+
+    to: CONTACT_CONFIG.RECIPIENT,
+
+    su: subject,
+
+    body: emailBody
+
+  });
+
+
+  const gmailURL =
+    CONTACT_CONFIG.GMAIL_COMPOSE_URL +
+    "&" +
+    params.toString();
+
+
+  /*
+    Open Gmail in a new tab.
+    The user must press Send in Gmail.
+  */
+
+  const emailWindow = window.open(
+    gmailURL,
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+
+  if (emailWindow) {
+
+    formNotice.textContent =
+      "Gmail Compose has been opened. Please review your message and press Send.";
+
+    formNotice.classList.add("is-visible");
+
+  } else {
+
+    formNotice.textContent =
+      "Your browser blocked the new window. Please allow pop-ups or email phatarian.3d@gmail.com directly.";
+
+    formNotice.classList.add("is-visible");
+
+  }
+
+});
+
+
+/* =====================================================
+   06. SOCIAL CLICK FEEDBACK
+===================================================== */
+
+document.querySelectorAll(".social-link").forEach(link => {
+
+  link.addEventListener("click", () => {
+
+    link.classList.add("social-clicked");
+
+    setTimeout(() => {
+
+      link.classList.remove("social-clicked");
+
+    }, 450);
+
+  });
+
+});
+
+</script>
 
 
 <!-- =====================================================
