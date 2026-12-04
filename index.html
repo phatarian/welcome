@@ -27,11 +27,9 @@
   --radius-medium: 24px;
   --radius-small: 100px;
 
-  /* CONTACT MODAL */
   --modal-overlay: rgba(0, 0, 0, .82);
   --modal-background: #11100F;
 
-  /* SOCIAL INTERACTION */
   --social-hover-scale: 1.5;
   --social-transition: .25s ease;
   --social-glow: rgba(208, 214, 214, .35);
@@ -399,12 +397,10 @@ nav a:hover {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-
   color: var(--highlight);
   background: rgba(255,255,255,.025);
   border: 1px solid var(--specular);
   border-radius: 14px;
-
   transition:
     transform var(--social-transition),
     color var(--social-transition),
@@ -414,10 +410,12 @@ nav a:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-.social-link img {
+.social-link img,
+.social-link svg {
   width: 19px;
   height: 19px;
   object-fit: contain;
+  fill: currentColor;
   filter: grayscale(1);
   opacity: .8;
   transition:
@@ -443,7 +441,8 @@ nav a:hover {
   z-index: 2;
 }
 
-.social-link:hover img {
+.social-link:hover img,
+.social-link:hover svg {
   filter: grayscale(0);
   opacity: 1;
   transform: scale(1.05);
@@ -453,8 +452,6 @@ nav a:hover {
   color: var(--title);
   transform: scale(1.1);
 }
-
-/* Click pop glowing */
 
 .social-link:active {
   transform: scale(.92);
@@ -786,21 +783,16 @@ nav a:hover {
   position: fixed;
   inset: 0;
   z-index: 1000;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 20px;
-
   background: var(--modal-overlay);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-
   transition:
     opacity .3s ease,
     visibility .3s ease;
@@ -817,19 +809,14 @@ nav a:hover {
   width: min(100%, 560px);
   max-height: min(90vh, 850px);
   overflow-y: auto;
-
   padding: 42px;
-
   background: var(--modal-background);
   border: 1px solid var(--specular);
   border-radius: var(--radius-large);
-
   box-shadow:
     0 25px 100px rgba(0,0,0,.65),
     0 0 40px rgba(208,214,214,.035);
-
   transform: translateY(25px) scale(.97);
-
   transition: transform .35s cubic-bezier(.2,.8,.2,1);
 }
 
@@ -841,21 +828,16 @@ nav a:hover {
   position: absolute;
   top: 22px;
   right: 22px;
-
   width: 36px;
   height: 36px;
-
   display: grid;
   place-items: center;
-
   color: var(--highlight);
   background: transparent;
   border: 1px solid var(--specular);
   border-radius: 50%;
-
   font-size: 20px;
   cursor: pointer;
-
   transition:
     background .2s ease,
     color .2s ease,
@@ -914,18 +896,13 @@ nav a:hover {
 .form-field textarea {
   width: 100%;
   padding: 14px 16px;
-
   color: var(--title);
   background: rgba(255,255,255,.025);
-
   border: 1px solid var(--specular);
   border-radius: 12px;
-
   outline: none;
-
   font-family: Arial, Helvetica, sans-serif;
   font-size: 13px;
-
   transition:
     border-color .25s ease,
     background .25s ease,
@@ -955,19 +932,14 @@ nav a:hover {
   width: 100%;
   min-height: 50px;
   margin-top: 8px;
-
   color: var(--title);
   background: var(--specular);
-
   border: 1px solid var(--specular);
   border-radius: var(--radius-small);
-
   font-size: 11px;
   letter-spacing: .08em;
   text-transform: uppercase;
-
   cursor: pointer;
-
   transition:
     background .25s ease,
     color .25s ease,
@@ -1015,7 +987,8 @@ nav a:hover {
   .contact-modal,
   .modal-panel,
   .social-link,
-  .social-link img {
+  .social-link img,
+  .social-link svg {
     transition: none !important;
   }
 }
@@ -1057,7 +1030,6 @@ footer {
 ===================================================== */
 
 @media (max-width: 900px) {
-
   nav {
     gap: 16px;
   }
@@ -1099,7 +1071,6 @@ footer {
 ===================================================== */
 
 @media (max-width: 650px) {
-
   .wrap,
   .header-inner {
     width: calc(100% - 36px);
@@ -1257,7 +1228,6 @@ footer {
 ===================================================== */
 
 @media (max-width: 380px) {
-
   .wrap,
   .header-inner {
     width: calc(100% - 28px);
@@ -1279,7 +1249,6 @@ footer {
   .project-card h3 {
     font-size: 22px;
   }
-
 }
 
 
@@ -1288,7 +1257,6 @@ footer {
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-
   html {
     scroll-behavior: auto;
   }
@@ -1300,7 +1268,6 @@ footer {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
-
 }
 </style>
 </head>
@@ -1368,11 +1335,7 @@ footer {
             Explore selected work ↘
           </a>
 
-          <button
-            class="button"
-            type="button"
-            data-open-contact
-          >
+          <button class="button" type="button" data-open-contact>
             Let's do it.
           </button>
         </div>
@@ -1387,6 +1350,8 @@ footer {
 
           <div class="social-links">
 
+            <!-- LINKEDIN: INLINE SVG, NO EXTERNAL ICON REQUEST -->
+
             <a
               class="social-link"
               data-social="linkedin"
@@ -1396,12 +1361,9 @@ footer {
               aria-label="LinkedIn"
               title="LinkedIn"
             >
-              <img
-                src="https://iconify.design"
-                alt="LinkedIn"
-                width="24" 
-                height="24"
-              >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.123 2.062 2.062 0 0 1 0 4.123zM3.56 20.452h3.558V9H3.56v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
             </a>
 
             <a
@@ -1880,10 +1842,7 @@ footer {
         aria-live="polite"
       ></div>
 
-      <button
-        type="submit"
-        class="form-submit"
-      >
+      <button type="submit" class="form-submit">
         Open Email & Send ↗
       </button>
 
@@ -1930,18 +1889,8 @@ footer {
 ===================================================== */
 
 const CONTACT_CONFIG = {
-
   RECIPIENT: "phatarian.3d@gmail.com",
-
-  /*
-    Gmail Compose:
-    Opens Gmail with prefilled subject and body.
-    User must confirm sending.
-  */
-
-  GMAIL_COMPOSE_URL:
-    "https://mail.google.com/mail/?view=cm&fs=1"
-
+  GMAIL_COMPOSE_URL: "https://mail.google.com/mail/?view=cm&fs=1"
 };
 
 
@@ -1950,26 +1899,16 @@ const CONTACT_CONFIG = {
 ===================================================== */
 
 /*
-  REPLACE THESE URLS WITH YOUR OWN PROFILES.
-
-  Example:
-  LINKEDIN: "https://www.linkedin.com/in/your-profile/"
+  REPLACE THESE URLS WITH YOUR OWN PROFILE URLS.
 */
 
 const SOCIAL_LINKS = {
-
   LINKEDIN: "https://www.linkedin.com/",
-
   FACEBOOK: "https://www.facebook.com/",
-
   INSTAGRAM: "https://www.instagram.com/",
-
   TIKTOK: "https://www.tiktok.com/",
-
   SUPERHIVE: "https://superhivemarket.com/creators/phatarian3d/",
-
   GUMROAD: "https://phatarian.gumroad.com/"
-
 };
 
 
@@ -1978,25 +1917,19 @@ const SOCIAL_LINKS = {
 ===================================================== */
 
 const socialLinkMap = {
-
   linkedin: SOCIAL_LINKS.LINKEDIN,
   facebook: SOCIAL_LINKS.FACEBOOK,
   instagram: SOCIAL_LINKS.INSTAGRAM,
   tiktok: SOCIAL_LINKS.TIKTOK,
   superhive: SOCIAL_LINKS.SUPERHIVE,
   gumroad: SOCIAL_LINKS.GUMROAD
-
 };
 
 document.querySelectorAll("[data-social]").forEach(link => {
-
   const key = link.dataset.social;
   const url = socialLinkMap[key];
 
-  if (url) {
-    link.href = url;
-  }
-
+  if (url) link.href = url;
 });
 
 
@@ -2015,78 +1948,47 @@ const openContactButtons = document.querySelectorAll(
 
 let previousFocusedElement = null;
 
-
 function openContactModal() {
-
   previousFocusedElement = document.activeElement;
 
   contactModal.classList.add("is-open");
-
   contactModal.setAttribute("aria-hidden", "false");
-
   document.body.classList.add("modal-open");
 
   setTimeout(() => {
-
     document.getElementById("contactSubject").focus();
-
   }, 150);
-
 }
 
-
 function closeContactModal() {
-
   contactModal.classList.remove("is-open");
-
   contactModal.setAttribute("aria-hidden", "true");
-
   document.body.classList.remove("modal-open");
 
   if (previousFocusedElement) {
     previousFocusedElement.focus();
   }
-
 }
 
-
 openContactButtons.forEach(button => {
-
   button.addEventListener("click", openContactModal);
-
 });
 
-
-closeContact.addEventListener(
-  "click",
-  closeContactModal
-);
-
-
-/* Close when clicking outside modal */
+closeContact.addEventListener("click", closeContactModal);
 
 contactModal.addEventListener("click", event => {
-
   if (event.target === contactModal) {
     closeContactModal();
   }
-
 });
 
-
-/* Close using ESC */
-
 document.addEventListener("keydown", event => {
-
   if (
     event.key === "Escape" &&
     contactModal.classList.contains("is-open")
   ) {
-
     closeContactModal();
-
   }
-
 });
 
 
@@ -2095,126 +1997,80 @@ document.addEventListener("keydown", event => {
 ===================================================== */
 
 contactForm.addEventListener("submit", event => {
-
   event.preventDefault();
 
-  if (!contactForm.reportValidity()) {
-    return;
-  }
+  if (!contactForm.reportValidity()) return;
 
   const subject = document
     .getElementById("contactSubject")
-    .value
-    .trim();
+    .value.trim();
 
   const name = document
     .getElementById("contactName")
-    .value
-    .trim();
+    .value.trim();
 
   const senderEmail = document
     .getElementById("contactEmail")
-    .value
-    .trim();
+    .value.trim();
 
   const message = document
     .getElementById("contactMessage")
-    .value
-    .trim();
-
+    .value.trim();
 
   if (!subject || !name || !senderEmail || !message) {
-
     formNotice.textContent =
       "Please complete all required fields.";
 
     formNotice.classList.add("is-visible");
-
     return;
-
   }
 
-
-  /* Construct email body */
-
   const emailBody = [
-
     "Hello Phatarian,",
-
     "",
-
     message,
-
     "",
-
     "--------------------------------",
-
     "CONTACT INFORMATION",
-
     "Name: " + name,
-
     "Email: " + senderEmail,
-
     "--------------------------------",
-
     "",
-
     "Sent from Phatarian Portfolio."
-
   ].join("\n");
 
-
-  /* Gmail Compose URL */
-
   const params = new URLSearchParams({
-
     view: "cm",
-
     fs: "1",
-
     to: CONTACT_CONFIG.RECIPIENT,
-
     su: subject,
-
     body: emailBody
-
   });
-
 
   const gmailURL =
     CONTACT_CONFIG.GMAIL_COMPOSE_URL +
     "&" +
     params.toString();
 
-
   /*
-    Open Gmail in a new tab.
-    The user must press Send in Gmail.
+    Opens Gmail Compose.
+    The visitor must review and manually press Send.
   */
 
   const emailWindow = window.open(
     gmailURL,
-    "_blank",
-    "noopener,noreferrer"
+    "_blank"
   );
 
-
   if (emailWindow) {
-
     formNotice.textContent =
       "Gmail Compose has been opened. Please review your message and press Send.";
-
-    formNotice.classList.add("is-visible");
-
   } else {
-
     formNotice.textContent =
       "Your browser blocked the new window. Please allow pop-ups or email phatarian.3d@gmail.com directly.";
-
-    formNotice.classList.add("is-visible");
-
   }
 
+  formNotice.classList.add("is-visible");
 });
 
 
@@ -2223,19 +2079,13 @@ contactForm.addEventListener("submit", event => {
 ===================================================== */
 
 document.querySelectorAll(".social-link").forEach(link => {
-
   link.addEventListener("click", () => {
-
     link.classList.add("social-clicked");
 
     setTimeout(() => {
-
       link.classList.remove("social-clicked");
-
     }, 450);
-
   });
-
 });
 
 </script>
@@ -2271,28 +2121,24 @@ import { RoomEnvironment } from
 
 
 /* =====================================================
-   01. USER CONFIGURATION
+   01. DEVICE CONFIGURATION
 ===================================================== */
-
-
-/* -------------------------
-   DEVICE PERFORMANCE
-------------------------- */
 
 const DEVICE_CONFIG = {
 
   DESKTOP_PIXEL_RATIO: 1.75,
   MOBILE_PIXEL_RATIO: 1.25,
   MOBILE_BREAKPOINT: 650,
+
   ANTIALIAS: true,
-  POWER_PREFERENCE: "low-power"
+  POWER_PREFERENCE: "high-performance"
 
 };
 
 
-/* -------------------------
-   HEADER LOGO
-------------------------- */
+/* =====================================================
+   02. HEADER MODEL CONFIGURATION
+===================================================== */
 
 const LOGO_CONFIG = {
 
@@ -2312,18 +2158,14 @@ const LOGO_CONFIG = {
   FLOAT_AMOUNT: 0.025,
   FLOAT_SPEED: 0.8,
 
-  PLAY_GLTF_ANIMATIONS: false,
-
-  AMBIENT_INTENSITY: 1.4,
-  KEY_INTENSITY: 3.5,
-  RIM_INTENSITY: 3.0
+  PLAY_GLTF_ANIMATIONS: false
 
 };
 
 
-/* -------------------------
-   HERO MODEL ASSET
-------------------------- */
+/* =====================================================
+   03. HERO MODEL ASSET CONFIGURATION
+===================================================== */
 
 const HERO_ASSET_CONFIG = {
 
@@ -2352,9 +2194,9 @@ const HERO_ASSET_CONFIG = {
 };
 
 
-/* -------------------------
-   HERO MATERIAL
-------------------------- */
+/* =====================================================
+   04. HERO MATERIAL CONFIGURATION
+===================================================== */
 
 const HERO_MATERIAL_CONFIG = {
 
@@ -2366,11 +2208,9 @@ const HERO_MATERIAL_CONFIG = {
   NORMAL_SCALE_Y: 1.0,
 
   AO_INTENSITY: 1.0,
-
   ORM_AO_UV_CHANNEL: 0,
 
   COPY_UV_TO_AO_CHANNEL_IF_MISSING: true,
-
   FALLBACK_TO_GLTF_MATERIAL: true,
 
   FALLBACK_COLOR: 0xD0D6D6,
@@ -2382,38 +2222,156 @@ const HERO_MATERIAL_CONFIG = {
 };
 
 
-/* -------------------------
-   HERO LIGHTING
-------------------------- */
+/* =====================================================
+   05. HERO TVC LIGHTING CONFIGURATION
+===================================================== */
+
+/*
+  HERO LIGHTING DESIGN:
+  Dark automotive / premium product commercial style.
+
+  ENVIRONMENT:
+  General reflections and PBR surface response.
+
+  KEY:
+  Main highlight. Controls the primary shape and form.
+
+  FILL:
+  Softens shadow areas without flattening the model.
+
+  RIM:
+  Back-side separation light. Creates edge highlights.
+
+  ACCENT:
+  Additional controlled highlight for visual depth.
+
+  EXPOSURE:
+  Global image brightness for this renderer.
+
+  POSITION AXES:
+  X = Left / Right
+  Y = Down / Up
+  Z = Behind / In front
+
+  IMPORTANT:
+  DirectionalLight illuminates from its position toward
+  its target. Moving the light changes the direction
+  of the illumination, not the model itself.
+*/
 
 const HERO_LIGHT_CONFIG = {
 
-  ENVIRONMENT_INTENSITY: 0.8,
+  /* ENVIRONMENT REFLECTION */
+  ENVIRONMENT_INTENSITY: 0.75,
 
-  AMBIENT_INTENSITY: 0.3,
+  /* BASE FILL */
+  AMBIENT_INTENSITY: 0.12,
+  AMBIENT_COLOR: 0x9BA5A8,
 
-  KEY_INTENSITY: 4.0,
-  KEY_COLOR: 0xD0D6D6,
-  KEY_POSITION: [-3, 4, 5],
+  /* KEY LIGHT — MAIN STUDIO SOURCE */
+  KEY: {
+    ENABLED: true,
+    COLOR: 0xFFF1DF,
+    INTENSITY: 3.2,
+    POSITION: [-4.5, 5.0, 5.5]
+  },
 
-  FILL_INTENSITY: 1.0,
-  FILL_COLOR: 0x77716B,
-  FILL_POSITION: [4, 1, 3],
+  /* FILL LIGHT — SHADOW CONTROL */
+  FILL: {
+    ENABLED: true,
+    COLOR: 0x9EB9C5,
+    INTENSITY: 0.85,
+    POSITION: [5.0, 1.0, 4.0]
+  },
 
-  RIM_INTENSITY: 5.0,
-  RIM_COLOR: 0xD0D6D6,
-  RIM_POSITION: [3, 2, -4],
+  /* RIM LIGHT — EDGE SEPARATION */
+  RIM: {
+    ENABLED: true,
+    COLOR: 0xB9E6E9,
+    INTENSITY: 4.0,
+    POSITION: [3.0, 3.5, -5.0]
+  },
 
-  EXPOSURE: 1.1,
+  /* ACCENT LIGHT — SECONDARY SPECULAR */
+  ACCENT: {
+    ENABLED: true,
+    COLOR: 0xFFFFFF,
+    INTENSITY: 1.35,
+    POSITION: [-4.0, -1.5, -3.0]
+  },
 
+  /* RENDERING */
+  EXPOSURE: 1.0,
   TONE_MAPPING: THREE.ACESFilmicToneMapping
 
 };
 
 
-/* -------------------------
-   HERO MOTION
-------------------------- */
+/* =====================================================
+   06. HEADER TVC LIGHTING CONFIGURATION
+===================================================== */
+
+/*
+  HEADER LIGHTING DESIGN:
+  A restrained version of the Hero studio setup.
+
+  The header logo is small, so avoid excessive highlights
+  and overly strong contrast.
+
+  Adjust these values independently from HERO_LIGHT_CONFIG.
+*/
+
+const HEADER_LIGHT_CONFIG = {
+
+  /* ENVIRONMENT REFLECTION */
+  ENVIRONMENT_INTENSITY: 0.7,
+
+  /* BASE FILL */
+  AMBIENT_INTENSITY: 0.16,
+  AMBIENT_COLOR: 0x9BA5A8,
+
+  /* KEY LIGHT */
+  KEY: {
+    ENABLED: true,
+    COLOR: 0xFFF4E8,
+    INTENSITY: 2.0,
+    POSITION: [-3.5, 4.0, 5.0]
+  },
+
+  /* FILL LIGHT */
+  FILL: {
+    ENABLED: true,
+    COLOR: 0xAABDC3,
+    INTENSITY: 0.45,
+    POSITION: [4.0, 1.0, 4.0]
+  },
+
+  /* RIM LIGHT */
+  RIM: {
+    ENABLED: true,
+    COLOR: 0xB9E6E9,
+    INTENSITY: 2.0,
+    POSITION: [3.0, 2.0, -4.0]
+  },
+
+  /* ACCENT LIGHT */
+  ACCENT: {
+    ENABLED: false,
+    COLOR: 0xFFFFFF,
+    INTENSITY: 0.5,
+    POSITION: [-3.0, -1.0, -3.0]
+  },
+
+  /* RENDERING */
+  EXPOSURE: 0.95,
+  TONE_MAPPING: THREE.ACESFilmicToneMapping
+
+};
+
+
+/* =====================================================
+   07. HERO MOTION CONFIGURATION
+===================================================== */
 
 const HERO_MOTION_CONFIG = {
 
@@ -2437,7 +2395,7 @@ const HERO_MOTION_CONFIG = {
 
 
 /* =====================================================
-   02. GLOBAL SYSTEM
+   08. GLOBAL SYSTEM
 ===================================================== */
 
 const prefersReducedMotion = window.matchMedia(
@@ -2465,7 +2423,7 @@ const getPixelRatio = () => {
 
 
 /* =====================================================
-   03. RENDERER CREATION
+   09. RENDERER CREATION
 ===================================================== */
 
 function createRenderer(container) {
@@ -2491,8 +2449,7 @@ function createRenderer(container) {
   renderer.setClearColor(0x090909, 0);
 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.0;
 
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
@@ -2506,7 +2463,7 @@ function createRenderer(container) {
 
 
 /* =====================================================
-   04. SHARED ENVIRONMENT
+   10. SHARED ENVIRONMENT
 ===================================================== */
 
 function createEnvironment(renderer, scene) {
@@ -2531,7 +2488,103 @@ function createEnvironment(renderer, scene) {
 
 
 /* =====================================================
-   05. MODEL PREPARATION
+   11. STUDIO LIGHT CREATION
+===================================================== */
+
+/*
+  Creates a configurable studio lighting rig.
+
+  Each light can be independently enabled, recolored,
+  repositioned, and adjusted in intensity.
+*/
+
+function addDirectionalLight(scene, config, name) {
+
+  if (!config || !config.ENABLED) return null;
+
+  const light = new THREE.DirectionalLight(
+    config.COLOR,
+    config.INTENSITY
+  );
+
+  light.name = name;
+
+  light.position.set(
+    config.POSITION[0],
+    config.POSITION[1],
+    config.POSITION[2]
+  );
+
+  scene.add(light);
+
+  return light;
+
+}
+
+
+function createStudioLighting(
+  renderer,
+  scene,
+  config
+) {
+
+  const environmentTarget = createEnvironment(
+    renderer,
+    scene
+  );
+
+  /* Environment reflection strength */
+  scene.environmentIntensity =
+    config.ENVIRONMENT_INTENSITY;
+
+  /* Soft base illumination */
+  const ambient = new THREE.AmbientLight(
+    config.AMBIENT_COLOR,
+    config.AMBIENT_INTENSITY
+  );
+
+  ambient.name = "Studio Ambient";
+  scene.add(ambient);
+
+  /* Main key light */
+  addDirectionalLight(
+    scene,
+    config.KEY,
+    "Studio Key"
+  );
+
+  /* Shadow fill */
+  addDirectionalLight(
+    scene,
+    config.FILL,
+    "Studio Fill"
+  );
+
+  /* Edge separation */
+  addDirectionalLight(
+    scene,
+    config.RIM,
+    "Studio Rim"
+  );
+
+  /* Secondary highlight */
+  addDirectionalLight(
+    scene,
+    config.ACCENT,
+    "Studio Accent"
+  );
+
+  /* Per-renderer tone mapping */
+  renderer.toneMapping = config.TONE_MAPPING;
+  renderer.toneMappingExposure = config.EXPOSURE;
+
+  return environmentTarget;
+
+}
+
+
+/* =====================================================
+   12. MODEL PREPARATION
 ===================================================== */
 
 function prepareModel(model, scale) {
@@ -2558,11 +2611,7 @@ function prepareModel(model, scale) {
     !Number.isFinite(maxDimension) ||
     maxDimension <= 0
   ) {
-
-    throw new Error(
-      "Invalid GLB model dimensions."
-    );
-
+    throw new Error("Invalid GLB model dimensions.");
   }
 
   model.position.sub(center);
@@ -2581,7 +2630,7 @@ function prepareModel(model, scale) {
 
 
 /* =====================================================
-   06. CAMERA AUTO-FIT
+   13. CAMERA AUTO-FIT
 ===================================================== */
 
 function fitCamera(
@@ -2653,7 +2702,7 @@ function fitCamera(
 
 
 /* =====================================================
-   07. RESIZE HANDLER
+   14. RESIZE HANDLER
 ===================================================== */
 
 function resizeRenderer(
@@ -2702,7 +2751,7 @@ function resizeRenderer(
 
 
 /* =====================================================
-   08. TEXTURE LOADER
+   15. TEXTURE LOADER
 ===================================================== */
 
 function loadHeroTexture(
@@ -2764,7 +2813,7 @@ function loadHeroTexture(
 
 
 /* =====================================================
-   09. LOAD HERO PBR TEXTURES
+   16. LOAD HERO PBR TEXTURES
 ===================================================== */
 
 async function loadHeroTextures(renderer) {
@@ -2822,7 +2871,7 @@ async function loadHeroTextures(renderer) {
 
 
 /* =====================================================
-   10. APPLY HERO PBR MATERIALS
+   17. APPLY HERO PBR MATERIALS
 ===================================================== */
 
 function applyHeroTextures(model, textures) {
@@ -2886,6 +2935,16 @@ function applyHeroTextures(model, textures) {
 
       if (textures.orm) {
 
+        /*
+          Standard packed ORM convention:
+          R = Ambient Occlusion
+          G = Roughness
+          B = Metallic
+
+          Three.js reads the appropriate channel from
+          roughnessMap, metalnessMap and aoMap.
+        */
+
         material.roughnessMap = textures.orm;
         material.metalnessMap = textures.orm;
 
@@ -2938,85 +2997,16 @@ function applyHeroTextures(model, textures) {
 
 
 /* =====================================================
-   11. HERO LIGHTING
-===================================================== */
-
-function createHeroLighting(renderer, scene) {
-
-  const environmentTarget = createEnvironment(
-    renderer,
-    scene
-  );
-
-  scene.environmentIntensity =
-    HERO_LIGHT_CONFIG.ENVIRONMENT_INTENSITY;
-
-  const ambient = new THREE.AmbientLight(
-    0x77716B,
-    HERO_LIGHT_CONFIG.AMBIENT_INTENSITY
-  );
-
-  scene.add(ambient);
-
-  const keyLight = new THREE.DirectionalLight(
-    HERO_LIGHT_CONFIG.KEY_COLOR,
-    HERO_LIGHT_CONFIG.KEY_INTENSITY
-  );
-
-  keyLight.position.set(
-    ...HERO_LIGHT_CONFIG.KEY_POSITION
-  );
-
-  scene.add(keyLight);
-
-  const fillLight = new THREE.DirectionalLight(
-    HERO_LIGHT_CONFIG.FILL_COLOR,
-    HERO_LIGHT_CONFIG.FILL_INTENSITY
-  );
-
-  fillLight.position.set(
-    ...HERO_LIGHT_CONFIG.FILL_POSITION
-  );
-
-  scene.add(fillLight);
-
-  const rimLight = new THREE.DirectionalLight(
-    HERO_LIGHT_CONFIG.RIM_COLOR,
-    HERO_LIGHT_CONFIG.RIM_INTENSITY
-  );
-
-  rimLight.position.set(
-    ...HERO_LIGHT_CONFIG.RIM_POSITION
-  );
-
-  scene.add(rimLight);
-
-  renderer.toneMapping =
-    HERO_LIGHT_CONFIG.TONE_MAPPING;
-
-  renderer.toneMappingExposure =
-    HERO_LIGHT_CONFIG.EXPOSURE;
-
-  return environmentTarget;
-
-}
-
-
-/* =====================================================
-   12. HEADER LOGO
+   18. HEADER 3D LOGO
 ===================================================== */
 
 function initializeHeaderLogo() {
 
-  const container = document.getElementById(
-    "logoStage"
-  );
+  const container = document.getElementById("logoStage");
 
   if (!container) return;
 
-  const fallback = container.querySelector(
-    ".logo-fallback"
-  );
+  const fallback = container.querySelector(".logo-fallback");
 
   let renderer;
   let logo = null;
@@ -3042,33 +3032,11 @@ function initializeHeaderLogo() {
 
     renderer = createRenderer(container);
 
-    environmentTarget = createEnvironment(
+    environmentTarget = createStudioLighting(
       renderer,
-      scene
+      scene,
+      HEADER_LIGHT_CONFIG
     );
-
-    scene.add(
-      new THREE.AmbientLight(
-        0x77716B,
-        LOGO_CONFIG.AMBIENT_INTENSITY
-      )
-    );
-
-    const keyLight = new THREE.DirectionalLight(
-      0xD0D6D6,
-      LOGO_CONFIG.KEY_INTENSITY
-    );
-
-    keyLight.position.set(-3, 4, 5);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(
-      0x77716B,
-      LOGO_CONFIG.RIM_INTENSITY
-    );
-
-    rimLight.position.set(3, 1, -4);
-    scene.add(rimLight);
 
   } catch(error) {
 
@@ -3221,42 +3189,37 @@ function initializeHeaderLogo() {
   }
 
 
-  document.addEventListener(
-    "visibilitychange",
-    function() {
+  document.addEventListener("visibilitychange", function() {
 
-      if (document.hidden) {
+    if (document.hidden) {
 
-        active = false;
+      active = false;
 
-        if (animationFrame !== null) {
-          cancelAnimationFrame(animationFrame);
-          animationFrame = null;
-        }
-
-      } else if (logo && !disposed) {
-
-        active = true;
-        clock.start();
-        animate();
-
+      if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
       }
 
+    } else if (logo && !disposed) {
+
+      active = true;
+      clock.start();
+      animate();
+
     }
-  );
+
+  });
 
 }
 
 
 /* =====================================================
-   13. HERO INTERACTIVE 3D MODEL
+   19. HERO INTERACTIVE 3D MODEL
 ===================================================== */
 
 function initializeHeroModel() {
 
-  const container = document.getElementById(
-    "heroModelStage"
-  );
+  const container = document.getElementById("heroModelStage");
 
   if (!container) return;
 
@@ -3280,32 +3243,27 @@ function initializeHeroModel() {
   const clock = new THREE.Clock();
 
   const baseRotation = new THREE.Vector3(
-    THREE.MathUtils.degToRad(
-      HERO_ASSET_CONFIG.ROTATION_X
-    ),
-    THREE.MathUtils.degToRad(
-      HERO_ASSET_CONFIG.ROTATION_Y
-    ),
-    THREE.MathUtils.degToRad(
-      HERO_ASSET_CONFIG.ROTATION_Z
-    )
+    THREE.MathUtils.degToRad(HERO_ASSET_CONFIG.ROTATION_X),
+    THREE.MathUtils.degToRad(HERO_ASSET_CONFIG.ROTATION_Y),
+    THREE.MathUtils.degToRad(HERO_ASSET_CONFIG.ROTATION_Z)
   );
 
   const targetRotation = new THREE.Vector2(0, 0);
   const currentRotation = new THREE.Vector2(0, 0);
 
 
-  /* -------------------------
-     RENDERER
-  ------------------------- */
+  /* ===================================================
+     HERO RENDERER
+  =================================================== */
 
   try {
 
     renderer = createRenderer(container);
 
-    environmentTarget = createHeroLighting(
+    environmentTarget = createStudioLighting(
       renderer,
-      scene
+      scene,
+      HERO_LIGHT_CONFIG
     );
 
   } catch(error) {
@@ -3320,65 +3278,59 @@ function initializeHeroModel() {
   }
 
 
-  /* -------------------------
+  /* ===================================================
      MOUSE TRACKING
-  ------------------------- */
+  =================================================== */
 
-  container.addEventListener(
-    "pointermove",
-    event => {
+  container.addEventListener("pointermove", event => {
 
-      if (
-        event.pointerType !== "mouse" &&
-        event.pointerType !== "pen"
-      ) return;
+    if (
+      event.pointerType !== "mouse" &&
+      event.pointerType !== "pen"
+    ) return;
 
-      if (prefersReducedMotion.matches) return;
+    if (prefersReducedMotion.matches) return;
 
-      const rect = container.getBoundingClientRect();
+    const rect = container.getBoundingClientRect();
 
-      if (!rect.width || !rect.height) return;
+    if (!rect.width || !rect.height) return;
 
-      const x = (
-        (event.clientX - rect.left) / rect.width
-      ) * 2 - 1;
+    const x = (
+      (event.clientX - rect.left) / rect.width
+    ) * 2 - 1;
 
-      const y = (
-        (event.clientY - rect.top) / rect.height
-      ) * 2 - 1;
+    const y = (
+      (event.clientY - rect.top) / rect.height
+    ) * 2 - 1;
 
-      const sensitivity =
-        HERO_MOTION_CONFIG.MOUSE_SENSITIVITY;
+    const sensitivity =
+      HERO_MOTION_CONFIG.MOUSE_SENSITIVITY;
 
-      targetRotation.y =
-        x *
-        HERO_MOTION_CONFIG.MAX_Y *
-        sensitivity;
+    targetRotation.y =
+      x *
+      HERO_MOTION_CONFIG.MAX_Y *
+      sensitivity;
 
-      targetRotation.x =
-        -y *
-        HERO_MOTION_CONFIG.MAX_X *
-        sensitivity;
+    targetRotation.x =
+      -y *
+      HERO_MOTION_CONFIG.MAX_X *
+      sensitivity;
 
-    }
-  );
+  });
 
 
-  /* -------------------------
+  /* ===================================================
      RESET ON POINTER LEAVE
-  ------------------------- */
+  =================================================== */
 
-  container.addEventListener(
-    "pointerleave",
-    () => {
-      targetRotation.set(0, 0);
-    }
-  );
+  container.addEventListener("pointerleave", () => {
+    targetRotation.set(0, 0);
+  });
 
 
-  /* -------------------------
+  /* ===================================================
      RESIZE
-  ------------------------- */
+  =================================================== */
 
   function resize() {
 
@@ -3396,32 +3348,29 @@ function initializeHeroModel() {
   }
 
   const resizeObserver = new ResizeObserver(resize);
-
   resizeObserver.observe(container);
 
   resize();
 
 
-  /* -------------------------
+  /* ===================================================
      LOAD HERO MODEL
-  ------------------------- */
+  =================================================== */
 
   async function loadHero() {
 
     try {
 
-      const gltf = await new Promise(
-        (resolve, reject) => {
+      const gltf = await new Promise((resolve, reject) => {
 
-          loader.load(
-            HERO_ASSET_CONFIG.MODEL_URL,
-            resolve,
-            undefined,
-            reject
-          );
+        loader.load(
+          HERO_ASSET_CONFIG.MODEL_URL,
+          resolve,
+          undefined,
+          reject
+        );
 
-        }
-      );
+      });
 
       if (disposed) return;
 
@@ -3481,9 +3430,9 @@ function initializeHeroModel() {
   loadHero();
 
 
-  /* -------------------------
+  /* ===================================================
      ANIMATION LOOP
-  ------------------------- */
+  =================================================== */
 
   function animate() {
 
@@ -3558,71 +3507,65 @@ function initializeHeroModel() {
   }
 
 
-  /* -------------------------
+  /* ===================================================
      REDUCED MOTION
-  ------------------------- */
+  =================================================== */
 
-  prefersReducedMotion.addEventListener(
-    "change",
-    () => {
+  prefersReducedMotion.addEventListener("change", () => {
 
-      if (!model || !active) return;
+    if (!model || !active) return;
 
-      if (prefersReducedMotion.matches) {
+    if (prefersReducedMotion.matches) {
 
-        targetRotation.set(0, 0);
-        currentRotation.set(0, 0);
+      targetRotation.set(0, 0);
+      currentRotation.set(0, 0);
 
-        model.rotation.set(
-          baseRotation.x,
-          baseRotation.y,
-          baseRotation.z
-        );
+      model.rotation.set(
+        baseRotation.x,
+        baseRotation.y,
+        baseRotation.z
+      );
 
-        model.position.y = 0;
-
-      }
-
-      renderer.render(scene, camera);
+      model.position.y = 0;
 
     }
-  );
+
+    renderer.render(scene, camera);
+
+  });
 
 
-  /* -------------------------
+  /* ===================================================
      PAGE VISIBILITY
-  ------------------------- */
+  =================================================== */
 
-  document.addEventListener(
-    "visibilitychange",
-    () => {
+  document.addEventListener("visibilitychange", () => {
 
-      if (document.hidden) {
+    if (document.hidden) {
 
-        active = false;
+      active = false;
 
-        if (frame !== null) {
-          cancelAnimationFrame(frame);
-          frame = null;
-        }
-
-      } else if (model && !disposed) {
-
-        active = true;
-        clock.start();
-
-        animate();
-
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
       }
 
+    } else if (model && !disposed) {
+
+      active = true;
+      clock.start();
+
+      animate();
+
     }
-  );
+
+  });
 
 }
 
 
 /* =====================================================
-   14. INITIALIZE
+   20. INITIALIZE 3D SYSTEMS
 ===================================================== */
 
 initializeHeaderLogo();
