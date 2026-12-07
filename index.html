@@ -8,1479 +8,1224 @@
 <title>PHATARIAN — 3D Artist</title>
 
 <style>
-/* =====================================================
-   01. GLOBAL CONFIGURATION
-===================================================== */
-
 :root {
-    --base: #090909;
-    --diffuse: #191817;
-    --text: #ededeb;
-    --muted: #858585;
-    --accent: #c9c6bd;
-    --specular: #383431;
-    --highlight: #77716b;
-    --title: #e5e3dc;
-    --max: 1180px;
-    --header-h: 76px;
-    --r-lg: 28px;
-    --r-md: 20px;
-    --r-sm: 100px;
-    --modal-bg: #11100f;
+    --base:#090909;
+    --diffuse:#191817;
+    --text:#ededeb;
+    --muted:#858585;
+    --accent:#c9c6bd;
+    --specular:#383431;
+    --highlight:#77716b;
+    --title:#e5e3dc;
+    --max:1180px;
+    --header-h:76px;
+    --r-lg:28px;
+    --r-md:20px;
+    --r-sm:100px;
+    --modal-bg:#11100f;
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+
+html{
+    scroll-behavior:smooth;
+    scroll-padding-top:90px;
+}
+
+body{
+    min-height:100vh;
+    background:radial-gradient(ellipse at 50% 8%,#242321 0%,#111110 38%,#090909 76%);
+    background-color:var(--base);
+    color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+    line-height:1.65;
+    overflow-x:hidden;
+}
+
+body.modal-open{overflow:hidden}
+
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+
+::selection{background:#77716b;color:#090909}
+
+.wrap{
+    width:min(var(--max),calc(100% - 48px));
+    margin:0 auto;
+}
+
+section{
+    position:relative;
+    padding:105px 0;
+    border-top:1px solid rgba(255,255,255,.07);
+}
+
+.section-index,.eyebrow,.project-category,.tool-type,.footer-meta{
+    font-size:10px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+}
+
+h2{
+    margin-top:10px;
+    font-size:clamp(34px,5vw,56px);
+    line-height:1.05;
+    letter-spacing:-.055em;
+    font-weight:700;
+    color:var(--title);
+    text-shadow:0 2px 2px #000,0 5px 12px #000,0 12px 28px #000;
+}
+
+.section-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    gap:30px;
+    margin-bottom:48px;
+}
+
+.section-description{
+    max-width:390px;
+    opacity:.72;
+    font-size:13px;
+}
+
+/* ATMOSPHERE */
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:900;
+    pointer-events:none;
+    opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:899;
+    pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.15) 70%,rgba(0,0,0,.48) 100%);
+}
+
+/* HEADER */
+
+header{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:rgba(9,9,9,.82);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.header-inner{
+    width:min(var(--max),calc(100% - 48px));
+    min-height:var(--header-h);
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:30px;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    flex-shrink:0;
+}
+
+.logo-stage{
+    position:relative;
+    width:48px;
+    height:48px;
+    flex-shrink:0;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+}
+
+.logo-stage canvas{
+    width:100%;
+    height:100%;
+    display:block;
+}
+
+.logo-fallback{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    font-size:29px;
+    font-weight:800;
+    letter-spacing:-.06em;
+}
+
+.brand-name{
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:.12em;
+    white-space:nowrap;
+}
+
+nav{
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+nav a{
+    opacity:.72;
+    font-size:11px;
+    transition:opacity .25s ease;
+}
+
+nav a:hover{opacity:1}
+
+/* HERO */
+
+.hero{
+    position:relative;
+    width:100%;
+    height:calc(100svh - var(--header-h));
+    min-height:620px;
+    max-height:1100px;
+    overflow:hidden;
+    isolation:isolate;
+    border-top:none;
+    padding:0;
+    background:radial-gradient(ellipse at 50% 48%,#242321 0%,#111110 38%,#090909 76%);
+}
+
+#hero-canvas{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+    z-index:1;
+    outline:none;
+    touch-action:pan-y;
+}
+
+.hero-vignette{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,.18) 65%,rgba(0,0,0,.7) 100%);
+}
+
+.hero-content{
+    position:absolute;
+    inset:0;
+    z-index:4;
+    pointer-events:none;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+
+.hero-heading{
+    position:absolute;
+    top:10%;
+    left:0;
+    width:100%;
+    padding:0 15px;
+}
+
+.hero-eyebrow{
+    color:#a5a39c;
+    font-size:10px;
+    letter-spacing:.38em;
+    text-transform:uppercase;
+    margin-bottom:18px;
+}
+
+/* HERO TYPOGRAPHY MATCHES HEADER BRAND */
+
+.hero-title{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:clamp(42px,8vw,100px);
+    font-weight:800;
+    letter-spacing:.12em;
+    line-height:.9;
+    color:#e5e3dc;
+    padding-left:.12em;
+}
+
+.hero-subtitle{
+    margin-top:15px;
+    font-size:10px;
+    letter-spacing:.3em;
+    color:#777670;
+    text-transform:uppercase;
+}
+
+.hero-bottom{
+    position:absolute;
+    bottom:7%;
+    width:100%;
+    padding:0 6%;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:end;
+    gap:20px;
+}
+
+.hero-instruction{
+    text-align:left;
+    color:#777;
+    font-size:10px;
+    letter-spacing:.15em;
+    line-height:1.8;
+}
+
+.hero-instruction strong{
+    display:block;
+    color:#d2d0c9;
+    font-size:11px;
+    font-weight:400;
+}
+
+.hero-social{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    pointer-events:auto;
+}
+
+.hero-social a{
+    width:34px;
+    height:34px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:50%;
+    background:rgba(255,255,255,.025);
+    color:#aaa69e;
+    transition:transform .25s ease,background .25s ease,color .25s ease,border-color .25s ease;
+}
+
+.hero-social a:hover{
+    transform:translateY(-4px);
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    border-color:rgba(255,255,255,.4);
+}
+
+.hero-social svg,.hero-social img{
+    width:15px;
+    height:15px;
+    object-fit:contain;
+    fill:currentColor;
+}
+
+.hero-material{
+    text-align:right;
+    color:#777;
+    font-size:9px;
+    letter-spacing:.2em;
+}
+
+.material-name{
+    display:block;
+    margin-top:7px;
+    color:#e1dfd7;
+    font-size:12px;
+    letter-spacing:.15em;
+}
+
+.material-progress{
+    display:flex;
+    gap:6px;
+    margin-top:12px;
+    justify-content:flex-end;
+}
+
+.material-progress span{
+    width:22px;
+    height:2px;
+    background:#444;
+    transition:background .25s,width .25s;
+}
+
+.material-progress span.active{
+    background:#e5e1d5;
+    width:32px;
+}
+
+.hero-loading{
+    position:absolute;
+    z-index:5;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#090909;
+    color:#999;
+    font-size:10px;
+    letter-spacing:.3em;
+    transition:opacity .8s;
+    pointer-events:none;
+}
+
+.hero-loading.hidden{opacity:0}
+
+.social-section{display:none}
+
+/* SOCIAL */
+
+.social-heading{
+    margin-bottom:16px;
+    opacity:.65;
+    font-size:10px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+}
+
+.social-links{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:12px;
+}
+
+.social-link{
+    position:relative;
+    width:43px;
+    height:43px;
+    display:grid;
+    place-items:center;
+    flex-shrink:0;
+    background:rgba(255,255,255,.025);
+    border:1px solid var(--specular);
+    border-radius:14px;
+    transition:transform .25s ease,color .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+
+.social-link img,.social-link svg{
+    width:19px;
+    height:19px;
+    object-fit:contain;
+    fill:currentColor;
+    filter:grayscale(1);
+    opacity:.8;
+    transition:transform .25s ease,opacity .25s ease,filter .25s ease;
+}
+
+.social-letter{
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:-.06em;
+}
+
+.social-link:hover{
+    transform:scale(1.3);
+    color:var(--title);
+    background:var(--specular);
+    border-color:var(--highlight);
+    box-shadow:0 0 18px rgba(208,214,214,.08);
+    z-index:2;
+}
+
+.social-link:hover img,.social-link:hover svg{
+    filter:grayscale(0);
+    opacity:1;
+}
+
+/* CAPABILITIES */
+
+.skills-grid,.tools-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+}
+
+.skill-card{
+    min-height:260px;
+    padding:30px;
+    background:rgba(25,24,23,.72);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:var(--r-md);
+    transition:border-color .25s ease,transform .25s ease;
+    backdrop-filter:blur(8px);
+}
+
+.skill-card:hover{
+    border-color:var(--highlight);
+    transform:translateY(-3px);
+}
+
+.skill-number{
+    opacity:.55;
+    font-size:10px;
+    letter-spacing:.15em;
+}
+
+.skill-card h3{
+    margin:17px 0 20px;
+    color:var(--title);
+    font-size:23px;
+    letter-spacing:-.04em;
+}
+
+.skill-card ul{
+    list-style:none;
+    display:grid;
+    gap:9px;
+}
+
+.skill-card li{
+    position:relative;
+    padding-left:15px;
+    opacity:.78;
+    font-size:12px;
+}
+
+.skill-card li::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:9px;
+    width:4px;
+    height:4px;
+    background:var(--highlight);
+    border-radius:50%;
+}
+
+.developing{
+    display:inline-block;
+    margin-top:14px;
+    padding:5px 9px;
+    border:1px solid var(--specular);
+    border-radius:var(--r-sm);
+    font-size:9px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+}
+
+/* PROJECT CAROUSEL */
+
+#work{overflow:hidden}
+
+.project-carousel-wrap{
+    position:relative;
+    width:100%;
+    margin-top:10px;
+}
+
+.project-carousel{
+    position:relative;
+    width:100%;
+    height:650px;
+    overflow:hidden;
+    perspective:1200px;
+    touch-action:pan-y;
+    cursor:grab;
+    user-select:none;
+    -webkit-user-select:none;
+    mask-image:linear-gradient(to bottom,transparent 0%,black 13%,black 87%,transparent 100%);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 13%,black 87%,transparent 100%);
+}
+
+.project-carousel.is-dragging{cursor:grabbing}
+
+.project-track{
+    position:absolute;
+    inset:0;
+    transform-style:preserve-3d;
+}
+
+.project-slide{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:min(760px,88%);
+    height:205px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:20px;
+    background:#171614;
+    transform-style:preserve-3d;
+    will-change:transform,filter,opacity;
+    transition:border-color .35s ease,box-shadow .35s ease;
+    isolation:isolate;
+}
+
+.project-slide.is-active{
+    border-color:rgba(220,215,205,.45);
+    box-shadow:0 25px 80px rgba(0,0,0,.45),0 0 35px rgba(255,255,255,.045);
+}
+
+.project-video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    opacity:.52;
+    filter:saturate(.75) contrast(1.08);
+    pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%,#393630,#151412 75%);
+}
+
+.project-slide::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.5) 48%,rgba(0,0,0,.2) 100%),linear-gradient(0deg,rgba(0,0,0,.45),transparent 65%);
+}
+
+.project-slide::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:3;
+    pointer-events:none;
+    opacity:0;
+    border:1px solid transparent;
+    background:linear-gradient(110deg,rgba(255,70,30,.55),transparent 28%,transparent 72%,rgba(40,180,255,.55)) border-box;
+    -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    transition:opacity .35s ease;
+}
+
+.project-slide:not(.is-active)::after{opacity:.85}
+
+.project-slide-content{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    padding:28px 34px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    pointer-events:none;
+}
+
+.project-slide-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+}
+
+.project-category{
+    color:#c7c2b8;
+    opacity:.85;
+    font-size:9px;
+}
+
+.project-number{
+    color:rgba(255,255,255,.5);
+    font-size:10px;
+    letter-spacing:.15em;
+}
+
+.project-slide h3{
+    max-width:85%;
+    color:#f0eee8;
+    font-size:clamp(25px,4vw,38px);
+    line-height:1.05;
+    letter-spacing:-.055em;
+    text-shadow:0 3px 15px rgba(0,0,0,.8);
+}
+
+.project-slide-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    gap:15px;
+}
+
+.project-task{
+    color:#d0ccc2;
+    opacity:.9;
+    font-size:11px;
+}
+
+.project-type{
+    color:#c0bbb1;
+    opacity:.65;
+    font-size:9px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    text-align:right;
+}
+
+.project-carousel-hint{
+    margin-top:12px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    color:#777;
+    font-size:9px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+}
+
+.project-carousel-hint::before,.project-carousel-hint::after{
+    content:"";
+    width:32px;
+    height:1px;
+    background:#444;
+}
+
+.project-carousel-counter{
+    margin-top:20px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    color:#aaa69e;
+    font-size:10px;
+    letter-spacing:.15em;
+}
+
+.project-counter-line{
+    width:65px;
+    height:1px;
+    background:#444;
+    position:relative;
+    overflow:hidden;
+}
+
+.project-counter-progress{
+    position:absolute;
+    left:0;
+    top:0;
+    height:100%;
+    width:0;
+    background:#e5e1d5;
+    transition:width .3s ease;
+}
+
+.nda-note{
+    margin-top:32px;
+    padding-top:22px;
+    border-top:1px solid rgba(255,255,255,.1);
+    color:var(--title);
+    font-size:14px;
+    line-height:1.8;
+    opacity:.85;
+}
+
+.nda-note::before{
+    content:"*";
+    display:inline-block;
+    margin-right:10px;
+    font-size:20px;
+    font-weight:700;
+    vertical-align:-1px;
+}
+
+/* TOOLS */
+
+.tools-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+}
+
+.tool-card{
+    min-height:235px;
+    padding:27px;
+    display:flex;
+    flex-direction:column;
+    background:rgba(25,24,23,.72);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:var(--r-md);
+    transition:border-color .25s ease;
+    backdrop-filter:blur(8px);
+}
+
+.tool-card:hover{border-color:var(--highlight)}
+
+.tool-type{
+    opacity:.6;
+}
+
+.tool-card h3{
+    margin-top:24px;
+    color:var(--title);
+    font-size:21px;
+    letter-spacing:-.04em;
+}
+
+.tool-card p{
+    margin-top:12px;
+    opacity:.75;
+    font-size:12px;
+    line-height:1.8;
+}
+
+.tool-link{
+    margin-top:auto;
+    padding-top:25px;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+}
+
+.tool-link:hover{opacity:.7}
+
+.tools-footer{
+    margin-top:28px;
+    padding:20px 0;
+    border-top:1px solid var(--specular);
+}
+
+.tools-footer a{
+    font-size:12px;
+    text-decoration:underline;
+    text-underline-offset:5px;
+}
+
+/* CONTACT */
+
+.contact{
+    padding:115px 0;
+    text-align:center;
+    background:radial-gradient(ellipse at 50% 45%,#242321 0%,#090909 75%);
+}
+
+.contact h2{
+    max-width:750px;
+    margin:15px auto 20px;
+    font-size:clamp(42px,7vw,78px);
+    line-height:1;
+    letter-spacing:-.065em;
+}
+
+.contact p{
+    max-width:520px;
+    margin:0 auto;
+    opacity:.75;
+    font-size:14px;
+}
+
+.button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:46px;
+    padding:0 20px;
+    border:1px solid var(--specular);
+    border-radius:var(--r-sm);
+    color:var(--highlight);
+    font-size:11px;
+    letter-spacing:.04em;
+    cursor:pointer;
+    background:transparent;
+    transition:background .25s ease,border-color .25s ease,transform .25s ease;
+}
+
+.button:hover{
+    background:var(--diffuse);
+    border-color:var(--highlight);
+    transform:translateY(-2px);
+}
+
+.button.primary{
+    background:var(--specular);
+    border-color:var(--specular);
+    color:var(--title);
+}
+
+.button.primary:hover{
+    background:var(--title);
+    color:var(--base);
+    border-color:var(--title);
+}
+
+.contact .button{margin-top:32px}
+
+/* MODAL */
+
+.contact-modal{
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(0,0,0,.82);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .3s ease,visibility .3s ease;
+}
+
+.contact-modal.is-open{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+}
+
+.modal-panel{
+    position:relative;
+    width:min(100%,560px);
+    max-height:min(90vh,850px);
+    overflow-y:auto;
+    padding:42px;
+    background:var(--modal-bg);
+    border:1px solid var(--specular);
+    border-radius:var(--r-lg);
+    box-shadow:0 25px 100px rgba(0,0,0,.65);
+    transform:translateY(25px) scale(.97);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.contact-modal.is-open .modal-panel{
+    transform:translateY(0) scale(1);
+}
+
+.modal-close{
+    position:absolute;
+    top:22px;
+    right:22px;
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    color:var(--highlight);
+    background:transparent;
+    border:1px solid var(--specular);
+    border-radius:50%;
+    font-size:20px;
+    cursor:pointer;
+    transition:background .2s ease,transform .2s ease;
+}
+
+.modal-close:hover{
+    background:var(--specular);
+    color:var(--title);
+    transform:rotate(90deg);
+}
+
+.modal-eyebrow{
+    opacity:.65;
+    font-size:10px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+}
+
+.modal-title{
+    margin-top:12px;
+    color:var(--title);
+    font-size:clamp(36px,7vw,52px);
+    letter-spacing:-.065em;
+    line-height:1.05;
+}
+
+.modal-description{
+    margin:14px 0 30px;
+    opacity:.75;
+    font-size:13px;
+}
+
+.contact-form{display:grid;gap:18px}
+
+.form-field{display:grid;gap:8px}
+
+.form-field label{
+    font-size:10px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+}
+
+.form-field input,.form-field textarea{
+    width:100%;
+    padding:14px 16px;
+    color:var(--title);
+    background:rgba(255,255,255,.025);
+    border:1px solid var(--specular);
+    border-radius:12px;
+    outline:none;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:13px;
+    transition:border-color .25s ease,background .25s ease;
+}
+
+.form-field input::placeholder,.form-field textarea::placeholder{
+    color:var(--highlight);
+    opacity:.45;
+}
+
+.form-field input:focus,.form-field textarea:focus{
+    border-color:var(--highlight);
+    background:rgba(255,255,255,.045);
+}
+
+.form-field textarea{
+    min-height:130px;
+    resize:vertical;
+    line-height:1.7;
+}
+
+.form-submit{
+    width:100%;
+    min-height:50px;
+    margin-top:8px;
+    color:var(--title);
+    background:var(--specular);
+    border:1px solid var(--specular);
+    border-radius:var(--r-sm);
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:background .25s ease,color .25s ease;
 }
+
+.form-submit:hover{
+    color:var(--base);
+    background:var(--title);
+    border-color:var(--title);
+}
+
+.modal-footer{
+    margin-top:20px;
+    text-align:center;
+    opacity:.55;
+    font-size:10px;
+}
+
+.modal-footer a{
+    color:var(--title);
+    text-decoration:underline;
+    text-underline-offset:3px;
+}
+
+.form-notice{
+    display:none;
+    padding:12px;
+    border:1px solid var(--specular);
+    border-radius:10px;
+    color:var(--title);
+    font-size:11px;
+    line-height:1.6;
+}
+
+.form-notice.is-visible{display:block}
+
+/* FOOTER */
+
+footer{
+    padding:25px 0;
+    border-top:1px solid var(--specular);
+}
+
+.footer-inner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+}
+
+.footer-brand{
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.12em;
+}
+
+.footer-meta{
+    opacity:.6;
+    font-size:9px;
+    text-align:right;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+    nav{gap:16px}
+    nav a{font-size:10px}
+    .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .project-carousel{height:590px}
+    .project-slide{width:90%;height:190px}
+}
+
+@media(max-width:650px){
+    .wrap,.header-inner{width:calc(100% - 36px)}
 
-html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 90px;
-}
-
-body {
-    min-height: 100vh;
-    background:
-        radial-gradient(
-            ellipse at 50% 8%,
-            #242321 0%,
-            #111110 38%,
-            #090909 76%
-        );
-    background-color: var(--base);
-    color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: 1.65;
-    overflow-x: hidden;
-}
-
-body.modal-open {
-    overflow: hidden;
-}
-
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-button {
-    font: inherit;
-}
-
-button,
-a {
-    -webkit-tap-highlight-color: transparent;
-}
-
-::selection {
-    background: #77716b;
-    color: #090909;
-}
-
-.wrap {
-    width: min(var(--max), calc(100% - 48px));
-    margin: 0 auto;
-}
-
-section {
-    position: relative;
-    padding: 105px 0;
-    border-top: 1px solid rgba(255,255,255,.07);
-}
-
-.section-index,
-.eyebrow,
-.project-category,
-.tool-type,
-.footer-meta {
-    font-size: 10px;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-}
-
-h2 {
-    margin-top: 10px;
-    font-size: clamp(34px, 5vw, 56px);
-    line-height: 1.05;
-    letter-spacing: -.055em;
-    font-weight: 700;
-    color: var(--title);
-    text-shadow:
-        0 2px 2px #000,
-        0 5px 12px #000,
-        0 12px 28px #000;
-}
-
-.section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 30px;
-    margin-bottom: 48px;
-}
-
-.section-description {
-    max-width: 390px;
-    opacity: .72;
-    font-size: 13px;
-}
-
-/* =====================================================
-   02. GLOBAL ATMOSPHERE
-===================================================== */
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 900;
-    pointer-events: none;
-    opacity: .035;
-    background-image: url(
-        "data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E"
-    );
-}
-
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 899;
-    pointer-events: none;
-    background:
-        radial-gradient(
-            ellipse at center,
-            transparent 35%,
-            rgba(0,0,0,.15) 70%,
-            rgba(0,0,0,.48) 100%
-        );
-}
-
-/* =====================================================
-   03. HEADER
-===================================================== */
-
-header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(9,9,9,.82);
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-}
-
-.header-inner {
-    width: min(var(--max), calc(100% - 48px));
-    min-height: var(--header-h);
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 30px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    flex-shrink: 0;
-}
-
-.logo-stage {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-}
-
-.logo-stage canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.logo-fallback {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: 29px;
-    font-weight: 800;
-    letter-spacing: -.06em;
-}
-
-.brand-name {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: .12em;
-    white-space: nowrap;
-}
-
-nav {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-}
-
-nav a {
-    opacity: .72;
-    font-size: 11px;
-    transition: opacity .25s ease;
-}
-
-nav a:hover {
-    opacity: 1;
-}
-
-/* =====================================================
-   04. HERO
-===================================================== */
-
-.hero {
-    position: relative;
-    width: 100%;
-    height: calc(100svh - var(--header-h));
-    min-height: 620px;
-    max-height: 1100px;
-    overflow: hidden;
-    isolation: isolate;
-    border-top: none;
-    padding: 0;
-    background:
-        radial-gradient(
-            ellipse at 50% 48%,
-            #242321 0%,
-            #111110 38%,
-            #090909 76%
-        );
-}
-
-#hero-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    z-index: 1;
-    outline: none;
-    touch-action: pan-y;
-}
-
-.hero-vignette {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background:
-        radial-gradient(
-            ellipse at center,
-            transparent 25%,
-            rgba(0,0,0,.18) 65%,
-            rgba(0,0,0,.7) 100%
-        );
-}
-
-.hero-content {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-}
-
-.hero-heading {
-    position: absolute;
-    top: 10%;
-    left: 0;
-    width: 100%;
-    padding: 0 15px;
-}
-
-.hero-eyebrow {
-    color: #a5a39c;
-    font-size: 10px;
-    letter-spacing: .38em;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-}
-
-.hero-title {
-    font-size: clamp(42px, 8vw, 100px);
-    font-weight: 500;
-    letter-spacing: -.075em;
-    line-height: .9;
-    color: #e5e3dc;
-}
-
-.hero-subtitle {
-    margin-top: 15px;
-    font-size: 10px;
-    letter-spacing: .3em;
-    color: #777670;
-    text-transform: uppercase;
-}
-
-.hero-bottom {
-    position: absolute;
-    bottom: 7%;
-    width: 100%;
-    padding: 0 6%;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: end;
-    gap: 20px;
-}
-
-.hero-instruction {
-    text-align: left;
-    color: #777;
-    font-size: 10px;
-    letter-spacing: .15em;
-    line-height: 1.8;
-}
-
-.hero-instruction strong {
-    display: block;
-    color: #d2d0c9;
-    font-size: 11px;
-    font-weight: 400;
-}
-
-.hero-social {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    pointer-events: auto;
-}
-
-.hero-social a {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 50%;
-    background: rgba(255,255,255,.025);
-    color: #aaa69e;
-    transition:
-        transform .25s ease,
-        background .25s ease,
-        color .25s ease,
-        border-color .25s ease;
-}
-
-.hero-social a:hover {
-    transform: translateY(-4px);
-    background: rgba(255,255,255,.12);
-    color: #fff;
-    border-color: rgba(255,255,255,.4);
-}
-
-.hero-social svg,
-.hero-social img {
-    width: 15px;
-    height: 15px;
-    object-fit: contain;
-    fill: currentColor;
-}
-
-.hero-material {
-    text-align: right;
-    color: #777;
-    font-size: 9px;
-    letter-spacing: .2em;
-}
-
-.material-name {
-    display: block;
-    margin-top: 7px;
-    color: #e1dfd7;
-    font-size: 12px;
-    letter-spacing: .15em;
-}
-
-.material-progress {
-    display: flex;
-    gap: 6px;
-    margin-top: 12px;
-    justify-content: flex-end;
-}
-
-.material-progress span {
-    width: 22px;
-    height: 2px;
-    background: #444;
-    transition: background .25s, width .25s;
-}
-
-.material-progress span.active {
-    background: #e5e1d5;
-    width: 32px;
-}
-
-.hero-loading {
-    position: absolute;
-    z-index: 5;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #090909;
-    color: #999;
-    font-size: 10px;
-    letter-spacing: .3em;
-    transition: opacity .8s;
-    pointer-events: none;
-}
-
-.hero-loading.hidden {
-    opacity: 0;
-}
-
-/* =====================================================
-   05. SOCIAL LINKS - BELOW HERO
-===================================================== */
-
-.social-section {
-    display: none;
-}
-
-.social-heading {
-    margin-bottom: 16px;
-    opacity: .65;
-    font-size: 10px;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-}
-
-.social-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-}
-
-.social-link {
-    position: relative;
-    width: 43px;
-    height: 43px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    background: rgba(255,255,255,.025);
-    border: 1px solid var(--specular);
-    border-radius: 14px;
-    transition:
-        transform .25s ease,
-        color .25s ease,
-        background .25s ease,
-        border-color .25s ease,
-        box-shadow .25s ease;
-}
-
-.social-link img,
-.social-link svg {
-    width: 19px;
-    height: 19px;
-    object-fit: contain;
-    fill: currentColor;
-    filter: grayscale(1);
-    opacity: .8;
-    transition: transform .25s ease, opacity .25s ease, filter .25s ease;
-}
-
-.social-letter {
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: -.06em;
-}
-
-.social-link:hover {
-    transform: scale(1.3);
-    color: var(--title);
-    background: var(--specular);
-    border-color: var(--highlight);
-    box-shadow: 0 0 18px rgba(208,214,214,.08);
-    z-index: 2;
-}
-
-.social-link:hover img,
-.social-link:hover svg {
-    filter: grayscale(0);
-    opacity: 1;
-}
-
-/* =====================================================
-   06. SECTION BASE
-===================================================== */
-
-.section-index {
-    color: #99958c;
-}
-
-.skills-grid,
-.tools-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 16px;
-}
-
-/* =====================================================
-   07. CAPABILITIES
-===================================================== */
-
-.skill-card {
-    min-height: 260px;
-    padding: 30px;
-    background: rgba(25,24,23,.72);
-    border: 1px solid rgba(255,255,255,.09);
-    border-radius: var(--r-md);
-    transition: border-color .25s ease, transform .25s ease;
-    backdrop-filter: blur(8px);
-}
-
-.skill-card:hover {
-    border-color: var(--highlight);
-    transform: translateY(-3px);
-}
-
-.skill-number {
-    opacity: .55;
-    font-size: 10px;
-    letter-spacing: .15em;
-}
-
-.skill-card h3 {
-    margin: 17px 0 20px;
-    color: var(--title);
-    font-size: 23px;
-    letter-spacing: -.04em;
-}
-
-.skill-card ul {
-    list-style: none;
-    display: grid;
-    gap: 9px;
-}
-
-.skill-card li {
-    position: relative;
-    padding-left: 15px;
-    opacity: .78;
-    font-size: 12px;
-}
-
-.skill-card li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 9px;
-    width: 4px;
-    height: 4px;
-    background: var(--highlight);
-    border-radius: 50%;
-}
-
-.developing {
-    display: inline-block;
-    margin-top: 14px;
-    padding: 5px 9px;
-    border: 1px solid var(--specular);
-    border-radius: var(--r-sm);
-    font-size: 9px;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-}
-
-/* =====================================================
-   08. PROJECT EXPERIENCE - VERTICAL 3D CAROUSEL
-===================================================== */
-
-#work {
-    overflow: hidden;
-}
-
-.project-carousel-wrap {
-    position: relative;
-    width: 100%;
-    margin-top: 10px;
-}
-
-.project-carousel {
-    position: relative;
-    width: 100%;
-    height: 650px;
-    overflow: hidden;
-    perspective: 1200px;
-    touch-action: pan-y;
-    cursor: grab;
-    user-select: none;
-    -webkit-user-select: none;
-    mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        black 13%,
-        black 87%,
-        transparent 100%
-    );
-    -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        black 13%,
-        black 87%,
-        transparent 100%
-    );
-}
-
-.project-carousel.is-dragging {
-    cursor: grabbing;
-}
-
-.project-track {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-}
-
-.project-slide {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: min(760px, 88%);
-    height: 205px;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 20px;
-    background: #171614;
-    transform-style: preserve-3d;
-    will-change: transform, filter, opacity;
-    transition:
-        border-color .35s ease,
-        box-shadow .35s ease;
-    isolation: isolate;
-}
-
-.project-slide.is-active {
-    border-color: rgba(220,215,205,.45);
-    box-shadow:
-        0 25px 80px rgba(0,0,0,.45),
-        0 0 35px rgba(255,255,255,.045);
-}
-
-.project-video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: .52;
-    filter: saturate(.75) contrast(1.08);
-    pointer-events: none;
-    background:
-        radial-gradient(
-            ellipse at 50% 50%,
-            #393630,
-            #151412 75%
-        );
-}
-
-.project-slide::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-        linear-gradient(
-            90deg,
-            rgba(0,0,0,.82) 0%,
-            rgba(0,0,0,.5) 48%,
-            rgba(0,0,0,.2) 100%
-        ),
-        linear-gradient(
-            0deg,
-            rgba(0,0,0,.45),
-            transparent 65%
-        );
-}
-
-.project-slide::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    opacity: 0;
-    border: 1px solid transparent;
-    background:
-        linear-gradient(
-            110deg,
-            rgba(255,70,30,.55),
-            transparent 28%,
-            transparent 72%,
-            rgba(40,180,255,.55)
-        ) border-box;
-    -webkit-mask:
-        linear-gradient(#fff 0 0) padding-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    transition: opacity .35s ease;
-}
-
-.project-slide:not(.is-active)::after {
-    opacity: .85;
-}
-
-.project-slide-content {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    padding: 28px 34px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    pointer-events: none;
-}
-
-.project-slide-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-}
-
-.project-category {
-    color: #c7c2b8;
-    opacity: .85;
-    font-size: 9px;
-}
-
-.project-number {
-    color: rgba(255,255,255,.5);
-    font-size: 10px;
-    letter-spacing: .15em;
-}
-
-.project-slide h3 {
-    max-width: 85%;
-    color: #f0eee8;
-    font-size: clamp(25px, 4vw, 38px);
-    line-height: 1.05;
-    letter-spacing: -.055em;
-    text-shadow: 0 3px 15px rgba(0,0,0,.8);
-}
-
-.project-slide-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 15px;
-}
-
-.project-task {
-    color: #d0ccc2;
-    opacity: .9;
-    font-size: 11px;
-}
-
-.project-type {
-    color: #c0bbb1;
-    opacity: .65;
-    font-size: 9px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    text-align: right;
-}
-
-.project-carousel-hint {
-    margin-top: 12px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    color: #777;
-    font-size: 9px;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-}
-
-.project-carousel-hint::before,
-.project-carousel-hint::after {
-    content: "";
-    width: 32px;
-    height: 1px;
-    background: #444;
-}
-
-.project-carousel-counter {
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    color: #aaa69e;
-    font-size: 10px;
-    letter-spacing: .15em;
-}
-
-.project-counter-line {
-    width: 65px;
-    height: 1px;
-    background: #444;
-    position: relative;
-    overflow: hidden;
-}
-
-.project-counter-progress {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 0;
-    background: #e5e1d5;
-    transition: width .3s ease;
-}
-
-.nda-note {
-    margin-top: 32px;
-    padding-top: 22px;
-    border-top: 1px solid rgba(255,255,255,.1);
-    color: var(--title);
-    font-size: 14px;
-    line-height: 1.8;
-    opacity: .85;
-}
-
-.nda-note::before {
-    content: "*";
-    display: inline-block;
-    margin-right: 10px;
-    font-size: 20px;
-    font-weight: 700;
-    vertical-align: -1px;
-}
-
-/* =====================================================
-   09. INDEPENDENT WORK
-===================================================== */
-
-.tools-grid {
-    grid-template-columns: repeat(3, minmax(0,1fr));
-    gap: 14px;
-}
-
-.tool-card {
-    min-height: 235px;
-    padding: 27px;
-    display: flex;
-    flex-direction: column;
-    background: rgba(25,24,23,.72);
-    border: 1px solid rgba(255,255,255,.09);
-    border-radius: var(--r-md);
-    transition: border-color .25s ease;
-    backdrop-filter: blur(8px);
-}
-
-.tool-card:hover {
-    border-color: var(--highlight);
-}
-
-.tool-type {
-    opacity: .6;
-}
-
-.tool-card h3 {
-    margin-top: 24px;
-    color: var(--title);
-    font-size: 21px;
-    letter-spacing: -.04em;
-}
-
-.tool-card p {
-    margin-top: 12px;
-    opacity: .75;
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-.tool-link {
-    margin-top: auto;
-    padding-top: 25px;
-    font-size: 10px;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-}
-
-.tool-link:hover {
-    opacity: .7;
-}
-
-.tools-footer {
-    margin-top: 28px;
-    padding: 20px 0;
-    border-top: 1px solid var(--specular);
-}
-
-.tools-footer a {
-    font-size: 12px;
-    text-decoration: underline;
-    text-underline-offset: 5px;
-}
-
-/* =====================================================
-   10. CONTACT
-===================================================== */
-
-.contact {
-    padding: 115px 0;
-    text-align: center;
-    background:
-        radial-gradient(
-            ellipse at 50% 45%,
-            #242321 0%,
-            #090909 75%
-        );
-}
-
-.contact h2 {
-    max-width: 750px;
-    margin: 15px auto 20px;
-    font-size: clamp(42px, 7vw, 78px);
-    line-height: 1;
-    letter-spacing: -.065em;
-}
-
-.contact p {
-    max-width: 520px;
-    margin: 0 auto;
-    opacity: .75;
-    font-size: 14px;
-}
-
-.button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 46px;
-    padding: 0 20px;
-    border: 1px solid var(--specular);
-    border-radius: var(--r-sm);
-    color: var(--highlight);
-    font-size: 11px;
-    letter-spacing: .04em;
-    cursor: pointer;
-    background: transparent;
-    transition:
-        background .25s ease,
-        border-color .25s ease,
-        transform .25s ease;
-}
-
-.button:hover {
-    background: var(--diffuse);
-    border-color: var(--highlight);
-    transform: translateY(-2px);
-}
-
-.button.primary {
-    background: var(--specular);
-    border-color: var(--specular);
-    color: var(--title);
-}
-
-.button.primary:hover {
-    background: var(--title);
-    color: var(--base);
-    border-color: var(--title);
-}
-
-.contact .button {
-    margin-top: 32px;
-}
-
-/* =====================================================
-   11. CONTACT MODAL
-===================================================== */
-
-.contact-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(0,0,0,.82);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity .3s ease, visibility .3s ease;
-}
-
-.contact-modal.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-}
-
-.modal-panel {
-    position: relative;
-    width: min(100%, 560px);
-    max-height: min(90vh, 850px);
-    overflow-y: auto;
-    padding: 42px;
-    background: var(--modal-bg);
-    border: 1px solid var(--specular);
-    border-radius: var(--r-lg);
-    box-shadow: 0 25px 100px rgba(0,0,0,.65);
-    transform: translateY(25px) scale(.97);
-    transition: transform .35s cubic-bezier(.2,.8,.2,1);
-}
-
-.contact-modal.is-open .modal-panel {
-    transform: translateY(0) scale(1);
-}
-
-.modal-close {
-    position: absolute;
-    top: 22px;
-    right: 22px;
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    color: var(--highlight);
-    background: transparent;
-    border: 1px solid var(--specular);
-    border-radius: 50%;
-    font-size: 20px;
-    cursor: pointer;
-    transition: background .2s ease, transform .2s ease;
-}
-
-.modal-close:hover {
-    background: var(--specular);
-    color: var(--title);
-    transform: rotate(90deg);
-}
-
-.modal-eyebrow {
-    opacity: .65;
-    font-size: 10px;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-}
-
-.modal-title {
-    margin-top: 12px;
-    color: var(--title);
-    font-size: clamp(36px, 7vw, 52px);
-    letter-spacing: -.065em;
-    line-height: 1.05;
-}
-
-.modal-description {
-    margin: 14px 0 30px;
-    opacity: .75;
-    font-size: 13px;
-}
-
-.contact-form {
-    display: grid;
-    gap: 18px;
-}
-
-.form-field {
-    display: grid;
-    gap: 8px;
-}
-
-.form-field label {
-    font-size: 10px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-}
-
-.form-field input,
-.form-field textarea {
-    width: 100%;
-    padding: 14px 16px;
-    color: var(--title);
-    background: rgba(255,255,255,.025);
-    border: 1px solid var(--specular);
-    border-radius: 12px;
-    outline: none;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 13px;
-    transition: border-color .25s ease, background .25s ease;
-}
-
-.form-field input::placeholder,
-.form-field textarea::placeholder {
-    color: var(--highlight);
-    opacity: .45;
-}
-
-.form-field input:focus,
-.form-field textarea:focus {
-    border-color: var(--highlight);
-    background: rgba(255,255,255,.045);
-}
-
-.form-field textarea {
-    min-height: 130px;
-    resize: vertical;
-    line-height: 1.7;
-}
-
-.form-submit {
-    width: 100%;
-    min-height: 50px;
-    margin-top: 8px;
-    color: var(--title);
-    background: var(--specular);
-    border: 1px solid var(--specular);
-    border-radius: var(--r-sm);
-    font-size: 11px;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background .25s ease, color .25s ease;
-}
-
-.form-submit:hover {
-    color: var(--base);
-    background: var(--title);
-    border-color: var(--title);
-}
-
-.modal-footer {
-    margin-top: 20px;
-    text-align: center;
-    opacity: .55;
-    font-size: 10px;
-}
-
-.modal-footer a {
-    color: var(--title);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.form-notice {
-    display: none;
-    padding: 12px;
-    border: 1px solid var(--specular);
-    border-radius: 10px;
-    color: var(--title);
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-.form-notice.is-visible {
-    display: block;
-}
-
-/* =====================================================
-   12. FOOTER
-===================================================== */
-
-footer {
-    padding: 25px 0;
-    border-top: 1px solid var(--specular);
-}
-
-.footer-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-}
-
-.footer-brand {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .12em;
-}
-
-.footer-meta {
-    opacity: .6;
-    font-size: 9px;
-    text-align: right;
-}
-
-/* =====================================================
-   13. RESPONSIVE
-===================================================== */
-
-@media (max-width: 900px) {
-    nav {
-        gap: 16px;
+    .header-inner{
+        min-height:auto;
+        padding:8px 0;
+        align-items:flex-start;
+        flex-direction:column;
+        justify-content:center;
+        gap:7px;
     }
 
-    nav a {
-        font-size: 10px;
+    .logo-stage{width:42px;height:42px}
+
+    .brand-name{
+        font-size:14px;
+        letter-spacing:.1em;
     }
 
-    .tools-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
+    nav{
+        width:100%;
+        gap:17px;
+        overflow-x:auto;
+        white-space:nowrap;
+        padding-bottom:5px;
+        scrollbar-width:none;
     }
 
-    .project-carousel {
-        height: 590px;
+    nav::-webkit-scrollbar{display:none}
+
+    nav a{
+        font-size:9px;
+        flex-shrink:0;
     }
 
-    .project-slide {
-        width: 90%;
-        height: 190px;
+    .hero{
+        height:calc(100svh - 82px);
+        min-height:620px;
+    }
+
+    .hero-heading{top:15%}
+
+    .hero-title{
+        font-size:clamp(36px,10vw,65px);
+        letter-spacing:.08em;
+    }
+
+    .hero-eyebrow{font-size:8px}
+
+    .hero-subtitle{
+        font-size:8px;
+        letter-spacing:.2em;
+    }
+
+    .hero-bottom{
+        bottom:5%;
+        padding:0 20px;
+        grid-template-columns:1fr 1fr;
+        gap:12px;
+    }
+
+    .hero-social{
+        grid-column:1/-1;
+        grid-row:1;
+        margin-bottom:10px;
+    }
+
+    .hero-instruction,.hero-material{font-size:8px}
+    .hero-social a{width:30px;height:30px}
+
+    section{padding:75px 0}
+
+    .section-heading{
+        align-items:flex-start;
+        flex-direction:column;
+        gap:15px;
+        margin-bottom:30px;
+    }
+
+    .skills-grid,.tools-grid{grid-template-columns:minmax(0,1fr)}
+
+    .skill-card{
+        min-height:auto;
+        padding:25px;
+    }
+
+    .tool-card{min-height:205px}
+
+    .project-carousel{height:540px}
+
+    .project-slide{
+        width:92%;
+        height:175px;
+        border-radius:16px;
+    }
+
+    .project-slide-content{padding:20px}
+    .project-slide h3{font-size:27px}
+    .project-task{font-size:10px}
+
+    .nda-note{
+        margin-top:26px;
+        padding-top:18px;
+        font-size:13px;
+    }
+
+    .contact{padding:85px 0}
+
+    .footer-inner{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .footer-meta{text-align:left}
+
+    .modal-panel{
+        padding:30px 23px;
+        border-radius:24px;
+    }
+
+    .modal-close{top:17px;right:17px}
+    .modal-title{padding-right:30px}
+    .contact-modal{padding:12px}
+}
+
+@media(max-width:380px){
+    .wrap,.header-inner{width:calc(100% - 28px)}
+
+    .hero-title{
+        font-size:34px;
+        letter-spacing:.06em;
+    }
+
+    .project-carousel{height:500px}
+    .project-slide{height:165px}
+    .project-slide h3{font-size:23px}
+
+    .button{
+        padding:0 14px;
+        font-size:10px;
     }
 }
 
-@media (max-width: 650px) {
-    .wrap,
-    .header-inner {
-        width: calc(100% - 36px);
-    }
+@media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
 
-    .header-inner {
-        min-height: auto;
-        padding: 8px 0;
-        align-items: flex-start;
-        flex-direction: column;
-        justify-content: center;
-        gap: 7px;
-    }
-
-    .logo-stage {
-        width: 42px;
-        height: 42px;
-    }
-
-    .brand-name {
-        font-size: 14px;
-        letter-spacing: .1em;
-    }
-
-    nav {
-        width: 100%;
-        gap: 17px;
-        overflow-x: auto;
-        white-space: nowrap;
-        padding-bottom: 5px;
-        scrollbar-width: none;
-    }
-
-    nav::-webkit-scrollbar {
-        display: none;
-    }
-
-    nav a {
-        font-size: 9px;
-        flex-shrink: 0;
-    }
-
-    .hero {
-        height: calc(100svh - 82px);
-        min-height: 620px;
-    }
-
-    .hero-heading {
-        top: 15%;
-    }
-
-    .hero-title {
-        font-size: clamp(42px, 13vw, 72px);
-    }
-
-    .hero-eyebrow {
-        font-size: 8px;
-    }
-
-    .hero-subtitle {
-        font-size: 8px;
-        letter-spacing: .2em;
-    }
-
-    .hero-bottom {
-        bottom: 5%;
-        padding: 0 20px;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-    }
-
-    .hero-social {
-        grid-column: 1 / -1;
-        grid-row: 1;
-        margin-bottom: 10px;
-    }
-
-    .hero-instruction,
-    .hero-material {
-        font-size: 8px;
-    }
-
-    .hero-social a {
-        width: 30px;
-        height: 30px;
-    }
-
-    section {
-        padding: 75px 0;
-    }
-
-    .section-heading {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 15px;
-        margin-bottom: 30px;
-    }
-
-    .skills-grid,
-    .tools-grid {
-        grid-template-columns: minmax(0,1fr);
-    }
-
-    .skill-card {
-        min-height: auto;
-        padding: 25px;
-    }
-
-    .tool-card {
-        min-height: 205px;
-    }
-
-    .project-carousel {
-        height: 540px;
-    }
-
-    .project-slide {
-        width: 92%;
-        height: 175px;
-        border-radius: 16px;
-    }
-
-    .project-slide-content {
-        padding: 20px;
-    }
-
-    .project-slide h3 {
-        font-size: 27px;
-    }
-
-    .project-task {
-        font-size: 10px;
-    }
-
-    .nda-note {
-        margin-top: 26px;
-        padding-top: 18px;
-        font-size: 13px;
-    }
-
-    .contact {
-        padding: 85px 0;
-    }
-
-    .footer-inner {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .footer-meta {
-        text-align: left;
-    }
-
-    .modal-panel {
-        padding: 30px 23px;
-        border-radius: 24px;
-    }
-
-    .modal-close {
-        top: 17px;
-        right: 17px;
-    }
-
-    .modal-title {
-        padding-right: 30px;
-    }
-
-    .contact-modal {
-        padding: 12px;
-    }
-}
-
-@media (max-width: 380px) {
-    .wrap,
-    .header-inner {
-        width: calc(100% - 28px);
-    }
-
-    .hero-title {
-        font-size: 43px;
-    }
-
-    .project-carousel {
-        height: 500px;
-    }
-
-    .project-slide {
-        height: 165px;
-    }
-
-    .project-slide h3 {
-        font-size: 23px;
-    }
-
-    .button {
-        padding: 0 14px;
-        font-size: 10px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
+    *,*::before,*::after{
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
     }
 }
 </style>
 
 <script type="importmap">
 {
-    "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    "imports":{
+        "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
     }
 }
 </script>
 </head>
 
 <body>
-
-<!-- =====================================================
-     14. HEADER
-===================================================== -->
 
 <header>
     <div class="header-inner">
@@ -1503,14 +1248,9 @@ footer {
 
 <main>
 
-<!-- =====================================================
-     15. HERO
-===================================================== -->
-
 <section class="hero" id="about">
 
     <canvas id="hero-canvas"></canvas>
-
     <div class="hero-vignette"></div>
 
     <div class="hero-loading" id="hero-loading">
@@ -1520,13 +1260,9 @@ footer {
     <div class="hero-content">
 
         <div class="hero-heading">
-            <div class="hero-eyebrow">
-                 3D Artist
-            </div>
+            <div class="hero-eyebrow">3D Artist</div>
 
-            <h1 class="hero-title">
-                PHATARIAN
-            </h1>
+            <h1 class="hero-title">PHATARIAN</h1>
 
             <div class="hero-subtitle">
                 Vehicle · Hard Surface · Tools
@@ -1542,6 +1278,7 @@ footer {
             </div>
 
             <div class="hero-social" aria-label="Social links">
+
                 <a data-social="linkedin" href="#" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.123 2.062 2.062 0 0 1 0 4.123zM3.56 20.452h3.558V9H3.56v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
@@ -1560,6 +1297,12 @@ footer {
                     <img src="https://cdn.simpleicons.org/tiktok/77716B" alt="">
                 </a>
 
+                <a data-social="github" href="#" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.13c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.17a10.9 10.9 0 0 1 5.73 0c2.19-1.48 3.15-1.17 3.15-1.17.62 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.07 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.18c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+                    </svg>
+                </a>
+
                 <a data-social="superhive" href="#" target="_blank" rel="noopener noreferrer" aria-label="Superhive Market" title="Superhive Market">
                     <span class="social-letter">S</span>
                 </a>
@@ -1567,14 +1310,13 @@ footer {
                 <a data-social="gumroad" href="#" target="_blank" rel="noopener noreferrer" aria-label="Gumroad" title="Gumroad">
                     <img src="https://cdn.simpleicons.org/gumroad/77716B" alt="">
                 </a>
+
             </div>
 
             <div class="hero-material">
                 CURRENT MATERIAL
 
-                <span class="material-name" id="material-name">
-                    METALLIC
-                </span>
+                <span class="material-name" id="material-name">METALLIC</span>
 
                 <div class="material-progress">
                     <span class="active"></span>
@@ -1585,13 +1327,8 @@ footer {
             </div>
 
         </div>
-
     </div>
 </section>
-
-<!-- =====================================================
-     16. CAPABILITIES
-===================================================== -->
 
 <section id="skills">
     <div class="wrap">
@@ -1656,10 +1393,6 @@ footer {
     </div>
 </section>
 
-<!-- =====================================================
-     17. PROJECT EXPERIENCE
-===================================================== -->
-
 <section id="work">
     <div class="wrap">
 
@@ -1679,25 +1412,15 @@ footer {
             <div class="project-carousel" id="projectCarousel">
                 <div class="project-track" id="projectTrack">
 
-                    <!-- PROJECT 01 -->
                     <article class="project-slide">
-                        <video
-                            class="project-video"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            data-video="REPLACE_WITH_THE_CREW_MOTORFEST.webm">
-                        </video>
+                        <video class="project-video" muted loop playsinline preload="none" data-video="REPLACE_WITH_THE_CREW_MOTORFEST.webm"></video>
 
                         <div class="project-slide-content">
                             <div class="project-slide-top">
                                 <span class="project-category">Vehicle Asset</span>
                                 <span class="project-number">01 / 04</span>
                             </div>
-
                             <h3>The Crew Motorfest</h3>
-
                             <div class="project-slide-bottom">
                                 <span class="project-task">Engine modeling · UV Mapping</span>
                                 <span class="project-type">Vehicle</span>
@@ -1705,25 +1428,15 @@ footer {
                         </div>
                     </article>
 
-                    <!-- PROJECT 02 -->
                     <article class="project-slide">
-                        <video
-                            class="project-video"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            data-video="REPLACE_WITH_CSR3.webm">
-                        </video>
+                        <video class="project-video" muted loop playsinline preload="none" data-video="REPLACE_WITH_CSR3.webm"></video>
 
                         <div class="project-slide-content">
                             <div class="project-slide-top">
                                 <span class="project-category">Automotive Interior</span>
                                 <span class="project-number">02 / 04</span>
                             </div>
-
                             <h3>CSR3</h3>
-
                             <div class="project-slide-bottom">
                                 <span class="project-task">Interior modeling · UV Mapping</span>
                                 <span class="project-type">Interior</span>
@@ -1731,25 +1444,15 @@ footer {
                         </div>
                     </article>
 
-                    <!-- PROJECT 03 -->
                     <article class="project-slide">
-                        <video
-                            class="project-video"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            data-video="REPLACE_WITH_REAL_RACING_3.webm">
-                        </video>
+                        <video class="project-video" muted loop playsinline preload="none" data-video="REPLACE_WITH_REAL_RACING_3.webm"></video>
 
                         <div class="project-slide-content">
                             <div class="project-slide-top">
                                 <span class="project-category">Automotive Interior</span>
                                 <span class="project-number">03 / 04</span>
                             </div>
-
                             <h3>Real Racing 3</h3>
-
                             <div class="project-slide-bottom">
                                 <span class="project-task">Interior modeling · UV Mapping</span>
                                 <span class="project-type">Interior</span>
@@ -1757,25 +1460,15 @@ footer {
                         </div>
                     </article>
 
-                    <!-- PROJECT 04 -->
                     <article class="project-slide">
-                        <video
-                            class="project-video"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm">
-                        </video>
+                        <video class="project-video" muted loop playsinline preload="none" data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm"></video>
 
                         <div class="project-slide-content">
                             <div class="project-slide-top">
                                 <span class="project-category">Technical Asset Work</span>
                                 <span class="project-number">04 / 04</span>
                             </div>
-
                             <h3>Mafia: The Old Country</h3>
-
                             <div class="project-slide-bottom">
                                 <span class="project-task">Vehicle rigging · Deformation</span>
                                 <span class="project-type">Vehicle</span>
@@ -1786,9 +1479,7 @@ footer {
                 </div>
             </div>
 
-            <div class="project-carousel-hint">
-                Drag to explore
-            </div>
+            <div class="project-carousel-hint">Drag to explore</div>
 
             <div class="project-carousel-counter">
                 <span id="projectCurrent">01</span>
@@ -1806,10 +1497,6 @@ footer {
 
     </div>
 </section>
-
-<!-- =====================================================
-     18. INDEPENDENT WORK
-===================================================== -->
 
 <section id="tools">
     <div class="wrap">
@@ -1830,88 +1517,53 @@ footer {
             <article class="tool-card">
                 <div class="tool-type">Blender · 3ds Max</div>
                 <h3>Blend Object Transfer</h3>
-                <p>
-                    A workflow tool for transferring objects between Blender and 3ds Max through FBX exchange.
-                </p>
-                <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">
-                    Explore tool ↗
-                </a>
+                <p>A workflow tool for transferring objects between Blender and 3ds Max through FBX exchange.</p>
+                <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">Explore tool ↗</a>
             </article>
 
             <article class="tool-card">
                 <div class="tool-type">Blender Add-on</div>
                 <h3>Side Panel Browser</h3>
-                <p>
-                    Browse and manage Blender side panels directly in the 3D Viewport and UV Editor.
-                </p>
-                <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">
-                    Explore tool ↗
-                </a>
+                <p>Browse and manage Blender side panels directly in the 3D Viewport and UV Editor.</p>
+                <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">Explore tool ↗</a>
             </article>
 
             <article class="tool-card">
                 <div class="tool-type">Workflow Utilities</div>
                 <h3>Phatarian Utilities</h3>
-                <p>
-                    A collection of custom utilities designed to streamline repetitive 3D production tasks.
-                </p>
-                <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">
-                    Explore tools ↗
-                </a>
+                <p>A collection of custom utilities designed to streamline repetitive 3D production tasks.</p>
+                <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">Explore tools ↗</a>
             </article>
 
         </div>
 
         <div class="tools-footer">
-            <a href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">
-                Discover more from Phatarian ↗
-            </a>
+            <a href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">Discover more from Phatarian ↗</a>
         </div>
 
     </div>
 </section>
 
-<!-- =====================================================
-     19. CONTACT
-===================================================== -->
-
 <section id="contact" class="contact">
     <div class="wrap">
-
         <div class="section-index">05 / Contact</div>
-
         <h2>Let's make<br>something great.</h2>
-
         <p>
             Got an awesome and fun idea, or an opportunity for me? Let me know — we might make something great together!
         </p>
-
-        <button class="button primary" type="button" data-open-contact>
-            Let's do it. ↗
-        </button>
-
+        <button class="button primary" type="button" data-open-contact>Let's do it. ↗</button>
     </div>
 </section>
 
 </main>
 
-<!-- =====================================================
-     20. CONTACT MODAL
-===================================================== -->
-
 <div class="contact-modal" id="contactModal" aria-hidden="true">
-
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 
-        <button class="modal-close" type="button" id="closeContact" aria-label="Close contact form">
-            ×
-        </button>
+        <button class="modal-close" type="button" id="closeContact" aria-label="Close contact form">×</button>
 
         <div class="modal-eyebrow">PHATARIAN / CONTACT</div>
-
-        <h2 class="modal-title" id="modalTitle">
-            Let's do it.
-        </h2>
+        <h2 class="modal-title" id="modalTitle">Let's do it.</h2>
 
         <p class="modal-description">
             Have an idea, an opportunity, or just want to connect? Send me a message.
@@ -1941,9 +1593,7 @@ footer {
 
             <div class="form-notice" id="formNotice" role="status" aria-live="polite"></div>
 
-            <button type="submit" class="form-submit">
-                Open Email & Send ↗
-            </button>
+            <button type="submit" class="form-submit">Open Email & Send ↗</button>
 
         </form>
 
@@ -1955,14 +1605,9 @@ footer {
     </div>
 </div>
 
-<!-- =====================================================
-     21. FOOTER
-===================================================== -->
-
 <footer>
     <div class="wrap footer-inner">
         <div class="footer-brand">PHATARIAN.</div>
-
         <div class="footer-meta">
             © 2026 PHATARIAN. ALL RIGHTS RESERVED.<br>
             3D ARTIST · VEHICLE & HARD SURFACE
@@ -1970,104 +1615,83 @@ footer {
     </div>
 </footer>
 
-<!-- =====================================================
-     22. GENERAL APPLICATION
-===================================================== -->
+<!-- GENERAL APPLICATION -->
 
 <script>
-/* -----------------------------------------------------
-   CONTACT CONFIGURATION
------------------------------------------------------ */
-
-const CONTACT_CONFIG = {
-    RECIPIENT: "phatarian.3d@gmail.com",
-    GMAIL_COMPOSE_URL: "https://mail.google.com/mail/?view=cm&fs=1"
+const CONTACT_CONFIG={
+    RECIPIENT:"phatarian.3d@gmail.com",
+    GMAIL_COMPOSE_URL:"https://mail.google.com/mail/?view=cm&fs=1"
 };
 
-/* -----------------------------------------------------
-   SOCIAL LINKS
------------------------------------------------------ */
-
-const SOCIAL_LINKS = {
-    linkedin: "https://www.linkedin.com/",
-    facebook: "https://www.facebook.com/",
-    instagram: "https://www.instagram.com/",
-    tiktok: "https://www.tiktok.com/",
-    superhive: "https://superhivemarket.com/creators/phatarian3d/",
-    gumroad: "https://phatarian.gumroad.com/"
+const SOCIAL_LINKS={
+    linkedin:"https://www.linkedin.com/",
+    facebook:"https://www.facebook.com/",
+    instagram:"https://www.instagram.com/",
+    tiktok:"https://www.tiktok.com/",
+    github:"https://github.com/",
+    superhive:"https://superhivemarket.com/creators/phatarian3d/",
+    gumroad:"https://phatarian.gumroad.com/"
 };
 
-document.querySelectorAll("[data-social]").forEach(a => {
-    const url = SOCIAL_LINKS[a.dataset.social];
-    if (url) a.href = url;
+document.querySelectorAll("[data-social]").forEach(a=>{
+    const url=SOCIAL_LINKS[a.dataset.social];
+    if(url)a.href=url;
 });
 
-/* -----------------------------------------------------
-   CONTACT MODAL
------------------------------------------------------ */
+/* CONTACT MODAL */
 
-const modal = document.getElementById("contactModal");
-const form = document.getElementById("contactForm");
-const notice = document.getElementById("formNotice");
+const modal=document.getElementById("contactModal");
+const form=document.getElementById("contactForm");
+const notice=document.getElementById("formNotice");
 
-let prevFocus = null;
+let prevFocus=null;
 
-function toggleModal(open) {
-    if (open) {
-        prevFocus = document.activeElement;
-
+function toggleModal(open){
+    if(open){
+        prevFocus=document.activeElement;
         modal.classList.add("is-open");
-        modal.setAttribute("aria-hidden", "false");
+        modal.setAttribute("aria-hidden","false");
         document.body.classList.add("modal-open");
-
-        setTimeout(() => {
-            document.getElementById("contactSubject").focus();
-        }, 150);
-
-    } else {
+        setTimeout(()=>document.getElementById("contactSubject").focus(),150);
+    }else{
         modal.classList.remove("is-open");
-        modal.setAttribute("aria-hidden", "true");
+        modal.setAttribute("aria-hidden","true");
         document.body.classList.remove("modal-open");
-
         prevFocus?.focus();
     }
 }
 
-document.querySelectorAll("[data-open-contact]").forEach(btn => {
-    btn.addEventListener("click", () => toggleModal(true));
+document.querySelectorAll("[data-open-contact]").forEach(btn=>{
+    btn.addEventListener("click",()=>toggleModal(true));
 });
 
-document.getElementById("closeContact").addEventListener("click", () => {
-    toggleModal(false);
+document.getElementById("closeContact").addEventListener("click",()=>toggleModal(false));
+
+modal.addEventListener("click",e=>{
+    if(e.target===modal)toggleModal(false);
 });
 
-modal.addEventListener("click", e => {
-    if (e.target === modal) toggleModal(false);
+document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&modal.classList.contains("is-open"))toggleModal(false);
 });
 
-document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && modal.classList.contains("is-open")) {
-        toggleModal(false);
-    }
-});
-
-form.addEventListener("submit", e => {
+form.addEventListener("submit",e=>{
     e.preventDefault();
 
-    if (!form.reportValidity()) return;
+    if(!form.reportValidity())return;
 
-    const subject = document.getElementById("contactSubject").value.trim();
-    const name = document.getElementById("contactName").value.trim();
-    const email = document.getElementById("contactEmail").value.trim();
-    const message = document.getElementById("contactMessage").value.trim();
+    const subject=document.getElementById("contactSubject").value.trim();
+    const name=document.getElementById("contactName").value.trim();
+    const email=document.getElementById("contactEmail").value.trim();
+    const message=document.getElementById("contactMessage").value.trim();
 
-    if (!subject || !name || !email || !message) {
-        notice.textContent = "Please complete all required fields.";
+    if(!subject||!name||!email||!message){
+        notice.textContent="Please complete all required fields.";
         notice.classList.add("is-visible");
         return;
     }
 
-    const body = [
+    const body=[
         "Hello Phatarian,",
         "",
         message,
@@ -2081,1756 +1705,1260 @@ form.addEventListener("submit", e => {
         "Sent from Phatarian Portfolio."
     ].join("\n");
 
-    const params = new URLSearchParams({
-        view: "cm",
-        fs: "1",
-        to: CONTACT_CONFIG.RECIPIENT,
-        su: subject,
+    const params=new URLSearchParams({
+        view:"cm",
+        fs:"1",
+        to:CONTACT_CONFIG.RECIPIENT,
+        su:subject,
         body
     });
 
-    const win = window.open(
+    const win=window.open(
         `${CONTACT_CONFIG.GMAIL_COMPOSE_URL}&${params}`,
         "_blank"
     );
 
-    notice.textContent = win
-        ? "Gmail Compose has been opened. Please review your message and press Send."
-        : `Your browser blocked the new window. Please allow pop-ups or email ${CONTACT_CONFIG.RECIPIENT} directly.`;
+    notice.textContent=win
+        ?"Gmail Compose has been opened. Please review your message and press Send."
+        :`Your browser blocked the new window. Please allow pop-ups or email ${CONTACT_CONFIG.RECIPIENT} directly.`;
 
     notice.classList.add("is-visible");
 });
 
-/* -----------------------------------------------------
-   PROJECT VIDEO SOURCES
+/* PROJECT VIDEO SOURCES */
 
-   Replace the values with your actual .webm URLs.
------------------------------------------------------ */
+document.querySelectorAll(".project-video").forEach(video=>{
+    const source=video.dataset.video;
 
-document.querySelectorAll(".project-video").forEach(video => {
-    const source = video.dataset.video;
+    if(!source||source.startsWith("REPLACE_WITH_"))return;
 
-    if (!source || source.startsWith("REPLACE_WITH_")) return;
-
-    video.src = source;
+    video.src=source;
     video.load();
 });
 </script>
 
-<!-- =====================================================
-     23. PROJECT CAROUSEL ENGINE
-===================================================== -->
+<!-- PROJECT CAROUSEL ENGINE -->
 
 <script>
-(() => {
+(()=>{
+    const carousel=document.getElementById("projectCarousel");
+    const track=document.getElementById("projectTrack");
 
-    const carousel = document.getElementById("projectCarousel");
-    const track = document.getElementById("projectTrack");
+    if(!carousel||!track)return;
 
-    if (!carousel || !track) return;
+    const slides=[...track.querySelectorAll(".project-slide")];
 
-    const slides = [...track.querySelectorAll(".project-slide")];
+    const currentLabel=document.getElementById("projectCurrent");
+    const totalLabel=document.getElementById("projectTotal");
+    const progress=document.getElementById("projectProgress");
 
-    const currentLabel = document.getElementById("projectCurrent");
-    const totalLabel = document.getElementById("projectTotal");
-    const progress = document.getElementById("projectProgress");
-
-    const CONFIG = {
-        spacing: 218,
-        activeScale: 1.055,
-        inactiveScale: 0.91,
-        dragSensitivity: 0.85,
-        damping: 7.5,
-        maxVelocity: 1800,
-        blur: 1.8,
-        chromaticStrength: 1
+    const CONFIG={
+        spacing:218,
+        activeScale:1.055,
+        inactiveScale:.91,
+        dragSensitivity:.85,
+        damping:7.5,
+        maxVelocity:1800,
+        blur:1.8
     };
 
-    const count = slides.length;
+    const count=slides.length;
 
-    let position = 0;
-    let targetPosition = 0;
-    let velocity = 0;
+    if(!count)return;
 
-    let dragging = false;
-    let previousY = 0;
-    let previousTime = 0;
-    let pointerId = null;
+    let position=0;
+    let targetPosition=0;
+    let velocity=0;
 
-    let activeIndex = -1;
-    let rafId = null;
+    let dragging=false;
+    let previousY=0;
+    let previousTime=0;
+    let pointerId=null;
+    let activeIndex=-1;
+    let rafId=null;
 
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    );
+    const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    totalLabel.textContent = String(count).padStart(2, "0");
+    totalLabel.textContent=String(count).padStart(2,"0");
 
-    function wrapIndex(index) {
-        return ((index % count) + count) % count;
+    function wrapIndex(index){
+        return ((index%count)+count)%count;
     }
 
-    function shortestDistance(index, current) {
-        let distance = index - current;
+    function shortestDistance(index,current){
+        let distance=index-current;
 
-        if (distance > count / 2) distance -= count;
-        if (distance < -count / 2) distance += count;
+        if(distance>count/2)distance-=count;
+        if(distance<-count/2)distance+=count;
 
         return distance;
     }
 
-    function updateCounter(index) {
-        const normalized = wrapIndex(index);
+    function updateCounter(index){
+        const normalized=wrapIndex(index);
 
-        currentLabel.textContent =
-            String(normalized + 1).padStart(2, "0");
+        currentLabel.textContent=String(normalized+1).padStart(2,"0");
 
-        progress.style.width =
-            `${((normalized + 1) / count) * 100}%`;
+        progress.style.width=`${((normalized+1)/count)*100}%`;
     }
 
-    function updateSlides() {
+    function updateSlides(){
+        const nearestIndex=wrapIndex(Math.round(position));
 
-        const normalizedPosition = position;
-
-        const nearestIndex = wrapIndex(
-            Math.round(normalizedPosition)
-        );
-
-        if (nearestIndex !== activeIndex) {
-            activeIndex = nearestIndex;
+        if(nearestIndex!==activeIndex){
+            activeIndex=nearestIndex;
             updateCounter(activeIndex);
         }
 
-        slides.forEach((slide, index) => {
+        slides.forEach((slide,index)=>{
+            const distance=shortestDistance(index,position);
+            const absoluteDistance=Math.abs(distance);
 
-            const distance = shortestDistance(
-                index,
-                normalizedPosition
-            );
+            const y=distance*CONFIG.spacing;
+            const isActive=absoluteDistance<.48;
 
-            const absoluteDistance = Math.abs(distance);
+            const proximity=Math.max(0,1-Math.min(absoluteDistance,3)/3);
 
-            const y = distance * CONFIG.spacing;
+            const scale=CONFIG.inactiveScale+
+                (CONFIG.activeScale-CONFIG.inactiveScale)*proximity;
 
-            const isActive = absoluteDistance < 0.48;
+            const opacity=Math.max(.18,1-absoluteDistance*.28);
+            const blur=Math.min(CONFIG.blur,absoluteDistance*.85);
+            const rotateX=Math.max(-9,Math.min(9,distance*-3.5));
+            const z=-absoluteDistance*65;
 
-            const proximity = Math.max(
-                0,
-                1 - Math.min(absoluteDistance, 3) / 3
-            );
-
-            const scale =
-                CONFIG.inactiveScale +
-                (CONFIG.activeScale - CONFIG.inactiveScale) *
-                proximity;
-
-            const opacity = Math.max(
-                0.18,
-                1 - absoluteDistance * 0.28
-            );
-
-            const blur = Math.min(
-                CONFIG.blur,
-                absoluteDistance * 0.85
-            );
-
-            const rotateX = THREE_UNUSED_ROTATION(distance);
-
-            const z = -absoluteDistance * 65;
-
-            slide.style.transform = `
-                translate3d(-50%, calc(-50% + ${y}px), ${z}px)
+            slide.style.transform=`
+                translate3d(-50%,calc(-50% + ${y}px),${z}px)
                 scale(${scale})
                 rotateX(${rotateX}deg)
             `;
 
-            slide.style.opacity = opacity;
-            slide.style.filter = `blur(${blur}px)`;
+            slide.style.opacity=opacity;
+            slide.style.filter=`blur(${blur}px)`;
+            slide.style.zIndex=String(100-Math.round(absoluteDistance*10));
 
-            slide.style.zIndex = String(
-                100 - Math.round(absoluteDistance * 10)
-            );
+            slide.classList.toggle("is-active",isActive);
+            slide.style.pointerEvents=isActive?"auto":"none";
 
-            slide.classList.toggle("is-active", isActive);
+            const video=slide.querySelector("video");
 
-            slide.style.pointerEvents = isActive ? "auto" : "none";
-
-            const video = slide.querySelector("video");
-
-            if (video) {
-                if (isActive && video.src && !reducedMotion.matches) {
-                    const playPromise = video.play();
-
-                    if (playPromise?.catch) {
-                        playPromise.catch(() => {});
-                    }
-                } else {
+            if(video){
+                if(isActive&&video.src&&!reducedMotion.matches){
+                    const playPromise=video.play();
+                    if(playPromise?.catch)playPromise.catch(()=>{});
+                }else{
                     video.pause();
                 }
             }
-
         });
-
     }
 
-    function THREE_UNUSED_ROTATION(distance) {
-        return Math.max(-9, Math.min(9, distance * -3.5));
-    }
+    function animate(){
+        rafId=requestAnimationFrame(animate);
 
-    function animate() {
+        if(!dragging){
+            velocity*=Math.exp(-CONFIG.damping/60);
+            targetPosition+=velocity/60;
 
-        rafId = requestAnimationFrame(animate);
-
-        const delta = targetPosition - position;
-
-        if (!dragging) {
-            velocity *= Math.exp(-CONFIG.damping / 60);
-
-            targetPosition += velocity / 60;
-
-            if (Math.abs(velocity) < 0.5) {
-                velocity = 0;
-            }
+            if(Math.abs(velocity)<.5)velocity=0;
         }
 
-        const easing = reducedMotion.matches
-            ? 1
-            : 1 - Math.exp(-12 / 60);
+        const easing=reducedMotion.matches?1:1-Math.exp(-12/60);
 
-        position += (targetPosition - position) * easing;
+        position+=(targetPosition-position)*easing;
 
-        if (Math.abs(targetPosition - position) < 0.0001) {
-            position = targetPosition;
+        if(Math.abs(targetPosition-position)<.0001){
+            position=targetPosition;
         }
 
         updateSlides();
-
     }
 
-    function pointerDown(event) {
+    function pointerDown(event){
+        if(event.button!==undefined&&event.button!==0)return;
 
-        if (event.button !== undefined && event.button !== 0) return;
-
-        dragging = true;
-        pointerId = event.pointerId;
-
-        previousY = event.clientY;
-        previousTime = performance.now();
-
-        velocity = 0;
+        dragging=true;
+        pointerId=event.pointerId;
+        previousY=event.clientY;
+        previousTime=performance.now();
+        velocity=0;
 
         carousel.classList.add("is-dragging");
-
         carousel.setPointerCapture?.(event.pointerId);
-
     }
 
-    function pointerMove(event) {
+    function pointerMove(event){
+        if(!dragging||event.pointerId!==pointerId)return;
 
-        if (!dragging || event.pointerId !== pointerId) return;
+        const now=performance.now();
+        const deltaTime=Math.max((now-previousTime)/1000,.001);
+        const deltaY=event.clientY-previousY;
 
-        const now = performance.now();
+        const movement=deltaY/CONFIG.spacing*CONFIG.dragSensitivity;
 
-        const deltaTime = Math.max(
-            (now - previousTime) / 1000,
-            0.001
+        targetPosition-=movement;
+
+        velocity=Math.max(
+            -CONFIG.maxVelocity/CONFIG.spacing,
+            Math.min(CONFIG.maxVelocity/CONFIG.spacing,-movement/deltaTime)
         );
 
-        const deltaY = event.clientY - previousY;
-
-        const movement =
-            deltaY / CONFIG.spacing *
-            CONFIG.dragSensitivity;
-
-        targetPosition -= movement;
-
-        velocity = THREE.MathUtils_CLAMP(
-            -movement / deltaTime,
-            -CONFIG.maxVelocity / CONFIG.spacing,
-            CONFIG.maxVelocity / CONFIG.spacing
-        );
-
-        previousY = event.clientY;
-        previousTime = now;
-
+        previousY=event.clientY;
+        previousTime=now;
     }
 
-    function THREE_MATH_PLACEHOLDER() {}
+    function pointerUp(event){
+        if(!dragging)return;
 
-    function THREE_MATH_CLAMP(value, min, max) {
-        return Math.max(min, Math.min(max, value));
-    }
+        if(event&&pointerId!==null&&event.pointerId!==undefined&&event.pointerId!==pointerId)return;
 
-    function THREE_MATH_UNUSED() {}
-
-    function THREE_MATH_INIT() {}
-
-    function THREE_MATH_HELPER() {}
-
-    function THREE_MATH_VALUE() {}
-
-    function THREE_MATH_RANGE() {}
-
-    function THREE_MATH_SAFE() {}
-
-    function THREE_MATH_RESULT() {}
-
-    function THREE_MATH_CHECK() {}
-
-    function THREE_MATH_END() {}
-
-    function THREE_MATH_FINAL() {}
-
-    function THREE_MATH_LAST() {}
-
-    function THREE_MATH_DONE() {}
-
-    function THREE_MATH_OK() {}
-
-    function THREE_MATH_COMPLETE() {}
-
-    function THREE_MATH_READY() {}
-
-    function THREE_MATH_STOP() {}
-
-    function THREE_MATH_FINISH() {}
-
-    function THREE_MATH_EXIT() {}
-
-    function THREE_MATH_VOID() {}
-
-    function THREE_MATH_NOOP() {}
-
-    function THREE_MATH_NULL() {}
-
-    function THREE_MATH_EMPTY() {}
-
-    function THREE_MATH_ZERO() {}
-
-    function THREE_MATH_ONE() {}
-
-    function THREE_MATH_TWO() {}
-
-    function THREE_MATH_THREE() {}
-
-    function THREE_MATH_FOUR() {}
-
-    function THREE_MATH_FIVE() {}
-
-    function THREE_MATH_SIX() {}
-
-    function THREE_MATH_SEVEN() {}
-
-    function THREE_MATH_EIGHT() {}
-
-    function THREE_MATH_NINE() {}
-
-    function THREE_MATH_TEN() {}
-
-    function THREE_MATH_ENDING() {}
-
-    function pointerUp(event) {
-
-        if (!dragging) return;
-
-        if (
-            event &&
-            pointerId !== null &&
-            event.pointerId !== undefined &&
-            event.pointerId !== pointerId
-        ) return;
-
-        dragging = false;
-        pointerId = null;
-
+        dragging=false;
+        pointerId=null;
         carousel.classList.remove("is-dragging");
-
     }
 
-    carousel.addEventListener("pointerdown", pointerDown);
-    carousel.addEventListener("pointermove", pointerMove);
-    carousel.addEventListener("pointerup", pointerUp);
-    carousel.addEventListener("pointercancel", pointerUp);
-    carousel.addEventListener("lostpointercapture", pointerUp);
+    carousel.addEventListener("pointerdown",pointerDown);
+    carousel.addEventListener("pointermove",pointerMove);
+    carousel.addEventListener("pointerup",pointerUp);
+    carousel.addEventListener("pointercancel",pointerUp);
+    carousel.addEventListener("lostpointercapture",pointerUp);
 
-    carousel.addEventListener("wheel", event => {
-
+    carousel.addEventListener("wheel",event=>{
         event.preventDefault();
 
-        targetPosition += Math.sign(event.deltaY) *
-            Math.min(Math.abs(event.deltaY) / 250, 1.5);
+        targetPosition+=Math.sign(event.deltaY)*Math.min(Math.abs(event.deltaY)/250,1.5);
+        velocity=0;
+    },{passive:false});
 
-        velocity = 0;
+    carousel.addEventListener("click",event=>{
+        const slide=event.target.closest(".project-slide");
+        if(!slide)return;
 
-    }, { passive: false });
+        const index=slides.indexOf(slide);
+        if(index<0)return;
 
-    carousel.addEventListener("click", event => {
+        const distance=shortestDistance(index,targetPosition);
 
-        const slide = event.target.closest(".project-slide");
-
-        if (!slide) return;
-
-        const index = slides.indexOf(slide);
-
-        if (index < 0) return;
-
-        const distance = shortestDistance(index, targetPosition);
-
-        if (Math.abs(distance) > 0.45) {
-            targetPosition += distance;
-            velocity = 0;
+        if(Math.abs(distance)>.45){
+            targetPosition+=distance;
+            velocity=0;
         }
-
     });
 
-    document.addEventListener("visibilitychange", () => {
-
-        if (document.hidden) {
-            slides.forEach(slide => {
-                slide.querySelector("video")?.pause();
-            });
+    document.addEventListener("visibilitychange",()=>{
+        if(document.hidden){
+            slides.forEach(slide=>slide.querySelector("video")?.pause());
         }
-
     });
 
-    window.addEventListener("pagehide", () => {
+    window.addEventListener("pagehide",()=>{
         cancelAnimationFrame(rafId);
     });
 
     updateSlides();
     animate();
-
 })();
 </script>
 
-<!-- =====================================================
-     24. THREE.JS HERO ENGINE
-===================================================== -->
+<!-- THREE.JS HERO ENGINE -->
 
 <script type="module">
 
 import * as THREE from "three";
 
-import { GLTFLoader } from
-"three/addons/loaders/GLTFLoader.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {RGBELoader} from "three/addons/loaders/RGBELoader.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 
-import { RGBELoader } from
-"three/addons/loaders/RGBELoader.js";
+/* ASSETS */
 
-import { RoomEnvironment } from
-"three/addons/environments/RoomEnvironment.js";
+const ASSETS={
+    model:"https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
 
-
-/* =====================================================
-   25. ASSET CONFIGURATION
-===================================================== */
-
-const ASSETS = {
-
-    model:
-    "https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
-
-    textures: {
-
-        map:
-        "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_BC.png",
-
-        normalMap:
-        "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_N.png",
-
-        orm:
-        "https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_ORM.png"
-
+    textures:{
+        map:"https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_BC.png",
+        normalMap:"https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_N.png",
+        orm:"https://raw.githubusercontent.com/phatarian/welcome/main/asset/textures/Hero_Logo_ORM.png"
     },
 
-    hdr:
-    ".asset/hdri/studio_wizja_02_2k.hdr"
-
+    hdr:".asset/hdri/studio_wizja_02_2k.hdr"
 };
 
+/* CONFIGURATION */
 
-/* =====================================================
-   26. CONFIGURATION
-===================================================== */
-
-const CONFIG = {
-
-    model: {
-        targetSize: 3.0,
-        position: [0, 0, 0]
+const CONFIG={
+    model:{
+        targetSize:3,
+        position:[0,0,0]
     },
 
-    interaction: {
-
-        dragSensitivity: 1,
-        damping: 3.2,
-        maxVelocity: 12,
-
-        idleSpeed: 0.12,
-        idleAmplitude: 0.035,
-
-        materialStep: Math.PI / 2
-
+    interaction:{
+        dragSensitivity:1,
+        damping:3.2,
+        maxVelocity:12,
+        idleSpeed:.12,
+        idleAmplitude:.035,
+        materialStep:Math.PI/2
     },
 
-    atmosphere: {
-
-        stars: window.innerWidth < 650 ? 350 : 900,
-        smoke: 5,
-
-        starArea: 24,
-        starDepth: 18,
-
-        fogDensity: 0.012
-
+    atmosphere:{
+        stars:window.innerWidth<650?350:900,
+        smoke:5,
+        starArea:24,
+        starDepth:18,
+        fogDensity:.012
     },
 
-    performance: {
-
-        maxPixelRatio: 1.75
-
+    performance:{
+        maxPixelRatio:1.75
     }
-
 };
 
+/* DOM */
 
-/* =====================================================
-   27. DOM REFERENCES
-===================================================== */
+const canvas=document.getElementById("hero-canvas");
+const hero=document.getElementById("about");
+const loading=document.getElementById("hero-loading");
+const materialLabel=document.getElementById("material-name");
 
-const canvas = document.getElementById("hero-canvas");
-const hero = document.getElementById("about");
+const progressBars=[...document.querySelectorAll(".material-progress span")];
 
-const loading = document.getElementById("hero-loading");
-const materialLabel = document.getElementById("material-name");
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const progressBars = [
-    ...document.querySelectorAll(".material-progress span")
-];
+/* SCENE */
 
+const scene=new THREE.Scene();
 
-/* =====================================================
-   28. SCENE
-===================================================== */
+scene.background=new THREE.Color(0x090909);
 
-const scene = new THREE.Scene();
-
-scene.background = new THREE.Color(0x090909);
-
-scene.fog = new THREE.FogExp2(
+scene.fog=new THREE.FogExp2(
     0x090909,
     CONFIG.atmosphere.fogDensity
 );
 
+/* CAMERA */
 
-/* =====================================================
-   29. CAMERA
-===================================================== */
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);
+camera.position.set(0,0,11);
 
-const camera = new THREE.PerspectiveCamera(
-    38,
-    1,
-    0.1,
-    100
-);
+/* RENDERER */
 
-camera.position.set(0, 0, 11);
-
-
-/* =====================================================
-   30. RENDERER
-===================================================== */
-
-const renderer = new THREE.WebGLRenderer({
-
+const renderer=new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: "high-performance"
-
+    antialias:true,
+    alpha:false,
+    powerPreference:"high-performance"
 });
 
 renderer.setPixelRatio(
-    Math.min(
-        window.devicePixelRatio || 1,
-        CONFIG.performance.maxPixelRatio
-    )
+    Math.min(window.devicePixelRatio||1,CONFIG.performance.maxPixelRatio)
 );
 
-renderer.setSize(
-    hero.clientWidth,
-    hero.clientHeight,
-    false
-);
+renderer.setSize(hero.clientWidth,hero.clientHeight,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+/* LIGHTING */
 
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+scene.add(new THREE.AmbientLight(0xffffff,.65));
 
-renderer.toneMappingExposure = 1.15;
-
-
-/* =====================================================
-   31. LIGHTING
-===================================================== */
-
-scene.add(
-    new THREE.AmbientLight(0xffffff, 0.5)
-);
-
-const keyLight = new THREE.DirectionalLight(
-    0xfff1dc,
-    3.0
-);
-
-keyLight.position.set(4, 5, 7);
+const keyLight=new THREE.DirectionalLight(0xfff1dc,4.2);
+keyLight.position.set(4,5,7);
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(
-    0xb4c5e8,
-    1.6
-);
-
-fillLight.position.set(-5, 1, 4);
+const fillLight=new THREE.DirectionalLight(0xb4c5e8,2.3);
+fillLight.position.set(-5,1,4);
 scene.add(fillLight);
 
-const rimLight = new THREE.PointLight(
-    0xffffff,
-    45,
-    18
-);
-
-rimLight.position.set(0, 4, -3);
+const rimLight=new THREE.PointLight(0xffffff,65,18);
+rimLight.position.set(0,4,-3);
 scene.add(rimLight);
 
-const bottomLight = new THREE.PointLight(
-    0xaaa6a0,
-    20,
-    12
-);
-
-bottomLight.position.set(0, -4, 2);
+const bottomLight=new THREE.PointLight(0xaaa6a0,25,12);
+bottomLight.position.set(0,-4,2);
 scene.add(bottomLight);
 
+/* EXTRA LIGHTING FOR REFLECTIONS */
 
-/* =====================================================
-   32. ENVIRONMENT
-===================================================== */
+const frontLight=new THREE.PointLight(0xffffff,35,16);
+frontLight.position.set(0,0,7);
+scene.add(frontLight);
 
-const pmremGenerator = new THREE.PMREMGenerator(renderer);
+const sideLight=new THREE.PointLight(0x9daec8,28,14);
+sideLight.position.set(-5,2,0);
+scene.add(sideLight);
 
-const roomEnvironment = new RoomEnvironment();
+const warmRim=new THREE.PointLight(0xffd9b0,25,14);
+warmRim.position.set(5,-1,-3);
+scene.add(warmRim);
 
-const fallbackEnvironment =
-    pmremGenerator.fromScene(roomEnvironment).texture;
+/* ENVIRONMENT */
 
-scene.environment = fallbackEnvironment;
-scene.environmentIntensity = 1.0;
+const pmremGenerator=new THREE.PMREMGenerator(renderer);
+const roomEnvironment=new RoomEnvironment();
+
+const fallbackEnvironment=pmremGenerator.fromScene(roomEnvironment).texture;
+
+scene.environment=fallbackEnvironment;
+scene.environmentIntensity=1.15;
 
 roomEnvironment.dispose();
 
-async function loadEnvironment() {
+async function loadEnvironment(){
+    try{
+        const hdrTexture=await new RGBELoader().loadAsync(ASSETS.hdr);
 
-    try {
+        const environment=pmremGenerator.fromEquirectangular(hdrTexture).texture;
 
-        const hdrTexture = await new RGBELoader().loadAsync(
-            ASSETS.hdr
-        );
-
-        const environment =
-            pmremGenerator.fromEquirectangular(hdrTexture).texture;
-
-        scene.environment = environment;
+        scene.environment=environment;
 
         hdrTexture.dispose();
-
-    } catch (error) {
-
-        console.warn(
-            "[PHATARIAN] HDR unavailable. Using studio environment.",
-            error
-        );
-
+    }catch(error){
+        console.warn("[PHATARIAN] HDR unavailable. Using studio environment.",error);
     }
-
 }
 
 loadEnvironment();
 
+/* TEXTURE LOADER */
 
-/* =====================================================
-   33. TEXTURE LOADER
-===================================================== */
+const textureLoader=new THREE.TextureLoader();
 
-const textureLoader = new THREE.TextureLoader();
-
-function loadTexture(url, colorSpace) {
-
-    return new Promise(resolve => {
-
+function loadTexture(url,colorSpace){
+    return new Promise(resolve=>{
         textureLoader.load(
-
             url,
-
-            texture => {
-
-                texture.colorSpace = colorSpace;
-                texture.flipY = false;
-
-                texture.wrapS = THREE.RepeatWrapping;
-                texture.wrapT = THREE.RepeatWrapping;
-
-                texture.generateMipmaps = true;
-                texture.minFilter = THREE.LinearMipmapLinearFilter;
-                texture.magFilter = THREE.LinearFilter;
-
+            texture=>{
+                texture.colorSpace=colorSpace;
+                texture.flipY=false;
+                texture.wrapS=THREE.RepeatWrapping;
+                texture.wrapT=THREE.RepeatWrapping;
+                texture.generateMipmaps=true;
+                texture.minFilter=THREE.LinearMipmapLinearFilter;
+                texture.magFilter=THREE.LinearFilter;
                 resolve(texture);
-
             },
-
             undefined,
-
-            error => {
-
-                console.warn(
-                    "[PHATARIAN] Texture unavailable:",
-                    url,
-                    error
-                );
-
+            error=>{
+                console.warn("[PHATARIAN] Texture unavailable:",url,error);
                 resolve(null);
-
             }
-
         );
-
     });
-
 }
 
+/* MATERIAL SYSTEM */
 
-/* =====================================================
-   34. MATERIAL SYSTEM
-===================================================== */
-
-const MATERIAL_NAMES = [
+const MATERIAL_NAMES=[
     "METALLIC",
     "CLAY",
     "NORMAL",
     "WIREFRAME"
 ];
 
-const materials = {
+const materials={
+    metallic:null,
 
-    metallic: null,
-
-    clay: new THREE.MeshStandardMaterial({
-
-        color: 0xaaa69e,
-        metalness: 0,
-        roughness: 0.85
-
+    clay:new THREE.MeshStandardMaterial({
+        color:0xaaa69e,
+        metalness:0,
+        roughness:.85
     }),
 
-    normal: new THREE.MeshNormalMaterial(),
+    normal:new THREE.MeshNormalMaterial(),
 
-    wireframe: new THREE.MeshBasicMaterial({
-
-        color: 0xe5e3dc,
-        wireframe: true
-
+    wireframe:new THREE.MeshBasicMaterial({
+        color:0xe5e3dc,
+        wireframe:true
     })
-
 };
 
-const MATERIAL_LIST = [
-
+const MATERIAL_LIST=[
     materials.metallic,
     materials.clay,
     materials.normal,
     materials.wireframe
-
 ];
 
+/* MAIN MODEL GROUP */
 
-/* =====================================================
-   35. MODEL GROUP
-===================================================== */
-
-const mainGroup = new THREE.Group();
-
+const mainGroup=new THREE.Group();
 scene.add(mainGroup);
 
-const modelRotationGroup = new THREE.Group();
-
+const modelRotationGroup=new THREE.Group();
 mainGroup.add(modelRotationGroup);
 
-let mainModel = null;
-let modelMeshes = [];
+let mainModel=null;
+let modelMeshes=[];
 
-let currentMaterialIndex = 0;
-let materialStepIndex = 0;
+let currentMaterialIndex=0;
+let materialStepIndex=0;
 
-let interactiveAngle = 0;
-let idleRotation = 0;
+let interactiveAngle=0;
+let idleRotation=0;
+let angularVelocity=0;
 
-let angularVelocity = 0;
+/* MODEL FITTING */
 
-
-/* =====================================================
-   36. MODEL FITTING
-===================================================== */
-
-function fitModel(model) {
-
+function fitModel(model,targetSize=CONFIG.model.targetSize){
     model.updateMatrixWorld(true);
 
-    const box = new THREE.Box3().setFromObject(model);
+    const box=new THREE.Box3().setFromObject(model);
+    const center=box.getCenter(new THREE.Vector3());
+    const size=box.getSize(new THREE.Vector3());
 
-    const center = box.getCenter(new THREE.Vector3());
+    const maxDimension=Math.max(size.x,size.y,size.z);
 
-    const size = box.getSize(new THREE.Vector3());
-
-    const maxDimension = Math.max(
-        size.x,
-        size.y,
-        size.z
-    );
-
-    if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
+    if(!Number.isFinite(maxDimension)||maxDimension<=0){
         throw new Error("Invalid model dimensions.");
     }
 
     model.position.sub(center);
-
-    model.scale.setScalar(
-        CONFIG.model.targetSize / maxDimension
-    );
-
+    model.scale.setScalar(targetSize/maxDimension);
     model.updateMatrixWorld(true);
-
 }
 
+/* MATERIAL STORAGE */
 
-/* =====================================================
-   37. MATERIAL STORAGE
-===================================================== */
+function storeOriginalMaterials(root){
+    const meshes=[];
 
-function storeOriginalMaterials(root) {
+    root.traverse(object=>{
+        if(!object.isMesh)return;
 
-    const meshes = [];
+        object.castShadow=false;
+        object.receiveShadow=false;
 
-    root.traverse(object => {
+        const original=Array.isArray(object.material)
+            ?object.material.map(material=>material.clone())
+            :object.material.clone();
 
-        if (!object.isMesh) return;
-
-        object.castShadow = false;
-        object.receiveShadow = false;
-
-        const originalMaterials = Array.isArray(object.material)
-            ? object.material.map(material => material.clone())
-            : object.material.clone();
-
-        object.userData.phatarianOriginalMaterial =
-            originalMaterials;
+        object.userData.phatarianOriginalMaterial=original;
 
         meshes.push(object);
-
     });
 
     return meshes;
-
 }
 
+function createMetallicMaterial(original){
+    const material=original.clone();
 
-function restoreOriginalMaterial(mesh) {
-
-    const original =
-        mesh.userData.phatarianOriginalMaterial;
-
-    if (!original) return;
-
-    mesh.material = Array.isArray(original)
-        ? original
-        : original;
-
-}
-
-
-function applyMaterial(index) {
-
-    currentMaterialIndex =
-        ((index % 4) + 4) % 4;
-
-    const selectedMaterial =
-        MATERIAL_LIST[currentMaterialIndex];
-
-    modelMeshes.forEach(mesh => {
-
-        if (currentMaterialIndex === 0) {
-
-            restoreOriginalMaterial(mesh);
-
-        } else {
-
-            mesh.material = selectedMaterial;
-
-        }
-
-    });
-
-    materialLabel.textContent =
-        MATERIAL_NAMES[currentMaterialIndex];
-
-    progressBars.forEach((bar, i) => {
-
-        bar.classList.toggle(
-            "active",
-            i === currentMaterialIndex
-        );
-
-    });
-
-}
-
-
-/* =====================================================
-   38. MATERIAL CYCLE
-===================================================== */
-
-function updateMaterialCycle() {
-
-    const nextStep = Math.floor(
-        Math.abs(interactiveAngle) /
-        CONFIG.interaction.materialStep
-    );
-
-    if (nextStep !== materialStepIndex) {
-
-        materialStepIndex = nextStep;
-
-        applyMaterial(
-            materialStepIndex % 4
-        );
-
-        mainGroup.scale.setScalar(1.025);
-
+    if("metalness" in material){
+        material.metalness=Math.max(material.metalness||0,.85);
     }
 
+    if("roughness" in material){
+        material.roughness=Math.min(material.roughness||.4,.28);
+    }
+
+    if("envMapIntensity" in material){
+        material.envMapIntensity=1.8;
+    }
+
+    if("clearcoat" in material){
+        material.clearcoat=1;
+        material.clearcoatRoughness=.15;
+    }
+
+    material.needsUpdate=true;
+
+    return material;
 }
 
+function getMetallicMaterials(mesh){
+    const original=mesh.userData.phatarianOriginalMaterial;
 
-/* =====================================================
-   39. FALLBACK MODEL
-===================================================== */
+    if(!original)return mesh.material;
 
-function createFallbackModel() {
+    return Array.isArray(original)
+        ?original.map(createMetallicMaterial)
+        :createMetallicMaterial(original);
+}
 
-    const group = new THREE.Group();
+function restoreOriginalMaterial(mesh){
+    const original=mesh.userData.phatarianOriginalMaterial;
+    if(!original)return;
 
-    const geometry = new THREE.TorusKnotGeometry(
-        0.85,
-        0.27,
-        220,
-        32,
-        2,
-        3
+    mesh.material=original;
+}
+
+function applyMaterial(index){
+    currentMaterialIndex=((index%4)+4)%4;
+
+    modelMeshes.forEach(mesh=>{
+        if(currentMaterialIndex===0){
+            mesh.material=getMetallicMaterials(mesh);
+        }else{
+            mesh.material=MATERIAL_LIST[currentMaterialIndex];
+        }
+    });
+
+    materialLabel.textContent=MATERIAL_NAMES[currentMaterialIndex];
+
+    progressBars.forEach((bar,i)=>{
+        bar.classList.toggle("active",i===currentMaterialIndex);
+    });
+}
+
+/* MATERIAL CYCLE BASED ON FULL 360 DEGREE ROTATION */
+
+function updateMaterialCycle(){
+    const fullRotation=Math.PI*2;
+
+    const normalizedAngle=(
+        (interactiveAngle%fullRotation)+fullRotation
+    )%fullRotation;
+
+    const nextIndex=Math.floor(
+        normalizedAngle/fullRotation*4
+    )%4;
+
+    if(nextIndex!==materialStepIndex){
+        materialStepIndex=nextIndex;
+        applyMaterial(materialStepIndex);
+        mainGroup.scale.setScalar(1.025);
+    }
+}
+
+/* FALLBACK MODEL */
+
+function createFallbackModel(){
+    const group=new THREE.Group();
+
+    const geometry=new THREE.TorusKnotGeometry(
+        .85,.27,220,32,2,3
     );
 
-    const mesh = new THREE.Mesh(
+    const mesh=new THREE.Mesh(
         geometry,
         new THREE.MeshPhysicalMaterial({
-
-            color: 0xc7c6c1,
-            metalness: 1,
-            roughness: .22,
-            clearcoat: 1,
-            clearcoatRoughness: .16
-
+            color:0xc7c6c1,
+            metalness:1,
+            roughness:.22,
+            clearcoat:1,
+            clearcoatRoughness:.16
         })
     );
 
     group.add(mesh);
-
     return group;
-
 }
 
+/* MAIN MODEL LOADING */
 
-/* =====================================================
-   40. MAIN MODEL LOADING
-===================================================== */
+async function loadMainModel(){
+    const loader=new GLTFLoader();
 
-async function loadMainModel() {
-
-    const loader = new GLTFLoader();
-
-    try {
-
-        const [
-            gltf,
-            baseColor,
-            normalMap,
-            orm
-        ] = await Promise.all([
-
+    try{
+        const [gltf,baseColor,normalMap,orm]=await Promise.all([
             loader.loadAsync(ASSETS.model),
-
-            loadTexture(
-                ASSETS.textures.map,
-                THREE.SRGBColorSpace
-            ),
-
-            loadTexture(
-                ASSETS.textures.normalMap,
-                THREE.NoColorSpace
-            ),
-
-            loadTexture(
-                ASSETS.textures.orm,
-                THREE.NoColorSpace
-            )
-
+            loadTexture(ASSETS.textures.map,THREE.SRGBColorSpace),
+            loadTexture(ASSETS.textures.normalMap,THREE.NoColorSpace),
+            loadTexture(ASSETS.textures.orm,THREE.NoColorSpace)
         ]);
 
-        mainModel = gltf.scene;
+        mainModel=gltf.scene;
 
         fitModel(mainModel);
 
-        mainModel.position.set(
-            ...CONFIG.model.position
-        );
+        mainModel.position.set(...CONFIG.model.position);
 
-        const maxAnisotropy = Math.min(
+        const maxAnisotropy=Math.min(
             renderer.capabilities.getMaxAnisotropy(),
-            window.innerWidth < 650 ? 4 : 8
+            window.innerWidth<650?4:8
         );
 
-        [baseColor, normalMap, orm].forEach(texture => {
-
-            if (texture) {
-                texture.anisotropy = maxAnisotropy;
-            }
-
+        [baseColor,normalMap,orm].forEach(texture=>{
+            if(texture)texture.anisotropy=maxAnisotropy;
         });
 
-        mainModel.traverse(object => {
+        mainModel.traverse(object=>{
+            if(!object.isMesh)return;
 
-            if (!object.isMesh) return;
+            const sourceMaterials=Array.isArray(object.material)
+                ?object.material
+                :[object.material];
 
-            const sourceMaterials = Array.isArray(object.material)
-                ? object.material
-                : [object.material];
-
-            const texturedMaterials = sourceMaterials.map(original => {
-
-                const material = original
-                    ? original.clone()
-                    : new THREE.MeshStandardMaterial({
-                        color: 0xd0d6d6,
-                        roughness: .4,
-                        metalness: .5
+            const texturedMaterials=sourceMaterials.map(original=>{
+                const material=original
+                    ?original.clone()
+                    :new THREE.MeshStandardMaterial({
+                        color:0xd0d6d6,
+                        roughness:.4,
+                        metalness:.5
                     });
 
-                if (baseColor) {
-                    material.map = baseColor;
+                if(baseColor){
+                    material.map=baseColor;
                     material.color.set(0xffffff);
                 }
 
-                if (normalMap) {
-                    material.normalMap = normalMap;
+                if(normalMap)material.normalMap=normalMap;
+
+                if(orm){
+                    material.roughnessMap=orm;
+                    material.metalnessMap=orm;
+
+                    const aoMap=orm.clone();
+                    aoMap.channel=0;
+                    material.aoMap=aoMap;
                 }
 
-                if (orm) {
-                    material.roughnessMap = orm;
-                    material.metalnessMap = orm;
-
-                    const aoMap = orm.clone();
-                    aoMap.channel = 0;
-
-                    material.aoMap = aoMap;
-                }
-
-                material.needsUpdate = true;
+                material.needsUpdate=true;
 
                 return material;
-
             });
 
-            object.material = Array.isArray(object.material)
-                ? texturedMaterials
-                : texturedMaterials[0];
-
+            object.material=Array.isArray(object.material)
+                ?texturedMaterials
+                :texturedMaterials[0];
         });
 
         modelRotationGroup.add(mainModel);
 
-        modelMeshes = storeOriginalMaterials(mainModel);
+        modelMeshes=storeOriginalMaterials(mainModel);
 
-        materials.metallic = null;
-        MATERIAL_LIST[0] = null;
+        materials.metallic=null;
+        MATERIAL_LIST[0]=null;
 
+        materialStepIndex=0;
         applyMaterial(0);
 
         console.log("[PHATARIAN] LogoModel loaded.");
 
-    } catch (error) {
+    }catch(error){
+        console.warn("[PHATARIAN] Main model unavailable. Using fallback.",error);
 
-        console.warn(
-            "[PHATARIAN] Main model unavailable. Using fallback.",
-            error
-        );
-
-        mainModel = createFallbackModel();
-
+        mainModel=createFallbackModel();
         fitModel(mainModel);
-
         modelRotationGroup.add(mainModel);
 
-        modelMeshes = storeOriginalMaterials(mainModel);
+        modelMeshes=storeOriginalMaterials(mainModel);
 
+        materialStepIndex=0;
         applyMaterial(0);
-
     }
-
 }
 
+/* SECONDARY OBJECTS */
 
-/* =====================================================
-   41. SECONDARY OBJECTS
-===================================================== */
-
-const orbitGroup = new THREE.Group();
-
+const orbitGroup=new THREE.Group();
 scene.add(orbitGroup);
 
-const secondaryObjects = [];
+const secondaryObjects=[];
 
-const OBJECTS = [
-
-    {
-        type: "cone",
-        position: [-4.1, 1.1, -1.5],
-        scale: .65,
-        speed: .35,
-        amplitude: .25
-    },
-
-    {
-        type: "torus",
-        position: [4.0, -.8, -1.0],
-        scale: .85,
-        speed: .25,
-        amplitude: .3
-    },
-
-    {
-        type: "icosahedron",
-        position: [-3.1, -1.5, -2.2],
-        scale: .55,
-        speed: .3,
-        amplitude: .2
-    },
-
-    {
-        type: "torusknot",
-        position: [3.0, 1.8, -2.5],
-        scale: .48,
-        speed: .2,
-        amplitude: .25
-    },
-
-    {
-        type: "dodecahedron",
-        position: [-5.0, 2.5, -4],
-        scale: .7,
-        speed: .15,
-        amplitude: .2
-    },
-
-    {
-        type: "octahedron",
-        position: [5.0, -2.2, -3],
-        scale: .65,
-        speed: .24,
-        amplitude: .2
-    }
-
+const OBJECTS=[
+    {type:"cone",position:[-4.1,1.1,-1.5],scale:.65,speed:.35,amplitude:.25},
+    {type:"torus",position:[4,-.8,-1],scale:.85,speed:.25,amplitude:.3},
+    {type:"icosahedron",position:[-3.1,-1.5,-2.2],scale:.55,speed:.3,amplitude:.2},
+    {type:"torusknot",position:[3,1.8,-2.5],scale:.48,speed:.2,amplitude:.25},
+    {type:"dodecahedron",position:[-5,2.5,-4],scale:.7,speed:.15,amplitude:.2},
+    {type:"octahedron",position:[5,-2.2,-3],scale:.65,speed:.24,amplitude:.2}
 ];
 
-
-function createGeometry(type) {
-
-    switch (type) {
-
+function createGeometry(type){
+    switch(type){
         case "cone":
-            return new THREE.ConeGeometry(.8, 1.5, 48);
-
+            return new THREE.ConeGeometry(.8,1.5,48);
         case "torus":
-            return new THREE.TorusGeometry(.85, .25, 24, 80);
-
+            return new THREE.TorusGeometry(.85,.25,24,80);
         case "icosahedron":
-            return new THREE.IcosahedronGeometry(.85, 1);
-
+            return new THREE.IcosahedronGeometry(.85,1);
         case "torusknot":
-            return new THREE.TorusKnotGeometry(.65, .18, 100, 16);
-
+            return new THREE.TorusKnotGeometry(.65,.18,100,16);
         case "dodecahedron":
-            return new THREE.DodecahedronGeometry(.85, 0);
-
+            return new THREE.DodecahedronGeometry(.85,0);
         case "octahedron":
-            return new THREE.OctahedronGeometry(.85, 0);
-
+            return new THREE.OctahedronGeometry(.85,0);
         default:
-            return new THREE.IcosahedronGeometry(.8, 1);
-
+            return new THREE.IcosahedronGeometry(.8,1);
     }
-
 }
 
+/* INDEPENDENT MATERIAL SETS */
 
-function createSecondaryObjects() {
+function createIndependentMaterials(){
+    return [
+        new THREE.MeshPhysicalMaterial({
+            color:0xc6c2b8,
+            metalness:1,
+            roughness:.2,
+            clearcoat:1,
+            clearcoatRoughness:.12,
+            envMapIntensity:1.8
+        }),
 
-    OBJECTS.forEach((config, index) => {
+        new THREE.MeshStandardMaterial({
+            color:0xaaa69e,
+            metalness:0,
+            roughness:.88
+        }),
 
-        const group = new THREE.Group();
+        new THREE.MeshNormalMaterial(),
 
-        const mesh = new THREE.Mesh(
+        new THREE.MeshBasicMaterial({
+            color:0xe5e3dc,
+            wireframe:true
+        })
+    ];
+}
 
+function createSecondaryObjects(){
+    OBJECTS.forEach((config,index)=>{
+        const group=new THREE.Group();
+
+        const mesh=new THREE.Mesh(
             createGeometry(config.type),
-
-            new THREE.MeshPhysicalMaterial({
-
-                color: 0xaaa79f,
-                metalness: .75,
-                roughness: .28,
-                envMapIntensity: 1.5
-
-            })
-
+            createIndependentMaterials()[0]
         );
+
+        mesh.userData.isSecondary=true;
+        mesh.userData.objectIndex=index;
 
         group.add(mesh);
 
         group.position.set(...config.position);
-
         group.scale.setScalar(config.scale);
 
         orbitGroup.add(group);
 
+        const materials=createIndependentMaterials();
+
+        /* Dispose duplicate initial material set */
+        mesh.material.dispose();
+
+        mesh.material=materials[0];
+
         secondaryObjects.push({
-
             group,
+            mesh,
             config,
+            materials,
 
-            initialPosition: new THREE.Vector3(
-                ...config.position
-            ),
+            initialPosition:new THREE.Vector3(...config.position),
 
-            phase: index * 1.7
+            phase:Math.random()*Math.PI*2,
 
+            materialIndex:0,
+
+            nextMaterialTime:performance.now()+
+                1500+Math.random()*5000,
+
+            randomInterval:3500+Math.random()*7000
         });
-
     });
-
 }
 
+/* SECONDARY RANDOM MATERIAL TRANSITIONS */
 
-/* =====================================================
-   42. STAR PARTICLES
-===================================================== */
+function changeSecondaryMaterial(object,index=null){
+    if(index===null){
+        let next=Math.floor(Math.random()*4);
 
-function createStars() {
+        if(next===object.materialIndex){
+            next=(next+1+Math.floor(Math.random()*3))%4;
+        }
 
-    const count = CONFIG.atmosphere.stars;
-
-    const positions = new Float32Array(count * 3);
-
-    for (let i = 0; i < count; i++) {
-
-        positions[i * 3] =
-            (Math.random() - .5) *
-            CONFIG.atmosphere.starArea * 2;
-
-        positions[i * 3 + 1] =
-            (Math.random() - .5) *
-            CONFIG.atmosphere.starArea;
-
-        positions[i * 3 + 2] =
-            -Math.random() *
-            CONFIG.atmosphere.starDepth;
-
+        index=next;
     }
 
-    const geometry = new THREE.BufferGeometry();
+    object.materialIndex=index;
+
+    object.mesh.material=object.materials[index];
+
+    object.nextMaterialTime=performance.now()+
+        object.randomInterval*(.55+Math.random()*.9);
+}
+
+function updateSecondaryMaterials(){
+    const now=performance.now();
+
+    secondaryObjects.forEach(object=>{
+        if(now>=object.nextMaterialTime){
+            changeSecondaryMaterial(object);
+        }
+    });
+}
+
+/* STARS */
+
+function createStars(){
+    const count=CONFIG.atmosphere.stars;
+    const positions=new Float32Array(count*3);
+
+    for(let i=0;i<count;i++){
+        positions[i*3]=(Math.random()-.5)*CONFIG.atmosphere.starArea*2;
+        positions[i*3+1]=(Math.random()-.5)*CONFIG.atmosphere.starArea;
+        positions[i*3+2]=-Math.random()*CONFIG.atmosphere.starDepth;
+    }
+
+    const geometry=new THREE.BufferGeometry();
 
     geometry.setAttribute(
         "position",
-        new THREE.BufferAttribute(positions, 3)
+        new THREE.BufferAttribute(positions,3)
     );
 
-    const material = new THREE.PointsMaterial({
-
-        color: 0xdad7ce,
-        size: .035,
-        transparent: true,
-        opacity: .65,
-        depthWrite: false,
-        sizeAttenuation: true
-
+    const material=new THREE.PointsMaterial({
+        color:0xdad7ce,
+        size:.035,
+        transparent:true,
+        opacity:.65,
+        depthWrite:false,
+        sizeAttenuation:true
     });
 
-    const stars = new THREE.Points(
-        geometry,
-        material
-    );
+    const stars=new THREE.Points(geometry,material);
 
     scene.add(stars);
 
     return stars;
-
 }
 
-const stars = createStars();
+const stars=createStars();
 
+/* PROCEDURAL SMOKE */
 
-/* =====================================================
-   43. PROCEDURAL SMOKE
-===================================================== */
+function createSmokeTexture(){
+    const size=256;
+    const smokeCanvas=document.createElement("canvas");
 
-function createSmokeTexture() {
+    smokeCanvas.width=size;
+    smokeCanvas.height=size;
 
-    const size = 256;
+    const ctx=smokeCanvas.getContext("2d");
 
-    const smokeCanvas = document.createElement("canvas");
+    const gradient=ctx.createRadialGradient(128,128,5,128,128,128);
 
-    smokeCanvas.width = size;
-    smokeCanvas.height = size;
+    gradient.addColorStop(0,"rgba(220,215,205,0.14)");
+    gradient.addColorStop(.3,"rgba(170,165,155,0.08)");
+    gradient.addColorStop(.65,"rgba(120,115,110,0.025)");
+    gradient.addColorStop(1,"rgba(0,0,0,0)");
 
-    const ctx = smokeCanvas.getContext("2d");
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,size,size);
 
-    const gradient = ctx.createRadialGradient(
-        128, 128, 5,
-        128, 128, 128
-    );
-
-    gradient.addColorStop(0, "rgba(220,215,205,0.14)");
-    gradient.addColorStop(.3, "rgba(170,165,155,0.08)");
-    gradient.addColorStop(.65, "rgba(120,115,110,0.025)");
-    gradient.addColorStop(1, "rgba(0,0,0,0)");
-
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, size, size);
-
-    const texture = new THREE.CanvasTexture(smokeCanvas);
-
-    texture.colorSpace = THREE.SRGBColorSpace;
+    const texture=new THREE.CanvasTexture(smokeCanvas);
+    texture.colorSpace=THREE.SRGBColorSpace;
 
     return texture;
-
 }
 
+function createSmoke(){
+    const texture=createSmokeTexture();
+    const smokeObjects=[];
 
-function createSmoke() {
-
-    const texture = createSmokeTexture();
-
-    const smokeObjects = [];
-
-    for (let i = 0; i < CONFIG.atmosphere.smoke; i++) {
-
-        const material = new THREE.MeshBasicMaterial({
-
-            map: texture,
-            color: 0xbdbab1,
-            transparent: true,
-            opacity: .12 + Math.random() * .08,
-            depthWrite: false
-
+    for(let i=0;i<CONFIG.atmosphere.smoke;i++){
+        const material=new THREE.MeshBasicMaterial({
+            map:texture,
+            color:0xbdbab1,
+            transparent:true,
+            opacity:.12+Math.random()*.08,
+            depthWrite:false
         });
 
-        const mesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(5, 5),
+        const mesh=new THREE.Mesh(
+            new THREE.PlaneGeometry(5,5),
             material
         );
 
         mesh.position.set(
-            (Math.random() - .5) * 12,
-            (Math.random() - .5) * 6,
-            -4 - Math.random() * 5
+            (Math.random()-.5)*12,
+            (Math.random()-.5)*6,
+            -4-Math.random()*5
         );
 
-        mesh.scale.setScalar(
-            .8 + Math.random() * 1.4
-        );
+        mesh.scale.setScalar(.8+Math.random()*1.4);
 
         scene.add(mesh);
 
         smokeObjects.push({
-
             mesh,
-
-            speed: .08 + Math.random() * .12,
-
-            phase: Math.random() * Math.PI * 2,
-
-            initialY: mesh.position.y
-
+            speed:.08+Math.random()*.12,
+            phase:Math.random()*Math.PI*2,
+            initialY:mesh.position.y
         });
-
     }
 
     return smokeObjects;
-
 }
 
-const smokeObjects = createSmoke();
+const smokeObjects=createSmoke();
 
+/* INTERACTION */
 
-/* =====================================================
-   44. INTERACTION
-===================================================== */
+let isDragging=false;
+let previousPointerX=0;
+let lastPointerTime=0;
 
-let isDragging = false;
+let isVisible=true;
+let isPageActive=!document.hidden;
 
-let previousPointerX = 0;
-let lastPointerTime = 0;
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
 
-let isVisible = true;
-let isPageActive = !document.hidden;
+let hoveredObject=null;
+let pointerStartX=0;
+let pointerStartY=0;
 
-const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-);
-
-
-function getDragSensitivity() {
-
-    return (
-        Math.PI * 2 /
-        Math.max(hero.clientWidth, 1)
-    ) * CONFIG.interaction.dragSensitivity;
-
+function getDragSensitivity(){
+    return(
+        Math.PI*2/Math.max(hero.clientWidth,1)
+    )*CONFIG.interaction.dragSensitivity;
 }
 
+function pointerDown(event){
+    if(event.button!==undefined&&event.button!==0)return;
 
-function pointerDown(event) {
+    isDragging=true;
 
-    if (event.button !== undefined && event.button !== 0) {
-        return;
-    }
+    previousPointerX=event.clientX;
+    lastPointerTime=performance.now();
 
-    isDragging = true;
+    pointerStartX=event.clientX;
+    pointerStartY=event.clientY;
 
-    previousPointerX = event.clientX;
-
-    lastPointerTime = performance.now();
-
-    angularVelocity = 0;
+    angularVelocity=0;
 
     canvas.setPointerCapture?.(event.pointerId);
-
 }
 
+function pointerMove(event){
+    if(!isDragging)return;
 
-function pointerMove(event) {
+    const now=performance.now();
 
-    if (!isDragging) return;
+    const deltaTime=Math.max((now-lastPointerTime)/1000,.001);
 
-    const now = performance.now();
+    const deltaX=event.clientX-previousPointerX;
 
-    const deltaTime = Math.max(
-        (now - lastPointerTime) / 1000,
-        .001
-    );
+    const deltaAngle=deltaX*getDragSensitivity();
 
-    const deltaX =
-        event.clientX - previousPointerX;
+    interactiveAngle+=deltaAngle;
 
-    const deltaAngle =
-        deltaX * getDragSensitivity();
+    angularVelocity=deltaAngle/deltaTime;
 
-    interactiveAngle += deltaAngle;
-
-    angularVelocity =
-        deltaAngle / deltaTime;
-
-    angularVelocity = THREE.MathUtils.clamp(
+    angularVelocity=THREE.MathUtils.clamp(
         angularVelocity,
         -CONFIG.interaction.maxVelocity,
         CONFIG.interaction.maxVelocity
     );
 
-    previousPointerX = event.clientX;
-
-    lastPointerTime = now;
+    previousPointerX=event.clientX;
+    lastPointerTime=now;
 
     updateMaterialCycle();
-
 }
 
+function pointerUp(event){
+    if(!isDragging)return;
 
-function pointerUp() {
-    isDragging = false;
+    isDragging=false;
+
+    const moved=Math.hypot(
+        event.clientX-pointerStartX,
+        event.clientY-pointerStartY
+    );
+
+    /* CLICK TO CHANGE SECONDARY MATERIAL */
+
+    if(moved<8){
+        const rect=canvas.getBoundingClientRect();
+
+        pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+        pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+
+        raycaster.setFromCamera(pointer,camera);
+
+        const targets=secondaryObjects.map(object=>object.mesh);
+
+        const hits=raycaster.intersectObjects(targets,false);
+
+        if(hits.length){
+            const selected=secondaryObjects.find(
+                object=>object.mesh===hits[0].object
+            );
+
+            if(selected){
+                changeSecondaryMaterial(selected);
+            }
+        }
+    }
 }
 
+canvas.addEventListener("pointerdown",pointerDown);
+canvas.addEventListener("pointermove",pointerMove);
+canvas.addEventListener("pointerup",pointerUp);
+canvas.addEventListener("pointercancel",()=>isDragging=false);
+canvas.addEventListener("lostpointercapture",()=>isDragging=false);
 
-canvas.addEventListener("pointerdown", pointerDown);
-canvas.addEventListener("pointermove", pointerMove);
-canvas.addEventListener("pointerup", pointerUp);
-canvas.addEventListener("pointercancel", pointerUp);
-canvas.addEventListener("lostpointercapture", pointerUp);
+/* MAIN MODEL UPDATE */
 
+const clock=new THREE.Clock();
 
-/* =====================================================
-   45. ANIMATION STATE
-===================================================== */
+let elapsed=0;
 
-const clock = new THREE.Clock();
+function updateMainModel(deltaTime){
+    if(!mainModel)return;
 
-let elapsed = 0;
+    if(!isDragging){
+        interactiveAngle+=angularVelocity*deltaTime;
 
-
-/* =====================================================
-   46. MAIN MODEL UPDATE
-===================================================== */
-
-function updateMainModel(deltaTime) {
-
-    if (!mainModel) return;
-
-    if (!isDragging) {
-
-        interactiveAngle +=
-            angularVelocity * deltaTime;
-
-        angularVelocity *= Math.exp(
-            -CONFIG.interaction.damping * deltaTime
+        angularVelocity*=Math.exp(
+            -CONFIG.interaction.damping*deltaTime
         );
 
-        if (Math.abs(angularVelocity) < .0005) {
-            angularVelocity = 0;
+        if(Math.abs(angularVelocity)<.0005){
+            angularVelocity=0;
         }
 
         updateMaterialCycle();
-
     }
 
-    if (!reducedMotion.matches) {
+    if(!reducedMotion.matches){
+        idleRotation+=CONFIG.interaction.idleSpeed*deltaTime;
 
-        idleRotation +=
-            CONFIG.interaction.idleSpeed * deltaTime;
-
-        mainGroup.position.y =
-            Math.sin(elapsed * .7) *
-            CONFIG.interaction.idleAmplitude;
-
+        mainGroup.position.y=
+            Math.sin(elapsed*.7)*CONFIG.interaction.idleAmplitude;
     }
 
-    modelRotationGroup.rotation.y =
-        interactiveAngle + idleRotation;
+    modelRotationGroup.rotation.y=interactiveAngle+idleRotation;
 
     mainGroup.scale.lerp(
-        new THREE.Vector3(1, 1, 1),
-        1 - Math.exp(-8 * deltaTime)
+        new THREE.Vector3(1,1,1),
+        1-Math.exp(-8*deltaTime)
     );
-
 }
 
+/* SECONDARY OBJECT UPDATE */
 
-/* =====================================================
-   47. SECONDARY OBJECT UPDATE
-===================================================== */
-
-function updateSecondaryObjects() {
-
-    secondaryObjects.forEach(object => {
-
-        const {
+function updateSecondaryObjects(){
+    secondaryObjects.forEach(object=>{
+        const{
             group,
             config,
             initialPosition,
             phase
-        } = object;
+        }=object;
 
-        group.position.y =
-            initialPosition.y +
-            Math.sin(elapsed * .65 + phase) *
-            config.amplitude;
+        group.position.y=
+            initialPosition.y+
+            Math.sin(elapsed*.65+phase)*config.amplitude;
 
-        group.position.x =
-            initialPosition.x +
-            Math.sin(elapsed * .22 + phase) * .12;
+        group.position.x=
+            initialPosition.x+
+            Math.sin(elapsed*.22+phase)*.12;
 
-        if (!reducedMotion.matches) {
-
-            group.rotation.x =
-                Math.sin(elapsed * .4 + phase) * .25;
-
-            group.rotation.y =
-                elapsed * config.speed;
-
-            group.rotation.z =
-                Math.cos(elapsed * .35 + phase) * .15;
-
+        if(!reducedMotion.matches){
+            group.rotation.x=Math.sin(elapsed*.4+phase)*.25;
+            group.rotation.y+=config.speed*.008;
+            group.rotation.z=Math.cos(elapsed*.35+phase)*.15;
         }
-
     });
 
-    if (!reducedMotion.matches) {
-
-        orbitGroup.rotation.y =
-            Math.sin(elapsed * .08) * .035;
-
+    if(!reducedMotion.matches){
+        orbitGroup.rotation.y=Math.sin(elapsed*.08)*.035;
     }
-
 }
 
+/* ATMOSPHERE UPDATE */
 
-/* =====================================================
-   48. ATMOSPHERE UPDATE
-===================================================== */
-
-function updateAtmosphere() {
-
-    if (!reducedMotion.matches) {
-        stars.rotation.y = elapsed * .008;
+function updateAtmosphere(){
+    if(!reducedMotion.matches){
+        stars.rotation.y=elapsed*.008;
     }
 
-    smokeObjects.forEach((smoke, index) => {
+    smokeObjects.forEach((smoke,index)=>{
+        const mesh=smoke.mesh;
 
-        const mesh = smoke.mesh;
+        mesh.position.y=
+            smoke.initialY+
+            Math.sin(elapsed*smoke.speed+smoke.phase)*.5;
 
-        mesh.position.y =
-            smoke.initialY +
-            Math.sin(
-                elapsed * smoke.speed +
-                smoke.phase
-            ) * .5;
-
-        mesh.rotation.z =
-            Math.sin(elapsed * .05 + index) * .08;
-
+        mesh.rotation.z=Math.sin(elapsed*.05+index)*.08;
     });
-
 }
 
+/* RESPONSIVE CAMERA */
 
-/* =====================================================
-   49. RESPONSIVE CAMERA
-===================================================== */
+function resizeRenderer(){
+    const width=hero.clientWidth;
+    const height=hero.clientHeight;
 
-function resizeRenderer() {
+    if(!width||!height)return;
 
-    const width = hero.clientWidth;
-    const height = hero.clientHeight;
+    camera.aspect=width/height;
 
-    if (!width || !height) return;
-
-    camera.aspect = width / height;
-
-    if (width < 600) {
-
-        camera.position.z = 13.5;
-        camera.fov = 44;
-
-    } else if (width < 1000) {
-
-        camera.position.z = 12;
-        camera.fov = 40;
-
-    } else {
-
-        camera.position.z = 11;
-        camera.fov = 38;
-
+    if(width<600){
+        camera.position.z=13.5;
+        camera.fov=44;
+    }else if(width<1000){
+        camera.position.z=12;
+        camera.fov=40;
+    }else{
+        camera.position.z=11;
+        camera.fov=38;
     }
 
     camera.updateProjectionMatrix();
 
     renderer.setPixelRatio(
         Math.min(
-            window.devicePixelRatio || 1,
+            window.devicePixelRatio||1,
             CONFIG.performance.maxPixelRatio
         )
     );
 
-    renderer.setSize(
-        width,
-        height,
-        false
-    );
-
+    renderer.setSize(width,height,false);
 }
 
-const resizeObserver = new ResizeObserver(
-    resizeRenderer
-);
-
+const resizeObserver=new ResizeObserver(resizeRenderer);
 resizeObserver.observe(hero);
 
+/* VISIBILITY MANAGEMENT */
 
-/* =====================================================
-   50. VISIBILITY MANAGEMENT
-===================================================== */
-
-const intersectionObserver = new IntersectionObserver(
-    entries => {
-
-        isVisible = entries[0].isIntersecting;
-
+const intersectionObserver=new IntersectionObserver(
+    entries=>{
+        isVisible=entries[0].isIntersecting;
     },
-    {
-        threshold: .01
-    }
+    {threshold:.01}
 );
 
 intersectionObserver.observe(hero);
 
-document.addEventListener("visibilitychange", () => {
-
-    isPageActive = !document.hidden;
-
+document.addEventListener("visibilitychange",()=>{
+    isPageActive=!document.hidden;
 });
 
+/* HEADER LOGO */
 
-/* =====================================================
-   51. HEADER LOGO
-===================================================== */
+async function initHeaderLogo(){
+    const container=document.getElementById("logoStage");
 
-async function initHeaderLogo() {
+    if(!container)return;
 
-    const container = document.getElementById("logoStage");
-
-    if (!container) return;
-
-    const fallback = container.querySelector(".logo-fallback");
+    const fallback=container.querySelector(".logo-fallback");
 
     let headerRenderer;
     let headerScene;
     let headerCamera;
     let headerModel;
 
-    try {
+    try{
+        headerScene=new THREE.Scene();
 
-        headerScene = new THREE.Scene();
+        headerCamera=new THREE.PerspectiveCamera(35,1,.01,100);
 
-        headerCamera = new THREE.PerspectiveCamera(
-            35,
-            1,
-            .01,
-            100
-        );
-
-        headerRenderer = new THREE.WebGLRenderer({
-            alpha: true,
-            antialias: true,
-            powerPreference: "low-power"
+        headerRenderer=new THREE.WebGLRenderer({
+            alpha:true,
+            antialias:true,
+            powerPreference:"low-power"
         });
 
         headerRenderer.setPixelRatio(
-            Math.min(window.devicePixelRatio || 1, 1.5)
+            Math.min(window.devicePixelRatio||1,1.5)
         );
 
         headerRenderer.setSize(
@@ -3839,73 +2967,100 @@ async function initHeaderLogo() {
             false
         );
 
-        headerRenderer.outputColorSpace = THREE.SRGBColorSpace;
+        headerRenderer.outputColorSpace=THREE.SRGBColorSpace;
+        headerRenderer.toneMapping=THREE.ACESFilmicToneMapping;
+        headerRenderer.toneMappingExposure=1.15;
 
-        headerRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-
-        headerRenderer.toneMappingExposure = .95;
-
-        Object.assign(headerRenderer.domElement.style, {
-            width: "100%",
-            height: "100%",
-            display: "block"
+        Object.assign(headerRenderer.domElement.style,{
+            width:"100%",
+            height:"100%",
+            display:"block"
         });
 
         container.appendChild(headerRenderer.domElement);
 
-        const headerPMREM = new THREE.PMREMGenerator(headerRenderer);
+        const headerPMREM=new THREE.PMREMGenerator(headerRenderer);
+        const headerRoom=new RoomEnvironment();
 
-        const headerRoom = new RoomEnvironment();
+        const headerEnv=headerPMREM.fromScene(headerRoom).texture;
 
-        const headerEnv = headerPMREM.fromScene(headerRoom).texture;
-
-        headerScene.environment = headerEnv;
+        headerScene.environment=headerEnv;
+        headerScene.environmentIntensity=1.5;
 
         headerRoom.dispose();
         headerPMREM.dispose();
 
+        /* HEADER LIGHTING */
+
         headerScene.add(
-            new THREE.AmbientLight(0x9ba5a8, .16)
+            new THREE.AmbientLight(0xffffff,.55)
         );
 
-        const headerLight = new THREE.DirectionalLight(
-            0xfff4e8,
-            2
-        );
+        const headerKey=new THREE.DirectionalLight(0xfff0dc,3.5);
+        headerKey.position.set(-3.5,4,5);
+        headerScene.add(headerKey);
 
-        headerLight.position.set(-3.5, 4, 5);
+        const headerFill=new THREE.DirectionalLight(0xb6c9e8,2.2);
+        headerFill.position.set(4,1,3);
+        headerScene.add(headerFill);
 
-        headerScene.add(headerLight);
+        const headerRim=new THREE.PointLight(0xffffff,35,8);
+        headerRim.position.set(0,3,-3);
+        headerScene.add(headerRim);
 
-        const loader = new GLTFLoader();
+        const headerFront=new THREE.PointLight(0xffffff,18,7);
+        headerFront.position.set(0,0,4);
+        headerScene.add(headerFront);
 
-        const gltf = await loader.loadAsync(ASSETS.model);
+        const headerLoader=new GLTFLoader();
 
-        headerModel = gltf.scene;
+        const gltf=await headerLoader.loadAsync(ASSETS.model);
 
-        const box = new THREE.Box3().setFromObject(headerModel);
+        headerModel=gltf.scene;
 
-        const center = box.getCenter(new THREE.Vector3());
+        const box=new THREE.Box3().setFromObject(headerModel);
+        const center=box.getCenter(new THREE.Vector3());
+        const size=box.getSize(new THREE.Vector3());
 
-        const size = box.getSize(new THREE.Vector3());
-
-        const maxDim = Math.max(size.x, size.y, size.z);
+        const maxDim=Math.max(size.x,size.y,size.z);
 
         headerModel.position.sub(center);
+        headerModel.scale.setScalar(1.5/maxDim);
 
-        headerModel.scale.setScalar(1.5 / maxDim);
+        headerModel.traverse(object=>{
+            if(!object.isMesh)return;
+
+            const source=Array.isArray(object.material)
+                ?object.material
+                :[object.material];
+
+            const metallic=source.map(original=>{
+                const material=original.clone();
+
+                if("metalness" in material)material.metalness=Math.max(material.metalness||0,.85);
+                if("roughness" in material)material.roughness=Math.min(material.roughness||.4,.25);
+                if("envMapIntensity" in material)material.envMapIntensity=2;
+
+                material.needsUpdate=true;
+
+                return material;
+            });
+
+            object.material=Array.isArray(object.material)
+                ?metallic
+                :metallic[0];
+        });
 
         headerScene.add(headerModel);
 
-        fallback.style.display = "none";
+        fallback.style.display="none";
 
-        const headerClock = new THREE.Clock();
+        const headerClock=new THREE.Clock();
 
-        let headerActive = true;
+        let headerActive=true;
 
-        function resizeHeader() {
-
-            if (!container.clientWidth || !container.clientHeight) return;
+        function resizeHeader(){
+            if(!container.clientWidth||!container.clientHeight)return;
 
             headerRenderer.setSize(
                 container.clientWidth,
@@ -3913,114 +3068,77 @@ async function initHeaderLogo() {
                 false
             );
 
-            headerCamera.aspect =
-                container.clientWidth / container.clientHeight;
+            headerCamera.aspect=
+                container.clientWidth/container.clientHeight;
 
-            headerCamera.position.set(0, 0, 2.8);
-
+            headerCamera.position.set(0,0,2.8);
             headerCamera.updateProjectionMatrix();
-
         }
 
-        const headerResizeObserver = new ResizeObserver(resizeHeader);
-
+        const headerResizeObserver=new ResizeObserver(resizeHeader);
         headerResizeObserver.observe(container);
 
         resizeHeader();
 
-        function animateHeader() {
-
+        function animateHeader(){
             requestAnimationFrame(animateHeader);
 
-            if (!headerActive || document.hidden) return;
+            if(!headerActive||document.hidden)return;
 
-            const dt = Math.min(headerClock.getDelta(), .05);
+            const dt=Math.min(headerClock.getDelta(),.05);
+            const t=headerClock.elapsedTime;
 
-            const t = headerClock.elapsedTime;
+            if(!reducedMotion.matches){
+                headerModel.rotation.y+=.18*dt;
 
-            if (!reducedMotion.matches) {
-
-                headerModel.rotation.y += .18 * dt;
-
-                headerModel.rotation.x =
-                    Math.sin(t * .55) * .035;
-
-                headerModel.position.y =
-                    Math.sin(t * .8) * .025;
-
+                headerModel.rotation.x=Math.sin(t*.55)*.035;
+                headerModel.position.y=Math.sin(t*.8)*.025;
             }
 
-            headerRenderer.render(
-                headerScene,
-                headerCamera
-            );
-
+            headerRenderer.render(headerScene,headerCamera);
         }
 
         animateHeader();
 
-        document.addEventListener("visibilitychange", () => {
-            headerActive = !document.hidden;
-            if (!headerActive) headerClock.stop();
+        document.addEventListener("visibilitychange",()=>{
+            headerActive=!document.hidden;
+
+            if(!headerActive)headerClock.stop();
             else headerClock.start();
         });
 
-    } catch (error) {
+    }catch(error){
+        console.warn("[PHATARIAN] Header logo initialization failed.",error);
 
-        console.warn(
-            "[PHATARIAN] Header logo initialization failed.",
-            error
-        );
-
-        if (fallback) fallback.style.display = "grid";
-
+        if(fallback)fallback.style.display="grid";
     }
-
 }
 
+/* MAIN RENDER LOOP */
 
-/* =====================================================
-   52. MAIN RENDER LOOP
-===================================================== */
-
-let animationStarted = false;
-
-function animate() {
-
+function animate(){
     requestAnimationFrame(animate);
 
-    if (!isVisible || !isPageActive) {
-
+    if(!isVisible||!isPageActive){
         clock.getDelta();
-
         return;
-
     }
 
-    const deltaTime = Math.min(
-        clock.getDelta(),
-        .05
-    );
+    const deltaTime=Math.min(clock.getDelta(),.05);
 
-    elapsed += deltaTime;
+    elapsed+=deltaTime;
 
     updateMainModel(deltaTime);
-
     updateSecondaryObjects();
-
+    updateSecondaryMaterials();
     updateAtmosphere();
 
-    renderer.render(scene, camera);
-
+    renderer.render(scene,camera);
 }
 
+/* INITIALIZATION */
 
-/* =====================================================
-   53. INITIALIZATION
-===================================================== */
-
-async function initialize() {
-
+async function initialize(){
     resizeRenderer();
 
     createSecondaryObjects();
@@ -4029,35 +3147,19 @@ async function initialize() {
 
     loading.classList.add("hidden");
 
-    if (!animationStarted) {
+    animate();
 
-        animationStarted = true;
-
-        animate();
-
-    }
-
-    console.log(
-        "[PHATARIAN] Interactive Hero initialized."
-    );
-
+    console.log("[PHATARIAN] Interactive Hero initialized.");
 }
 
 initHeaderLogo();
-
 initialize();
 
+/* WEBGL ERROR HANDLING */
 
-/* =====================================================
-   54. WEBGL ERROR HANDLING
-===================================================== */
-
-canvas.addEventListener("webglcontextlost", event => {
-
+canvas.addEventListener("webglcontextlost",event=>{
     event.preventDefault();
-
     console.error("[PHATARIAN] WebGL context lost.");
-
 });
 
 </script>
