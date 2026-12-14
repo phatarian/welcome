@@ -16,7 +16,7 @@ header,main,footer{position:relative;z-index:1}
 a{color:inherit;text-decoration:none}button{font:inherit}button,a{-webkit-tap-highlight-color:transparent}
 ::selection{background:#77716b;color:#090909}
 .wrap{width:min(var(--max),calc(100% - 48px));margin:0 auto}
-section{position:relative;padding:105px 0;border-top:1px solid rgba(255,255,255,.07);background:transparent}
+section{position:relative;padding:105px 0;background:transparent}
 .section-index,.eyebrow,.project-category,.tool-type,.footer-meta{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#aaa69e}
 h2{margin-top:10px;font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.055em;font-weight:700;color:var(--title);text-shadow:0 2px 2px #000,0 5px 12px #000,0 12px 28px #000}
 .section-heading h2,.contact h2{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.055em;font-weight:700;text-transform:none}
@@ -172,7 +172,7 @@ section{padding:75px 0}.section-heading{align-items:flex-start;flex-direction:co
 <canvas id="hero-canvas"></canvas><div class="hero-vignette"></div><div class="hero-loading" id="hero-loading">INITIALIZING EXPERIENCE</div>
 <div class="hero-content"><div class="hero-heading"><div class="hero-eyebrow">3D Artist</div><h1 class="hero-title">PHATARIAN</h1><div class="hero-subtitle">Vehicle · Hard Surface · Tools</div></div>
 <div class="hero-bottom">
-<div class="hero-instruction"><strong>INTERACTIVE OBJECT</strong>DRAG TO ROTATE 360°<br>CLICK FLOATING OBJECTS TO CHANGE MATERIAL<br>RELEASE TO CONTINUE</div>
+
 <div class="hero-social" aria-label="Social links">
 <a data-social="linkedin" href="#" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.123 2.062 2.062 0 0 1 0 4.123zM3.56 20.452h3.558V9H3.56v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
 <a data-social="facebook" href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><img src="https://cdn.simpleicons.org/facebook/77716B" alt=""></a>
@@ -204,7 +204,7 @@ section{padding:75px 0}.section-heading{align-items:flex-start;flex-direction:co
 <article class="project-slide"><video class="project-video" muted loop playsinline preload="none" data-video="REPLACE_WITH_REAL_RACING_3.webm"></video><div class="project-slide-content"><div class="project-slide-top"><span class="project-category">Automotive Interior</span><span class="project-number">03 / 04</span></div><h3>Real Racing 3</h3><div class="project-slide-bottom"><span class="project-task">Interior modeling · UV Mapping</span><span class="project-type">Interior</span></div></div></article>
 <article class="project-slide"><video class="project-video" muted loop playsinline preload="none" data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm"></video><div class="project-slide-content"><div class="project-slide-top"><span class="project-category">Technical Asset Work</span><span class="project-number">04 / 04</span></div><h3>Mafia: The Old Country</h3><div class="project-slide-bottom"><span class="project-task">Vehicle rigging · Deformation</span><span class="project-type">Vehicle</span></div></div></article>
 </div></div>
-<div class="project-carousel-hint">Drag to explore · Auto-scrolling</div>
+
 <div class="project-carousel-counter"><span id="projectCurrent">01</span><span class="project-counter-line"><span class="project-counter-progress" id="projectProgress"></span></span><span id="projectTotal">04</span></div>
 </div>
 <p class="nda-note">Additional projects and production work are not displayed due to Non-Disclosure Agreements (NDA).</p>
@@ -369,7 +369,7 @@ const ASSETS={
 const CONFIG={
  model:{targetSize:3,position:[0,0,0]},
  interaction:{dragSensitivity:1,damping:3.2,maxVelocity:12,idleSpeed:.12,idleAmplitude:.035},
- atmosphere:{stars:innerWidth<650?350:900,smoke:5,starArea:24,starDepth:18,fogDensity:.012},
+ atmosphere:{stars:innerWidth<650?120:320,smoke:5,starArea:20,starDepth:18,fogDensity:.012},
  performance:{maxPixelRatio:1.5}
 };
 const canvas=document.getElementById("hero-canvas"),hero=document.getElementById("about"),loading=document.getElementById("hero-loading"),materialLabel=document.getElementById("material-name"),progressBars=[...document.querySelectorAll(".material-progress span")],reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -409,44 +409,10 @@ function makeWire(original){return new THREE.MeshBasicMaterial({color:0xe5e3dc,w
 function materialForMode(mesh,index){const original=mesh.userData.originalMaterial;return mapMaterialSet(original,m=>index===0?makeMetallic(m):index===1?makeClay(m):index===2?makeNormal(m):makeWire(m))}
 function disposeMaterialSet(set){(Array.isArray(set)?set:[set]).forEach(m=>m?.dispose?.())}
 function setModeImmediately(index){materialStepIndex=index;modelMeshes.forEach(mesh=>{const next=materialForMode(mesh,index);const old=mesh.material;mesh.material=next;disposeMaterialSet(old)});updateMaterialUI(index)}
-/* Cross-fade old and new materials instead of an abrupt material swap. */
-let materialTransitionToken=0;
-let activeMaterialTransitions=[];
-function finishActiveMaterialTransitions(){
- activeMaterialTransitions.forEach(item=>{
-  item.mesh.material=item.newSet;
-  disposeMaterialSet(item.oldMaterial);
-  disposeMaterialSet(item.oldSet);
-  (Array.isArray(item.newSet)?item.newSet:[item.newSet]).forEach(material=>{
-   material.transparent=false;material.depthWrite=true;material.opacity=1;
-  });
- });
- activeMaterialTransitions=[];
-}
 function transitionToMode(index){
- index=((index%4)+4)%4;if(index===materialStepIndex)return;
- finishActiveMaterialTransitions();
- materialStepIndex=index;updateMaterialUI(index);
- const token=++materialTransitionToken,duration=850,start=performance.now();
- const transitions=modelMeshes.map(mesh=>{
-  const old=mesh.material,newSet=materialForMode(mesh,index);
-  const oldSet=mapMaterialSet(cloneMaterialSet(old),m=>{m.transparent=true;m.depthWrite=false;m.opacity=1;return m});
-  const newTransparent=mapMaterialSet(newSet,m=>{m.transparent=true;m.depthWrite=false;m.opacity=0;return m});
-  mesh.material=newTransparent;
-  return{mesh,oldMaterial:old,oldSet,newSet,newTransparent};
- });
- activeMaterialTransitions=transitions;
- function tick(now){
-  if(token!==materialTransitionToken)return;
-  const t=Math.min((now-start)/duration,1),ease=t*t*(3-2*t);
-  transitions.forEach(item=>{
-   mapMaterialSet(item.oldSet,m=>{m.opacity=1-ease;return m});
-   mapMaterialSet(item.newTransparent,m=>{m.opacity=ease;return m});
-  });
-  if(t<1){requestAnimationFrame(tick);return}
-  finishActiveMaterialTransitions();
- }
- requestAnimationFrame(tick);
+ index=((index%4)+4)%4;
+ if(index===materialStepIndex)return;
+ setModeImmediately(index);
 }
 function updateMaterialUI(index){materialLabel.textContent=MATERIAL_NAMES[index];progressBars.forEach((bar,i)=>bar.classList.toggle("active",i===index))}
 function updateMaterialCycle(){const full=Math.PI*2,angle=((interactiveAngle%full)+full)%full,index=Math.floor(angle/full*4)%4;if(index!==materialStepIndex)transitionToMode(index)}
@@ -612,7 +578,7 @@ function updateSecondaryMaterials(){
 /* Circular soft star points with individual twinkle. */
 function createStars(){
  const count=CONFIG.atmosphere.stars,positions=new Float32Array(count*3),sizes=new Float32Array(count),phases=new Float32Array(count);
- for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*CONFIG.atmosphere.starArea*2;positions[i*3+1]=(Math.random()-.5)*CONFIG.atmosphere.starArea;positions[i*3+2]=-Math.random()*CONFIG.atmosphere.starDepth;sizes[i]=1.2+Math.random()*2.4;phases[i]=Math.random()*Math.PI*2}
+ for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*CONFIG.atmosphere.starArea*2;positions[i*3+1]=(Math.random()-.5)*CONFIG.atmosphere.starArea;positions[i*3+2]=-Math.random()*CONFIG.atmosphere.starDepth;sizes[i]=.55+Math.random()*.9;phases[i]=Math.random()*Math.PI*2}
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(positions,3));g.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));g.setAttribute("aPhase",new THREE.BufferAttribute(phases,1));
  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0},uPixelRatio:{value:Math.min(devicePixelRatio||1,CONFIG.performance.maxPixelRatio)}},vertexShader:`attribute float aSize;attribute float aPhase;uniform float uTime;uniform float uPixelRatio;varying float vAlpha;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);float twinkle=0.45+0.55*(0.5+0.5*sin(uTime*1.7+aPhase));vAlpha=twinkle;gl_PointSize=aSize*uPixelRatio*(120.0/max(1.0,-mv.z));gl_Position=projectionMatrix*mv;}`,fragmentShader:`varying float vAlpha;void main(){vec2 p=gl_PointCoord-0.5;float r=length(p);float core=1.0-smoothstep(0.08,0.5,r);float halo=1.0-smoothstep(0.18,0.5,r);float alpha=(core*0.8+halo*0.2)*vAlpha;if(alpha<0.015)discard;gl_FragColor=vec4(vec3(0.86,0.84,0.79),alpha);}`});
  const points=new THREE.Points(g,m);scene.add(points);return points
