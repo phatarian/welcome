@@ -2,296 +2,426 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
   <title>PHATARIAN — 3D Artist</title>
 
   <style>
-    :root{
-      color-scheme:dark;
-      --base:#090909;
-      --ink:#ededeb;
-      --title:#e9e6df;
-      --muted:#b5afa6;
-      --line:#ffffff21;
-      --glow:#b8ccff;
-      --max:1180px;
-      --header:76px;
+    :root {
+      color-scheme: dark;
+      --bg: #090909;
+      --ink: #ededeb;
+      --title: #e9e6df;
+      --muted: #b5afa6;
+      --line: #ffffff21;
+      --glow: #b8ccff;
+      --max: 1180px;
+      --header: 76px;
     }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth;scroll-padding-top:100px}
-    body{
-      margin:0;
-      min-height:100vh;
-      color:var(--ink);
-      font:14px/1.65 Arial,Helvetica,sans-serif;
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 105px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font: 14px/1.65 Arial, Helvetica, sans-serif;
+    }
+    body.modal-open { overflow: hidden; }
+    h1, h2, h3, p { margin: 0; }
+    a { color: inherit; text-decoration: none; transition: color .25s, text-shadow .25s; }
+    a:is(:hover, :focus-visible) { color: #fff; text-shadow: 0 0 13px #b8ccffb0; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+
+    /* One fixed background behind the entire page; no section boundary. */
+    .site-sky, #site-stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .site-sky {
       background:
-        radial-gradient(ellipse at 22% 30%,#151b29 0%,transparent 52%),
-        radial-gradient(ellipse at 78% 22%,#24201e 0%,transparent 48%),
-        var(--base);
-      background-attachment:fixed;
+        radial-gradient(ellipse at 22% 30%, #151b29 0%, transparent 52%),
+        radial-gradient(ellipse at 78% 22%, #24201e 0%, transparent 48%),
+        var(--bg);
     }
-    body.modal-open{overflow:hidden}
-    h1,h2,h3,p{margin:0}
-    a{color:inherit;text-decoration:none}
-    button,input,textarea{font:inherit}
-    button{cursor:pointer}
-    :focus-visible{outline:2px solid var(--glow);outline-offset:4px}
-    [hidden]{display:none!important}
-
-    #site-stars{
-      position:fixed;inset:0;width:100%;height:100%;
-      pointer-events:none;z-index:0;
-    }
-    header,main,footer{position:relative;z-index:1}
-    .wrap{width:min(var(--max),calc(100% - 48px));margin-inline:auto}
-    section:not(.hero){padding:100px 0}
-    .label{
-      color:var(--muted);font-size:10px;letter-spacing:.17em;
-      text-transform:uppercase;
-    }
-    .section-heading{
-      display:flex;justify-content:space-between;align-items:end;
-      gap:24px;margin-bottom:40px;
-    }
-    .section-heading h2,.contact h2{
-      color:var(--title);font-size:clamp(34px,5vw,56px);
-      letter-spacing:-.055em;line-height:1.05;
-    }
-    .section-description{max-width:390px;color:var(--muted);font-size:13px}
-
-    header{
-      position:sticky;top:0;z-index:10;
-      background:#090909d9;border-bottom:1px solid var(--line);
-      backdrop-filter:blur(16px);
-    }
-    .header-inner{
-      min-height:var(--header);display:flex;align-items:center;
-      justify-content:space-between;gap:24px;
-    }
-    .brand{
-      display:flex;align-items:center;gap:10px;flex-shrink:0;
-      font-size:16px;font-weight:800;letter-spacing:.12em;
-    }
-    .logo-stage{
-      position:relative;display:grid;place-items:center;
-      width:48px;height:48px;font-size:27px;letter-spacing:-.06em;
-      transition:filter .25s;
-    }
-    .logo-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-    nav{display:flex;gap:clamp(12px,2.4vw,28px)}
-    nav a{color:var(--muted);font-size:11px;white-space:nowrap}
-    a{transition:color .25s,text-shadow .25s}
-    a:is(:hover,:focus-visible){color:#fff;text-shadow:0 0 13px #b8ccffb0}
-    .brand:is(:hover,:focus-visible) .logo-stage{
-      filter:drop-shadow(0 0 7px #b8ccffa0);
+    #site-stars { z-index: 1; }
+    header, main, footer { position: relative; z-index: 2; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .content-section { padding-block: 92px; }
+    .label {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .17em;
+      text-transform: uppercase;
     }
 
-    .hero{
-      position:relative;isolation:isolate;overflow:hidden;
-      height:clamp(620px,calc(100svh - var(--header)),1100px);
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #090909d9;
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
     }
-    #hero-canvas{
-      position:absolute;inset:0;width:100%;height:100%;display:block;
-      touch-action:pan-y;user-select:none;cursor:grab;
+    .header-inner {
+      min-height: var(--header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
     }
-    #hero-canvas.is-dragging{cursor:grabbing}
-    #hero-canvas:focus-visible{outline-offset:-5px}
-    .hero-vignette{
-      position:absolute;inset:0;pointer-events:none;
-      background:radial-gradient(ellipse at 50% 50%,transparent 37%,#09090918 67%,#090909a0 100%);
-      transition:box-shadow .4s;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: .12em;
     }
-    #hero-canvas:is(:hover,:focus-visible) ~ .hero-vignette{
-      box-shadow:inset 0 0 85px #9ebeff12;
+    .logo-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      font-size: 27px;
+      letter-spacing: -.06em;
+      transition: filter .25s;
     }
-    .hero-fallback{
-      position:absolute;inset:0;display:grid;place-items:center;
-      pointer-events:none;color:#e2ded3;font-weight:900;
-      font-size:clamp(110px,22vw,250px);text-shadow:0 0 65px #cedaff50;
+    .logo-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .brand:is(:hover, :focus-visible) .logo-stage {
+      filter: drop-shadow(0 0 7px #b8ccffa0);
     }
-    .hero-heading{
-      position:absolute;z-index:2;inset:8% 12px auto;
-      text-align:center;pointer-events:none;
+    nav { display: flex; gap: clamp(12px, 2.4vw, 28px); }
+    nav a { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+    .hero {
+      position: relative;
+      height: clamp(620px, calc(100svh - var(--header)), 1100px);
+      isolation: isolate;
     }
-    .hero-eyebrow{letter-spacing:.38em}
-    .hero-title{
-      margin-top:9px;padding-left:.09em;color:var(--title);
-      font-size:clamp(36px,8vw,100px);font-weight:800;
-      letter-spacing:.09em;line-height:.96;text-shadow:0 4px 24px #000a;
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      /* Fade the scene's lower edge without darkening the background. */
+      -webkit-mask-image: linear-gradient(#000 0 89%, transparent 100%);
+      mask-image: linear-gradient(#000 0 89%, transparent 100%);
     }
-    .hero-subtitle{margin-top:13px;letter-spacing:.24em}
-    .hero-bottom{
-      position:absolute;z-index:3;bottom:clamp(22px,6vh,58px);
-      left:50%;transform:translateX(-50%);
+    #hero-canvas.is-dragging { cursor: grabbing; }
+    .hero-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 49%, #c5d5ff19, transparent 57%);
+      opacity: 0;
+      transition: opacity .35s;
     }
-    .hero-social{display:grid;justify-items:center;gap:9px}
-    .social-row{display:flex;align-items:center;gap:8px}
-    .social{
-      min-width:40px;height:40px;display:grid;place-items:center;
-      border:1px solid #ffffff38;border-radius:50%;
-      background:#15151cd9;color:#e7e3da;
-      transition:transform .25s,color .25s,background .25s,
-                 box-shadow .25s,border-color .25s;
+    #hero-canvas:is(:hover, :focus-visible) ~ .hero-glow { opacity: 1; }
+    #hero-canvas:focus-visible ~ .hero-glow {
+      outline: 2px solid var(--glow);
+      outline-offset: -6px;
     }
-    .social-row.featured .social{
-      min-width:113px;border-radius:11px;
-      display:flex;align-items:center;justify-content:center;gap:8px;
-      font-size:11px;font-weight:700;
+    .hero-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      color: #e2ded3;
+      font-size: clamp(110px, 22vw, 250px);
+      font-weight: 900;
+      text-shadow: 0 0 65px #cedaff50;
     }
-    .social svg,.social img{
-      display:block;width:16px;height:16px;object-fit:contain;
-      flex:none;transition:filter .25s;
+    .hero-heading {
+      position: absolute;
+      z-index: 2;
+      inset: 8% 12px auto;
+      text-align: center;
+      pointer-events: none;
     }
-    .social svg{fill:currentColor}
-    .social:is(:hover,:focus-visible){
-      transform:translateY(-3px);background:#202637;
-      border-color:#b8ccff9c;box-shadow:0 0 18px #9ebaff42,inset 0 0 10px #b8ccff1d;
+    .hero-eyebrow { letter-spacing: .38em; }
+    .hero-title {
+      margin-top: 9px;
+      padding-left: .09em;
+      color: var(--title);
+      font-size: clamp(36px, 8vw, 100px);
+      font-weight: 800;
+      letter-spacing: .09em;
+      line-height: .96;
+      text-shadow: 0 4px 24px #000a;
     }
-    .social:is(:hover,:focus-visible) :is(svg,img){
-      filter:drop-shadow(0 0 5px #b8ccffb8);
+    .hero-subtitle { margin-top: 13px; letter-spacing: .24em; }
+    .hero-social {
+      position: absolute;
+      z-index: 3;
+      bottom: clamp(22px, 6vh, 58px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: grid;
+      justify-items: center;
+      gap: 9px;
+    }
+    .social-row { display: flex; align-items: center; gap: 8px; }
+    .social {
+      min-width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffffff38;
+      border-radius: 50%;
+      background: #15151cd9;
+      color: #e7e3da;
+      transition: transform .25s, color .25s, background .25s,
+                  box-shadow .25s, border-color .25s;
+    }
+    .featured .social {
+      min-width: 113px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .social :is(svg, img) { display: block; width: 16px; height: 16px; flex: none; }
+    .social svg { fill: currentColor; }
+    .social:is(:hover, :focus-visible) {
+      transform: translateY(-3px);
+      background: #202637;
+      border-color: #b8ccff9c;
+      box-shadow: 0 0 18px #9ebaff42, inset 0 0 10px #b8ccff1d;
+    }
+    .social:is(:hover, :focus-visible) :is(svg, img) {
+      filter: drop-shadow(0 0 5px #b8ccffb8);
     }
 
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-    .tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .card{
-      padding:27px;border:1px solid var(--line);border-radius:20px;
-      background:#191817dd;
+    #skills { padding-top: clamp(30px, 5vw, 66px); }
+    .section-title, .contact h2 {
+      color: var(--title);
+      font-size: clamp(34px, 5vw, 56px);
+      letter-spacing: -.055em;
+      line-height: 1.05;
     }
-    .card,.project-slide,.button,.close,.carousel-buttons button,input,textarea{
-      transition:box-shadow .25s,border-color .25s,background .25s,color .25s;
+    .section-title { margin-bottom: 34px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      padding: 27px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #191817dd;
     }
-    .card:is(:hover,:focus-within),.project-slide:hover{
-      border-color:#a1b6e982;
-      box-shadow:0 0 26px #9ebaff20,inset 0 0 20px #b8ccff08;
+    .card, .project-slide, .button, .close, input, textarea {
+      transition: box-shadow .25s, border-color .25s, background .25s, color .25s;
     }
-    .card h3{margin-bottom:12px;color:var(--title);font-size:22px;letter-spacing:-.035em}
-    .card ul{padding-left:17px;margin:0}
-    .card li + li{margin-top:6px}
-    .card li,.card p{color:#c8c4bc;font-size:13px}
-    .badge{
-      display:inline-block;margin-top:14px;padding:4px 9px;
-      border:1px solid var(--line);border-radius:99px;
+    .card:is(:hover, :focus-within), .project-slide:hover {
+      border-color: #a1b6e982;
+      box-shadow: 0 0 24px #9ebaff29, inset 0 0 20px #b8ccff0b;
     }
-    .tool-card{min-height:215px;display:flex;flex-direction:column}
-    .tool-card .label{margin-bottom:12px}
-    .tool-link{align-self:flex-start;margin-top:auto;padding-top:20px;font-size:12px}
-    .tool-link:hover,.tools-footer a:hover{text-decoration:underline}
-    .tools-footer,.nda-note{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
-    .nda-note{color:#c8c4bc;font-size:13px}
+    .card h3 { margin-bottom: 12px; color: var(--title); font-size: 22px; letter-spacing: -.035em; }
+    .card ul { margin: 0; padding-left: 17px; }
+    .card li + li { margin-top: 6px; }
+    .card li, .card p { color: #c8c4bc; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+    }
+    .tool-card { min-height: 215px; display: flex; flex-direction: column; }
+    .tool-card .label { margin-bottom: 12px; }
+    .tool-link { align-self: flex-start; margin-top: auto; padding-top: 20px; font-size: 12px; }
+    .tool-link:hover, .tools-footer a:hover { text-decoration: underline; }
+    .tools-footer, .nda-note { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .nda-note { color: #c8c4bc; font-size: 13px; }
 
-    .carousel-buttons{display:flex;justify-content:flex-end;gap:7px;margin-bottom:8px}
-    .carousel-buttons button,.button,.close{
-      border:1px solid #ffffff32;color:var(--ink);background:#1b1a19;
+    .project-carousel {
+      --edge: clamp(22px, 6vw, 92px);
+      overflow: hidden;
+      padding-block: 14px;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      /* A real alpha fade: the shared star field shows through at both edges. */
+      -webkit-mask-image: linear-gradient(
+        90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent
+      );
+      mask-image: linear-gradient(
+        90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent
+      );
     }
-    .carousel-buttons button{min-height:36px;min-width:37px;padding:0 10px;border-radius:9px}
-    .project-carousel{
-      overflow:hidden;padding-block:12px;cursor:grab;
-      touch-action:pan-y;user-select:none;
+    .carousel-shell:focus-within {
+      outline: 2px solid var(--glow);
+      outline-offset: 4px;
+      border-radius: 12px;
     }
-    .project-carousel.is-dragging{cursor:grabbing}
-    .project-track{display:flex;gap:16px;width:max-content;will-change:transform}
-    .project-slide{
-      position:relative;flex:0 0 clamp(310px,57vw,660px);height:250px;
-      overflow:hidden;border:1px solid var(--line);border-radius:18px;
-      background:radial-gradient(ellipse at 76% 30%,#3b3736,#151413 76%);
+    .project-carousel.is-dragging { cursor: grabbing; }
+    .project-track { display: flex; gap: 16px; width: max-content; }
+    .project-track.is-animated { will-change: transform; }
+    .project-slide {
+      position: relative;
+      flex: 0 0 clamp(310px, 57vw, 660px);
+      height: 250px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: radial-gradient(ellipse at 76% 30%, #3b3736, #151413 76%);
     }
-    .project-slide video{
-      position:absolute;inset:0;width:100%;height:100%;
-      object-fit:cover;opacity:.65;pointer-events:none;
+    .project-slide video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .65;
+      pointer-events: none;
     }
-    .project-slide::after{
-      content:"";position:absolute;inset:0;pointer-events:none;
-      background:linear-gradient(90deg,#000c,transparent),linear-gradient(0deg,#0009,transparent 55%);
+    .project-slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, #000c, transparent),
+                  linear-gradient(0deg, #0009, transparent 55%);
     }
-    .project-content{
-      position:absolute;z-index:1;inset:0;padding:25px 30px;
-      display:flex;flex-direction:column;justify-content:space-between;
+    .project-content {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 25px 30px;
     }
-    .project-top,.project-bottom{
-      display:flex;justify-content:space-between;align-items:center;gap:12px;
+    .project-top, .project-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .project-content h3{font-size:clamp(25px,4vw,39px);line-height:1.05;letter-spacing:-.05em}
-    .project-bottom{font-size:12px;color:#e0dbd1}
+    .project-content h3 {
+      font-size: clamp(25px, 4vw, 39px);
+      line-height: 1.05;
+      letter-spacing: -.05em;
+    }
+    .project-bottom { color: #e0dbd1; font-size: 12px; }
 
-    .contact{text-align:center}
-    .contact p{max-width:510px;margin:18px auto 24px;color:var(--muted)}
-    .button{padding:12px 20px;border-radius:999px;background:#2e2b28}
-    :is(.button,.close,.carousel-buttons button):is(:hover,:focus-visible){
-      color:#fff;background:#242936;border-color:#b8ccff9c;box-shadow:0 0 17px #9ebaff46;
+    .contact { text-align: center; }
+    .contact p { max-width: 510px; margin: 18px auto 24px; color: var(--muted); }
+    .button, .close { border: 1px solid #ffffff32; color: var(--ink); background: #2e2b28; }
+    .button { padding: 12px 20px; border-radius: 999px; }
+    :is(.button, .close):is(:hover, :focus-visible) {
+      color: #fff;
+      background: #242936;
+      border-color: #b8ccff9c;
+      box-shadow: 0 0 17px #9ebaff46;
     }
-    dialog{
-      width:min(560px,calc(100% - 24px));max-height:90dvh;
-      padding:clamp(22px,5vw,40px);color:var(--ink);
-      background:#141312;border:1px solid var(--line);border-radius:24px;
+    dialog {
+      width: min(560px, calc(100% - 24px));
+      max-height: 90dvh;
+      padding: clamp(22px, 5vw, 40px);
+      color: var(--ink);
+      background: #141312;
+      border: 1px solid var(--line);
+      border-radius: 24px;
     }
-    dialog::backdrop{background:#000c;backdrop-filter:blur(8px)}
-    dialog h2{font-size:clamp(30px,6vw,46px);letter-spacing:-.05em}
-    dialog p{margin-bottom:18px;color:var(--muted);font-size:13px}
-    .close{
-      position:absolute;right:16px;top:16px;width:36px;height:36px;
-      border-radius:50%;font-size:20px;
+    dialog::backdrop { background: #000c; backdrop-filter: blur(8px); }
+    dialog h2 { font-size: clamp(30px, 6vw, 46px); letter-spacing: -.05em; }
+    dialog p { margin-bottom: 18px; color: var(--muted); font-size: 13px; }
+    .close {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
     }
-    form,form label{display:grid;gap:7px}
-    form{gap:13px}
-    input,textarea{
-      width:100%;padding:10px 12px;color:var(--ink);
-      background:#1b1a19;border:1px solid #4a4540;border-radius:10px;
+    form, form label { display: grid; gap: 7px; }
+    form { gap: 13px; }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      color: var(--ink);
+      background: #1b1a19;
+      border: 1px solid #4a4540;
+      border-radius: 10px;
     }
-    input:is(:hover,:focus),textarea:is(:hover,:focus){
-      border-color:#a3b9ec;box-shadow:0 0 12px #9ebaff24;
+    :is(input, textarea):is(:hover, :focus) {
+      border-color: #a3b9ec;
+      box-shadow: 0 0 12px #9ebaff24;
     }
-    textarea{min-height:110px;resize:vertical}
-    .email-line{margin:14px 0 0}
-    .email-line a{text-decoration:underline;text-underline-offset:3px}
-    #formNotice:empty{display:none}
-    footer{border-top:1px solid var(--line);padding:24px 0}
-    .footer-inner{
-      display:flex;justify-content:space-between;gap:12px;
-      color:var(--muted);font-size:10px;letter-spacing:.1em;
+    textarea { min-height: 110px; resize: vertical; }
+    .email-line { margin: 14px 0 0; }
+    .email-line a { text-decoration: underline; text-underline-offset: 3px; }
+    #formNotice:empty { display: none; }
+    footer { border-top: 1px solid var(--line); padding: 24px 0; }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .1em;
     }
 
-    @media(max-width:850px){
-      .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media (max-width: 850px) {
+      .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media(max-width:650px){
-      :root{--header:82px}
-      .wrap{width:calc(100% - 32px)}
-      .header-inner{display:grid;gap:2px;align-content:center;padding:4px 0}
-      .logo-stage{width:40px;height:40px}
-      .brand{font-size:14px}
-      nav{overflow-x:auto;scrollbar-width:none;padding:4px 0 6px}
-      nav a{font-size:10px}
-      .hero{height:clamp(570px,calc(100svh - var(--header)),850px)}
-      .hero-heading{top:10%}
-      .hero-title{font-size:clamp(32px,9.7vw,65px);letter-spacing:.055em}
-      .hero-subtitle{font-size:9px}
-      section:not(.hero){padding:70px 0}
-      .section-heading{align-items:start;flex-direction:column;gap:12px;margin-bottom:25px}
-      .grid,.tool-grid{grid-template-columns:minmax(0,1fr)}
-      .tool-card{min-height:185px}
-      .project-slide{flex-basis:clamp(235px,80vw,460px);height:210px}
-      .project-content{padding:18px}
-      .footer-inner{flex-direction:column}
+    @media (max-width: 650px) {
+      :root { --header: 82px; }
+      .wrap { width: calc(100% - 32px); }
+      .header-inner { display: grid; gap: 2px; align-content: center; padding: 4px 0; }
+      .logo-stage { width: 40px; height: 40px; }
+      .brand { font-size: 14px; }
+      nav { overflow-x: auto; scrollbar-width: none; padding: 4px 0 6px; }
+      nav a { font-size: 10px; }
+      .hero { height: clamp(570px, calc(100svh - var(--header)), 850px); }
+      .hero-heading { top: 10%; }
+      .hero-title { font-size: clamp(27px, 9.5vw, 65px); letter-spacing: .055em; }
+      .hero-subtitle { font-size: 9px; }
+      .content-section { padding-block: 65px; }
+      .section-title { margin-bottom: 24px; }
+      .grid, .tool-grid { grid-template-columns: minmax(0, 1fr); }
+      .tool-card { min-height: 185px; }
+      .project-slide { flex-basis: clamp(235px, 80vw, 460px); height: 210px; }
+      .project-content { padding: 18px; }
+      .footer-inner { flex-direction: column; }
     }
-    @media(prefers-reduced-motion:reduce){
-      html{scroll-behavior:auto}
-      *,*::before,*::after{transition:none!important}
-      .social:is(:hover,:focus-visible){transform:none}
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+      .social:is(:hover, :focus-visible) { transform: none; }
     }
   </style>
 
   <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
     }
-  }
   </script>
 </head>
 
 <body>
+  <div class="site-sky" aria-hidden="true"></div>
   <canvas id="site-stars" aria-hidden="true"></canvas>
 
   <header>
@@ -313,9 +443,9 @@
   <main>
     <section class="hero" id="about" aria-labelledby="heroTitle">
       <canvas id="hero-canvas" tabindex="0"
-        aria-label="Interactive 3D artwork. Drag or use the arrow keys to rotate." hidden></canvas>
+        aria-label="Interactive 3D artwork. Use the arrow keys to rotate." hidden></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-fallback" id="heroFallback" aria-hidden="true">P</div>
-      <div class="hero-vignette" aria-hidden="true"></div>
 
       <div class="hero-heading">
         <p class="label hero-eyebrow">3D Artist</p>
@@ -323,59 +453,54 @@
         <p class="label hero-subtitle">Vehicle · Hard Surface · Tools</p>
       </div>
 
-      <div class="hero-bottom">
-        <div class="hero-social" role="group" aria-label="Social links">
-          <div class="social-row featured">
-            <a class="social" href="https://superhivemarket.com/creators/phatarian3d/"
-               target="_blank" rel="noopener noreferrer">
-              <!-- Custom honeycomb icon for Superhive -->
-              <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round">
-                <path d="M12 2 17 5v6l-5 3-5-3V5zM7 11l-5 3v5l5 3 5-3v-5m5-3 5 3v5l-5 3-5-3"/>
-              </svg>
-              <span>Superhive</span>
-            </a>
-            <a class="social" href="https://phatarian.gumroad.com/"
-               target="_blank" rel="noopener noreferrer">
-              <img src="https://cdn.simpleicons.org/gumroad/E7E3DA" alt="" width="16" height="16">
-              <span>Gumroad</span>
-            </a>
-          </div>
+      <div class="hero-social" role="group" aria-label="Social links">
+        <div class="social-row featured">
+          <a class="social" href="https://superhivemarket.com/creators/phatarian3d/"
+            target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"
+              style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round">
+              <path d="M12 2 17 5v6l-5 3-5-3V5zM7 11l-5 3v5l5 3 5-3v-5m5-3 5 3v5l-5 3-5-3"/>
+            </svg>
+            <span>Superhive</span>
+          </a>
+          <a class="social" href="https://phatarian.gumroad.com/"
+            target="_blank" rel="noopener noreferrer">
+            <img src="https://cdn.simpleicons.org/gumroad/E7E3DA" alt="" width="16" height="16">
+            <span>Gumroad</span>
+          </a>
+        </div>
 
-          <!-- Replace generic URLs with your profile links. -->
-          <div class="social-row">
-            <a class="social" href="https://www.linkedin.com/" target="_blank"
-               rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20.45 20.45H16.9v-5.57c0-1.33-.03-3.04-1.86-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zm1.78 13.02H3.56V9h3.56zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z"/>
-              </svg>
-            </a>
-            <a class="social" href="https://www.facebook.com/" target="_blank"
-               rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-              <img src="https://cdn.simpleicons.org/facebook/E7E3DA" alt="" width="16" height="16">
-            </a>
-            <a class="social" href="https://www.instagram.com/" target="_blank"
-               rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-              <img src="https://cdn.simpleicons.org/instagram/E7E3DA" alt="" width="16" height="16">
-            </a>
-            <a class="social" href="https://www.tiktok.com/" target="_blank"
-               rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
-              <img src="https://cdn.simpleicons.org/tiktok/E7E3DA" alt="" width="16" height="16">
-            </a>
-            <a class="social" href="https://github.com/" target="_blank"
-               rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
-              <img src="https://cdn.simpleicons.org/github/E7E3DA" alt="" width="16" height="16">
-            </a>
-          </div>
+        <!-- Replace these generic destinations with your personal profile URLs. -->
+        <div class="social-row">
+          <a class="social" href="https://www.linkedin.com/" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.45 20.45H16.9v-5.57c0-1.33-.03-3.04-1.86-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zm1.78 13.02H3.56V9h3.56zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z"/>
+            </svg>
+          </a>
+          <a class="social" href="https://www.facebook.com/" target="_blank"
+            rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+            <img src="https://cdn.simpleicons.org/facebook/E7E3DA" alt="" width="16" height="16">
+          </a>
+          <a class="social" href="https://www.instagram.com/" target="_blank"
+            rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+            <img src="https://cdn.simpleicons.org/instagram/E7E3DA" alt="" width="16" height="16">
+          </a>
+          <a class="social" href="https://www.tiktok.com/" target="_blank"
+            rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+            <img src="https://cdn.simpleicons.org/tiktok/E7E3DA" alt="" width="16" height="16">
+          </a>
+          <a class="social" href="https://github.com/" target="_blank"
+            rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+            <img src="https://cdn.simpleicons.org/github/E7E3DA" alt="" width="16" height="16">
+          </a>
         </div>
       </div>
     </section>
 
-    <section id="skills">
+    <section id="skills" class="content-section" aria-labelledby="skillsTitle">
       <div class="wrap">
-        <div class="section-heading">
-          <h2>Capabilities</h2>
-          <p class="section-description">Core production skills and technical capabilities developed through professional work and independent practice.</p>
-        </div>
+        <h2 class="section-title" id="skillsTitle">Capabilities</h2>
         <div class="grid">
           <article class="card">
             <h3>Modeling &amp; UV</h3>
@@ -416,90 +541,95 @@
       </div>
     </section>
 
-    <section id="work">
+    <section id="work" class="content-section" aria-labelledby="workTitle">
       <div class="wrap">
-        <div class="section-heading">
-          <h2>Project Experience</h2>
-          <p class="section-description">Professional production experience across vehicle, automotive interior, and game assets.</p>
-        </div>
-        <div class="carousel-buttons" role="group" aria-label="Project carousel controls">
-          <button type="button" id="prevProject" aria-label="Previous project">←</button>
-          <button type="button" id="nextProject" aria-label="Next project">→</button>
-          <button type="button" id="pauseProjects" aria-pressed="false">Pause</button>
-        </div>
-        <div class="project-carousel" id="projectCarousel">
-          <div class="project-track" id="projectTrack">
-            <article class="project-slide">
-              <video muted loop playsinline preload="none" data-video="REPLACE_WITH_THE_CREW_MOTORFEST.webm" aria-hidden="true"></video>
-              <div class="project-content">
-                <div class="project-top label"><span>Vehicle Asset</span><span>01 / 04</span></div>
-                <h3>The Crew Motorfest</h3>
-                <div class="project-bottom"><span>Engine modeling · UV Mapping</span><span>Vehicle</span></div>
-              </div>
-            </article>
-            <article class="project-slide">
-              <video muted loop playsinline preload="none" data-video="REPLACE_WITH_CSR3.webm" aria-hidden="true"></video>
-              <div class="project-content">
-                <div class="project-top label"><span>Automotive Interior</span><span>02 / 04</span></div>
-                <h3>CSR3</h3>
-                <div class="project-bottom"><span>Interior modeling · UV Mapping</span><span>Interior</span></div>
-              </div>
-            </article>
-            <article class="project-slide">
-              <video muted loop playsinline preload="none" data-video="REPLACE_WITH_REAL_RACING_3.webm" aria-hidden="true"></video>
-              <div class="project-content">
-                <div class="project-top label"><span>Automotive Interior</span><span>03 / 04</span></div>
-                <h3>Real Racing 3</h3>
-                <div class="project-bottom"><span>Interior modeling · UV Mapping</span><span>Interior</span></div>
-              </div>
-            </article>
-            <article class="project-slide">
-              <video muted loop playsinline preload="none" data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm" aria-hidden="true"></video>
-              <div class="project-content">
-                <div class="project-top label"><span>Technical Asset Work</span><span>04 / 04</span></div>
-                <h3>Mafia: The Old Country</h3>
-                <div class="project-bottom"><span>Vehicle rigging · Deformation</span><span>Vehicle</span></div>
-              </div>
-            </article>
+        <h2 class="section-title" id="workTitle">Project Experience</h2>
+
+        <div class="carousel-shell">
+          <div class="project-carousel" id="projectCarousel" tabindex="0" role="region"
+            aria-label="Project carousel. Use Left and Right to browse, or Space to pause or resume motion.">
+            <div class="project-track" id="projectTrack">
+              <article class="project-slide">
+                <video muted loop playsinline preload="none"
+                  data-video="REPLACE_WITH_THE_CREW_MOTORFEST.webm" aria-hidden="true"></video>
+                <div class="project-content">
+                  <div class="project-top label"><span>Vehicle Asset</span><span>01 / 04</span></div>
+                  <h3>The Crew Motorfest</h3>
+                  <div class="project-bottom"><span>Engine modeling · UV Mapping</span><span>Vehicle</span></div>
+                </div>
+              </article>
+
+              <article class="project-slide">
+                <video muted loop playsinline preload="none"
+                  data-video="REPLACE_WITH_CSR3.webm" aria-hidden="true"></video>
+                <div class="project-content">
+                  <div class="project-top label"><span>Automotive Interior</span><span>02 / 04</span></div>
+                  <h3>CSR3</h3>
+                  <div class="project-bottom"><span>Interior modeling · UV Mapping</span><span>Interior</span></div>
+                </div>
+              </article>
+
+              <article class="project-slide">
+                <video muted loop playsinline preload="none"
+                  data-video="REPLACE_WITH_REAL_RACING_3.webm" aria-hidden="true"></video>
+                <div class="project-content">
+                  <div class="project-top label"><span>Automotive Interior</span><span>03 / 04</span></div>
+                  <h3>Real Racing 3</h3>
+                  <div class="project-bottom"><span>Interior modeling · UV Mapping</span><span>Interior</span></div>
+                </div>
+              </article>
+
+              <article class="project-slide">
+                <video muted loop playsinline preload="none"
+                  data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm" aria-hidden="true"></video>
+                <div class="project-content">
+                  <div class="project-top label"><span>Technical Asset Work</span><span>04 / 04</span></div>
+                  <h3>Mafia: The Old Country</h3>
+                  <div class="project-bottom"><span>Vehicle rigging · Deformation</span><span>Vehicle</span></div>
+                </div>
+              </article>
+            </div>
           </div>
         </div>
+
         <p class="nda-note">* Additional projects and production work are not displayed due to Non-Disclosure Agreements (NDA).</p>
       </div>
     </section>
 
-    <section id="tools">
+    <section id="tools" class="content-section" aria-labelledby="toolsTitle">
       <div class="wrap">
-        <div class="section-heading">
-          <h2>Tools &amp; Add-ons</h2>
-          <p class="section-description">Independent tools and workflow utilities developed to improve production efficiency.</p>
-        </div>
+        <h2 class="section-title" id="toolsTitle">Tools &amp; Add-ons</h2>
         <div class="grid tool-grid">
           <article class="card tool-card">
             <span class="label">Blender · 3ds Max</span>
             <h3>Blend Object Transfer</h3>
             <p>A workflow tool for transferring objects between Blender and 3ds Max through FBX exchange.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">Explore tool ↗</a>
+            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank"
+              rel="noopener noreferrer">Explore tool ↗</a>
           </article>
           <article class="card tool-card">
             <span class="label">Blender Add-on</span>
             <h3>Side Panel Browser</h3>
             <p>Browse and manage Blender side panels directly in the 3D Viewport and UV Editor.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">Explore tool ↗</a>
+            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank"
+              rel="noopener noreferrer">Explore tool ↗</a>
           </article>
           <article class="card tool-card">
             <span class="label">Workflow Utilities</span>
             <h3>Phatarian Utilities</h3>
             <p>A collection of custom utilities designed to streamline repetitive 3D production tasks.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">Explore tools ↗</a>
+            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank"
+              rel="noopener noreferrer">Explore tools ↗</a>
           </article>
         </div>
         <div class="tools-footer">
-          <a href="https://beacons.ai/phatarian3d" target="_blank" rel="noopener noreferrer">Discover more from Phatarian ↗</a>
+          <a href="https://beacons.ai/phatarian3d" target="_blank"
+            rel="noopener noreferrer">Discover more from Phatarian ↗</a>
         </div>
       </div>
     </section>
 
-    <section id="contact" class="contact">
+    <section id="contact" class="content-section contact">
       <div class="wrap">
         <h2>Let's make<br>something great.</h2>
         <p>Got an idea or an opportunity? Let me know — we might make something great together.</p>
@@ -534,47 +664,49 @@
   </footer>
 
   <script>
-    /* Three-depth star field with cached halos and occasional meteors. */
+    // Shared star field, independent of WebGL.
     (() => {
       const canvas = document.getElementById("site-stars");
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
-      const rand = (a,b) => a + Math.random() * (b-a);
-      const tint = ["#e6ebff","#a9c6ff","#ffe4be"];
-      const halo = tint.map(color => {
+      const random = (a, b) => a + Math.random() * (b - a);
+      const colors = ["#e6ebff", "#a9c6ff", "#ffe4be"];
+      const halos = colors.map(color => {
         const sprite = document.createElement("canvas");
         sprite.width = sprite.height = 32;
         const pen = sprite.getContext("2d");
-        const gradient = pen.createRadialGradient(16,16,0,16,16,16);
-        gradient.addColorStop(0,color);
-        gradient.addColorStop(.22,color+"70");
-        gradient.addColorStop(1,color+"00");
+        const gradient = pen.createRadialGradient(16, 16, 0, 16, 16, 16);
+        gradient.addColorStop(0, color);
+        gradient.addColorStop(.22, color + "70");
+        gradient.addColorStop(1, color + "00");
         pen.fillStyle = gradient;
-        pen.fillRect(0,0,32,32);
+        pen.fillRect(0, 0, 32, 32);
         return sprite;
       });
 
-      let w = 1, h = 1, stars = [], raf = 0, meteor = null;
-      let tx = 0, ty = 0, px = 0, py = 0, nextMeteor = 0;
+      let w = 1, h = 1, raf = 0, stars = [];
+      let tx = 0, ty = 0, px = 0, py = 0;
+      let meteor = null, nextMeteor = Infinity;
 
       function resize() {
         w = innerWidth;
         h = innerHeight;
-        const dpr = Math.min(devicePixelRatio || 1,1.6);
-        canvas.width = Math.round(w*dpr);
-        canvas.height = Math.round(h*dpr);
-        ctx.setTransform(dpr,0,0,dpr,0,0);
-        const count = Math.max(100,Math.min(490,Math.round(w*h/3800)));
-        stars = Array.from({length:count},(_,i) => {
-          const layer = i < count*.62 ? 0 : i < count*.92 ? 1 : 2;
+        const dpr = Math.min(devicePixelRatio || 1, 1.6);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.max(100, Math.min(490, Math.round(w * h / 3800)));
+        stars = Array.from({ length: count }, (_, i) => {
+          const layer = i < count * .62 ? 0 : i < count * .92 ? 1 : 2;
           return {
-            u:Math.random(),v:Math.random(),layer,
-            radius:rand(.32,.64)+layer*.21,
-            alpha:rand(.2,.48)+layer*.09,
-            phase:rand(0,Math.PI*2),speed:rand(.65,2.25),
-            color:i%7===0 ? 2 : i%4===0 ? 1 : 0
+            u: Math.random(), v: Math.random(), layer,
+            radius: random(.32, .64) + layer * .21,
+            alpha: random(.2, .48) + layer * .09,
+            phase: random(0, Math.PI * 2), speed: random(.65, 2.25),
+            color: i % 7 === 0 ? 2 : i % 4 === 0 ? 1 : 0
           };
         });
         meteor = null;
@@ -583,58 +715,62 @@
 
       function draw(now) {
         const still = motion.matches;
-        px = still ? 0 : px + (tx-px)*.055;
-        py = still ? 0 : py + (ty-py)*.055;
-        const scroll = still ? 0 : Math.min(1,scrollY/Math.max(1,h*2));
-        ctx.clearRect(0,0,w,h);
+        px = still ? 0 : px + (tx - px) * .055;
+        py = still ? 0 : py + (ty - py) * .055;
+        const scroll = still ? 0 : Math.min(1, scrollY / Math.max(1, h * 2));
+        ctx.clearRect(0, 0, w, h);
 
         for (const s of stars) {
-          const depth = [3,10,23][s.layer];
-          const x = s.u*w + px*depth;
-          const y = s.v*h + (py-scroll*.75)*depth;
-          const pulse = still ? .8 : .71+.29*Math.sin(now*.001*s.speed+s.phase);
+          const depth = s.layer === 2 ? 23 : s.layer === 1 ? 10 : 3;
+          const x = s.u * w + px * depth;
+          const y = s.v * h + (py - scroll * .75) * depth;
+          const pulse = still ? .8 : .71 + .29 * Math.sin(now * .001 * s.speed + s.phase);
           if (s.layer) {
-            const size = s.layer===2 ? 12 : 6;
-            ctx.globalAlpha = s.alpha*pulse*.58;
-            ctx.drawImage(halo[s.color],x-size/2,y-size/2,size,size);
+            const size = s.layer === 2 ? 12 : 6;
+            ctx.globalAlpha = s.alpha * pulse * .58;
+            ctx.drawImage(halos[s.color], x - size / 2, y - size / 2, size, size);
           }
-          ctx.globalAlpha = s.alpha*pulse;
-          ctx.fillStyle = tint[s.color];
+          ctx.globalAlpha = s.alpha * pulse;
+          ctx.fillStyle = colors[s.color];
           ctx.beginPath();
-          ctx.arc(x,y,s.radius,0,Math.PI*2);
+          ctx.arc(x, y, s.radius, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
         if (still) return;
 
         if (!meteor && now >= nextMeteor) {
-          const direction = Math.random()<.22 ? -1 : 1;
+          const direction = Math.random() < .22 ? -1 : 1;
           meteor = {
-            start:now,life:rand(800,1250),
-            x:(direction===1 ? rand(.04,.28) : rand(.72,.96))*w,
-            y:rand(.12,.48)*h,dx:direction*rand(.52,.78)*w,
-            dy:rand(.06,.16)*h,tail:rand(70,145)
+            start: now, life: random(800, 1250),
+            x: (direction === 1 ? random(.04, .28) : random(.72, .96)) * w,
+            y: random(.12, .48) * h,
+            dx: direction * random(.52, .78) * w,
+            dy: random(.06, .16) * h,
+            tail: random(70, 145)
           };
-          nextMeteor = now + rand(9000,17000);
+          nextMeteor = now + random(9000, 17000);
         }
         if (!meteor) return;
-        const m = meteor, p = (now-m.start)/m.life;
+
+        const m = meteor, p = (now - m.start) / m.life;
         if (p >= 1) { meteor = null; return; }
-        const x = m.x+m.dx*p, y = m.y+m.dy*p;
-        const length = Math.hypot(m.dx,m.dy);
-        const tailX = x-m.tail*m.dx/length, tailY = y-m.tail*m.dy/length;
-        const gradient = ctx.createLinearGradient(tailX,tailY,x,y);
-        gradient.addColorStop(0,"#a9c6ff00");
-        gradient.addColorStop(.77,"#a9c6ff78");
-        gradient.addColorStop(1,"#fff");
-        ctx.globalAlpha = .86*Math.sin(Math.PI*p);
+        const x = m.x + m.dx * p, y = m.y + m.dy * p;
+        const length = Math.hypot(m.dx, m.dy);
+        const tailX = x - m.tail * m.dx / length;
+        const tailY = y - m.tail * m.dy / length;
+        const gradient = ctx.createLinearGradient(tailX, tailY, x, y);
+        gradient.addColorStop(0, "#a9c6ff00");
+        gradient.addColorStop(.77, "#a9c6ff78");
+        gradient.addColorStop(1, "#fff");
+        ctx.globalAlpha = .86 * Math.sin(Math.PI * p);
         ctx.lineWidth = 1.2;
         ctx.strokeStyle = gradient;
         ctx.beginPath();
-        ctx.moveTo(tailX,tailY);
-        ctx.lineTo(x,y);
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(x, y);
         ctx.stroke();
-        ctx.drawImage(halo[1],x-7,y-7,14,14);
+        ctx.drawImage(halos[1], x - 7, y - 7, 14, 14);
         ctx.globalAlpha = 1;
       }
 
@@ -642,143 +778,166 @@
         draw(now);
         raf = requestAnimationFrame(tick);
       }
+
       function sync() {
         cancelAnimationFrame(raf);
         meteor = null;
-        nextMeteor = performance.now()+rand(4500,8500);
+        nextMeteor = performance.now() + random(4500, 8500);
         if (document.hidden) return;
         if (motion.matches) draw(performance.now());
         else raf = requestAnimationFrame(tick);
       }
 
-      addEventListener("resize",resize,{passive:true});
-      addEventListener("pointermove",e => {
+      addEventListener("resize", resize, { passive: true });
+      addEventListener("pointermove", e => {
         if (e.pointerType !== "mouse") return;
-        tx = 2*e.clientX/Math.max(1,w)-1;
-        ty = 2*e.clientY/Math.max(1,h)-1;
-      },{passive:true});
-      document.documentElement.addEventListener("pointerleave",() => { tx = ty = 0; });
-      document.addEventListener("visibilitychange",sync);
-      motion.addEventListener("change",sync);
-      nextMeteor = performance.now()+6000;
+        tx = 2 * e.clientX / Math.max(1, w) - 1;
+        ty = 2 * e.clientY / Math.max(1, h) - 1;
+      }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", () => { tx = ty = 0; });
+      document.addEventListener("visibilitychange", sync);
+      motion.addEventListener("change", sync);
       resize();
       sync();
     })();
 
-    /* Draggable looping carousel; videos play only while visible. */
+    // No hover pause. Pointer capture is used only for direct dragging.
     (() => {
       const viewport = document.getElementById("projectCarousel");
       const track = document.getElementById("projectTrack");
-      const originals = Array.from(track.children);
-      const pause = document.getElementById("pauseProjects");
+      const originals = [...track.children];
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
-      originals.forEach(slide => {
+      for (const slide of originals) {
         const copy = slide.cloneNode(true);
-        copy.setAttribute("aria-hidden","true");
+        copy.setAttribute("aria-hidden", "true");
         track.append(copy);
-      });
+      }
 
-      const videos = Array.from(track.querySelectorAll("video")).filter(video => {
+      const videos = [...track.querySelectorAll("video")].filter(video => {
         const url = video.dataset.video;
-        if (!url || url.startsWith("REPLACE_WITH_")) return false;
+        if (!url || url.startsWith("REPLACE_WITH_")) {
+          video.hidden = true;
+          return false;
+        }
         video.src = url;
+        video.muted = true;
         return true;
       });
 
-      let offset = 0, step = 0, cycle = 0, paused = false, inView = false;
-      let hovered = false, pointer = null, x = 0, raf = 0, last = 0, checked = 0;
-      const wrap = n => cycle ? (n%cycle+cycle)%cycle : 0;
-      function paint() { track.style.transform = `translate3d(${-offset}px,0,0)`; }
+      let offset = 0, step = 0, cycle = 0;
+      let pointer = null, lastX = 0, dragging = false, inView = false;
+      let paused = false, frameId = 0, lastTime = 0, lastVideoCheck = 0;
+
+      const wrap = n => cycle ? (n % cycle + cycle) % cycle : 0;
+      const canAnimate = () => inView && !paused && !motion.matches && !document.hidden;
+      const paint = () => { track.style.transform = `translate3d(${-offset}px,0,0)`; };
 
       function syncVideos() {
         if (!videos.length) return;
         const bounds = viewport.getBoundingClientRect();
         for (const video of videos) {
           const rect = video.getBoundingClientRect();
-          const play = inView && !paused && !motion.matches && !document.hidden &&
-            rect.right > bounds.left && rect.left < bounds.right;
+          const visibleWidth = Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left);
+          const play = canAnimate() && visibleWidth > 24;
           if (play && video.paused) video.play().catch(() => {});
-          if (!play && !video.paused) video.pause();
-        }
-      }
-      function move(delta) {
-        offset = wrap(offset+delta);
-        paint();
-      }
-      function measure() {
-        step = originals[0].getBoundingClientRect().width +
-          (parseFloat(getComputedStyle(track).gap)||0);
-        cycle = step*originals.length;
-        offset = wrap(offset);
-        paint();
-        syncVideos();
-      }
-      function tick(now) {
-        const dt = last ? Math.min((now-last)/1000,.05) : 0;
-        last = now;
-        if (!hovered && pointer===null) move(dt*32);
-        if (now-checked > 250) { checked = now; syncVideos(); }
-        raf = requestAnimationFrame(tick);
-      }
-      function sync() {
-        cancelAnimationFrame(raf);
-        raf = last = 0;
-        pause.hidden = motion.matches;
-        syncVideos();
-        if (inView && !paused && !motion.matches && !document.hidden) {
-          raf = requestAnimationFrame(tick);
+          else if (!play && !video.paused) video.pause();
         }
       }
 
-      viewport.addEventListener("pointerenter",e => { if (e.pointerType==="mouse") hovered=true; });
-      viewport.addEventListener("pointerleave",() => { hovered=false; });
-      viewport.addEventListener("pointerdown",e => {
-        if (e.button!==0 || pointer!==null) return;
+      function move(dx) {
+        offset = wrap(offset + dx);
+        paint();
+      }
+
+      function measure() {
+        const previousStep = step;
+        step = originals[0].getBoundingClientRect().width +
+          (parseFloat(getComputedStyle(track).gap) || 0);
+        cycle = step * originals.length;
+        offset = wrap(previousStep ? offset * step / previousStep : step * .04);
+        paint();
+        syncVideos();
+      }
+
+      function tick(now) {
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
+        lastTime = now;
+        if (!dragging) move(dt * 32);
+        if (videos.length && now - lastVideoCheck >= 250) {
+          syncVideos();
+          lastVideoCheck = now;
+        }
+        frameId = requestAnimationFrame(tick);
+      }
+
+      function sync() {
+        cancelAnimationFrame(frameId);
+        frameId = lastTime = 0;
+        const animate = canAnimate();
+        track.classList.toggle("is-animated", animate);
+        if (animate) frameId = requestAnimationFrame(tick);
+        syncVideos();
+      }
+
+      viewport.addEventListener("pointerdown", e => {
+        if (e.button !== 0 || pointer !== null) return;
         pointer = e.pointerId;
-        x = e.clientX;
+        lastX = e.clientX;
         viewport.setPointerCapture(pointer);
+      });
+
+      viewport.addEventListener("pointermove", e => {
+        if (e.pointerId !== pointer) return;
+        if (!dragging && Math.abs(e.clientX - lastX) < 4) return;
+        dragging = true;
         viewport.classList.add("is-dragging");
+        move(lastX - e.clientX);
+        lastX = e.clientX;
       });
-      viewport.addEventListener("pointermove",e => {
-        if (e.pointerId!==pointer) return;
-        move(x-e.clientX);
-        x = e.clientX;
-      });
-      for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
-        viewport.addEventListener(type,e => {
-          if (e.pointerId!==pointer) return;
+
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        viewport.addEventListener(type, e => {
+          if (e.pointerId !== pointer) return;
           pointer = null;
+          dragging = false;
           viewport.classList.remove("is-dragging");
           syncVideos();
         });
       }
-      viewport.addEventListener("wheel",e => {
-        if (Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;
-        e.preventDefault();
-        move(e.deltaX);
-        syncVideos();
-      },{passive:false});
 
-      document.getElementById("prevProject").onclick = () => { move(-step); syncVideos(); };
-      document.getElementById("nextProject").onclick = () => { move(step); syncVideos(); };
-      pause.onclick = () => {
-        paused = !paused;
-        pause.setAttribute("aria-pressed",String(paused));
-        sync();
-      };
+      viewport.addEventListener("wheel", e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientWidth : 1;
+        move(e.deltaX * unit);
+        syncVideos();
+      }, { passive: false });
+
+      viewport.addEventListener("keydown", e => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          move(e.key === "ArrowRight" ? step : -step);
+          syncVideos();
+        } else if (e.code === "Space") {
+          e.preventDefault();
+          if (e.repeat || motion.matches) return;
+          paused = !paused;
+          sync();
+        }
+      });
+
       new ResizeObserver(measure).observe(viewport);
       new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         sync();
       }).observe(viewport);
-      motion.addEventListener("change",sync);
-      document.addEventListener("visibilitychange",sync);
+      motion.addEventListener("change", sync);
+      document.addEventListener("visibilitychange", sync);
       measure();
-      sync();
     })();
 
-    /* Contact form opens a Gmail draft; it does not send automatically. */
+    // Opens a draft; doesn't submit or send the message automatically.
     (() => {
       const dialog = document.getElementById("contactDialog");
       document.getElementById("openContact").onclick = () => {
@@ -786,23 +945,22 @@
         document.body.classList.add("modal-open");
       };
       document.getElementById("closeContact").onclick = () => dialog.close();
-      dialog.addEventListener("close",() => document.body.classList.remove("modal-open"));
-      dialog.addEventListener("click",e => {
-        if (e.target!==dialog) return;
-        const r = dialog.getBoundingClientRect();
-        if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) {
-          dialog.close();
-        }
+      dialog.addEventListener("close", () => document.body.classList.remove("modal-open"));
+      dialog.addEventListener("click", e => {
+        if (e.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right ||
+            e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
       });
-      document.getElementById("contactForm").addEventListener("submit",e => {
+      document.getElementById("contactForm").addEventListener("submit", e => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
         const query = new URLSearchParams({
-          view:"cm",fs:"1",to:"phatarian.3d@gmail.com",
-          su:data.get("subject").trim(),
-          body:`Hello Phatarian,\n\n${data.get("message").trim()}\n\nName: ${data.get("name").trim()}\nEmail: ${data.get("email").trim()}`
+          view: "cm", fs: "1", to: "phatarian.3d@gmail.com",
+          su: data.get("subject").trim(),
+          body: `Hello Phatarian,\n\n${data.get("message").trim()}\n\nName: ${data.get("name").trim()}\nEmail: ${data.get("email").trim()}`
         });
-        window.open(`https://mail.google.com/mail/?${query}`,"_blank","noopener,noreferrer");
+        window.open(`https://mail.google.com/mail/?${query}`, "_blank", "noopener,noreferrer");
         document.getElementById("formNotice").textContent =
           "Review your draft in Gmail and press Send. If no tab opens, use the email link below.";
       });
@@ -811,72 +969,103 @@
 
   <script type="module">
     import * as THREE from "three";
-    import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
-    import {RGBELoader} from "three/addons/loaders/RGBELoader.js";
-    import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-    import {clone as cloneModel} from "three/addons/utils/SkeletonUtils.js";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+    import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const REPO = "phatarian/welcome";
+    const BRANCH = "main";
+    const SUB_FOLDER = "asset/models/logo";
+    const encodePath = path => path.split("/").map(encodeURIComponent).join("/");
+    const rawURL = path =>
+      `https://raw.githubusercontent.com/${REPO}/${encodeURIComponent(BRANCH)}/${encodePath(path)}`;
 
     const ASSETS = {
-      logo:"https://raw.githubusercontent.com/phatarian/welcome/main/asset/models/LogoModel.glb",
-      hdr:"https://raw.githubusercontent.com/phatarian/welcome/main/asset/hdri/studio_wizja_02_2k.hdr",
-      // Empty slots use procedural geometry. Example: "./assets/wheel.glb".
-      subModels:["","","","","",""]
+      logo: rawURL("asset/models/LogoModel.glb"),
+      hdr: rawURL("asset/hdri/studio_wizja_02_2k.hdr")
     };
+    const ORBIT = { height: 1.79, rearDepth: 7.6, frontDepth: 1.85 };
+    const MODES = ["default", "metallic", "normal", "wireframe"];
+    const TAU = Math.PI * 2;
+    const random = (a, b) => a + Math.random() * (b - a);
 
-    const ORBIT = {
-      height:1.79,
-      rearDepth:7.6,   // Maximum rearward distance, in scene units.
-      frontDepth:1.85 // Keep foreground models clear of the camera.
-    };
-    const MODES = ["default","metallic","normal","wireframe"];
-    const TAU = Math.PI*2;
-    const rand = (a,b) => a+Math.random()*(b-a);
+    async function listSubModels() {
+      const endpoint =
+        `https://api.github.com/repos/${REPO}/contents/${encodePath(SUB_FOLDER)}?ref=${encodeURIComponent(BRANCH)}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
 
-    function fitModel(model,targetSize) {
+      try {
+        const response = await fetch(endpoint, { signal: controller.signal });
+        if (!response.ok) throw new Error(`GitHub Contents API: HTTP ${response.status}`);
+        const entries = await response.json();
+        if (!Array.isArray(entries)) throw new Error("Expected a GitHub directory listing");
+
+        return entries
+          .filter(entry => entry.type === "file" && /\.glb$/i.test(entry.name))
+          .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))
+          .map(entry => ({
+            name: entry.name,
+            url: entry.download_url || rawURL(`${SUB_FOLDER}/${entry.name}`)
+          }));
+      } catch (error) {
+        console.warn("Couldn't list the GLB directory; trying the known example.", error);
+        return [{ name: "Logo_3DsMax.glb", url: rawURL(`${SUB_FOLDER}/Logo_3DsMax.glb`) }];
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function fitModel(model, targetSize) {
       model.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(model);
       const size = bounds.getSize(new THREE.Vector3());
-      const largest = Math.max(size.x,size.y,size.z);
-      if (!Number.isFinite(largest) || largest<=0) throw new Error("Empty 3D model");
+      const largest = Math.max(size.x, size.y, size.z);
+      if (bounds.isEmpty() || !Number.isFinite(largest) || largest <= 0) {
+        throw new Error("Empty 3D model");
+      }
 
-      const centered = new THREE.Group();
-      centered.position.copy(bounds.getCenter(new THREE.Vector3())).negate();
-      centered.add(model);
+      const center = new THREE.Group();
+      center.position.copy(bounds.getCenter(new THREE.Vector3())).negate();
+      center.add(model);
+
       const pivot = new THREE.Group();
-      pivot.add(centered);
-      pivot.scale.setScalar(targetSize/largest);
+      pivot.add(center);
+      pivot.scale.setScalar(targetSize / largest);
       return pivot;
     }
 
-    function configure(renderer) {
-      renderer.setClearColor(0x000000,0);
-      renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+    function configureRenderer(renderer) {
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
     }
 
     function lightScene(scene) {
-      scene.add(new THREE.HemisphereLight(0xdce6ff,0x605247,1.05));
-      for (const [color,intensity,x,y,z] of [
-        [0xffebd5,3.3,4,5,6],
-        [0xaebfff,2.25,-5,0,4],
-        [0xe5edff,3.1,0,4,-6]
+      scene.add(new THREE.HemisphereLight(0xdce6ff, 0x605247, 1.05));
+      for (const [color, intensity, x, y, z] of [
+        [0xffebd5, 3.3, 4, 5, 6],
+        [0xaebfff, 2.25, -5, 0, 4],
+        [0xe5edff, 3.1, 0, 4, -6]
       ]) {
-        const light = new THREE.DirectionalLight(color,intensity);
-        light.position.set(x,y,z);
+        const light = new THREE.DirectionalLight(color, intensity);
+        light.position.set(x, y, z);
         scene.add(light);
       }
     }
 
-    function studioEnvironment(renderer,scene) {
+    function studioEnvironment(renderer, scene) {
       const generator = new THREE.PMREMGenerator(renderer);
       const room = new RoomEnvironment();
-      const target = generator.fromScene(room,.04);
+      const target = generator.fromScene(room, .04);
       room.dispose();
       scene.environment = target.texture;
       scene.environmentIntensity = 1.05;
-      return {generator,target};
+      return { generator, target };
     }
 
     function startHero() {
@@ -884,227 +1073,210 @@
       const canvas = document.getElementById("hero-canvas");
       const fallback = document.getElementById("heroFallback");
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
-      const loader = new GLTFLoader();
 
-      // The transparent WebGL canvas leaves the site star field visible.
+      const draco = new DRACOLoader().setDecoderPath(
+        "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/"
+      );
+      draco.setWorkerLimit(2);
+      const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(39,1,.1,80);
-      camera.position.set(0,0,11.45);
-      const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-      configure(renderer);
+      const camera = new THREE.PerspectiveCamera(39, 1, .1, 80);
+      camera.position.z = 11.45;
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      configureRenderer(renderer);
       lightScene(scene);
-      const studio = studioEnvironment(renderer,scene);
+      const studio = studioEnvironment(renderer, scene);
 
       const logo = new THREE.Group();
       const satellites = new THREE.Group();
-      scene.add(logo,satellites);
+      scene.add(logo, satellites);
 
       const placeholderMesh = new THREE.Mesh(
-        new THREE.TorusKnotGeometry(.78,.22,128,18),
-        new THREE.MeshStandardMaterial({color:0xd5d1c7,metalness:.78,roughness:.26})
+        new THREE.TorusKnotGeometry(.78, .22, 128, 18),
+        new THREE.MeshStandardMaterial({ color: 0xd5d1c7, metalness: .78, roughness: .26 })
       );
-      const placeholder = fitModel(placeholderMesh,2.9);
+      const placeholder = fitModel(placeholderMesh, 2.9);
       logo.add(placeholder);
 
-      const geometryFactories = [
-        () => new THREE.TorusGeometry(.72,.19,16,52),
-        () => new THREE.IcosahedronGeometry(.78,0),
-        () => new THREE.ConeGeometry(.64,1.4,24),
-        () => new THREE.TorusKnotGeometry(.55,.15,72,12),
-        () => new THREE.DodecahedronGeometry(.76,0),
-        () => new THREE.OctahedronGeometry(.8,0)
-      ];
-      const colors = [0xb6bfcf,0xb89b79,0x979fae,0xc4b9a7,0x888a9d,0xb2b6c2];
-      const variantCache = new WeakMap();
+      const items = [];
+      const variants = new WeakMap();
+      let visible = true, contextLost = false, raf = 0, lastTime = 0, elapsed = 0;
+      let pointer = null, lastX = 0, lastY = 0;
+      let yaw = 0, pitch = 0, shownYaw = 0, shownPitch = 0;
+      let orbitWidth = 3.9, portraitScale = 1, badge = null;
 
-      function materialsFor(source) {
-        let variants = variantCache.get(source);
-        if (variants) return variants;
-        const metallic = new THREE.MeshStandardMaterial({
-          color:0xc9c6be,metalness:.98,roughness:.23,envMapIntensity:1.5,
-          side:source.side,normalMap:source.normalMap||null
-        });
-        if (source.normalScale) metallic.normalScale.copy(source.normalScale);
-        variants = {
-          default:source,
-          metallic,
-          normal:new THREE.MeshNormalMaterial({side:source.side}),
-          wireframe:new THREE.MeshBasicMaterial({side:source.side,color:0xc2d5ff,wireframe:true})
-        };
-        variantCache.set(source,variants);
-        return variants;
+      function alternateMaterial(source, mode) {
+        let cache = variants.get(source);
+        if (!cache) variants.set(source, cache = {});
+        if (cache[mode]) return cache[mode];
+
+        if (mode === "metallic") {
+          const metal = new THREE.MeshStandardMaterial({
+            color: 0xc9c6be, metalness: .98, roughness: .23, envMapIntensity: 1.5,
+            side: source.side, normalMap: source.normalMap || null,
+            alphaMap: source.alphaMap || null, alphaTest: source.alphaTest,
+            transparent: source.transparent, opacity: source.opacity,
+            depthWrite: source.depthWrite
+          });
+          if (source.normalScale) metal.normalScale.copy(source.normalScale);
+          cache[mode] = metal;
+        } else if (mode === "normal") {
+          cache[mode] = new THREE.MeshNormalMaterial({ side: source.side });
+        } else {
+          cache[mode] = new THREE.MeshBasicMaterial({
+            side: source.side, color: 0xc2d5ff, wireframe: true
+          });
+        }
+        return cache[mode];
       }
 
       function collectMeshes(model) {
         const meshes = [];
         model.traverse(node => {
-          if (!node.isMesh || !node.material) return;
-          const source = node.material;
-          const variants = {};
-          for (const mode of MODES) {
-            variants[mode] = Array.isArray(source)
-              ? source.map(material => materialsFor(material)[mode])
-              : materialsFor(source)[mode];
-          }
-          meshes.push({node,variants});
+          if (node.isMesh && node.material) meshes.push({ node, original: node.material });
         });
         return meshes;
       }
 
       function applyMode(item) {
-        for (const {node,variants} of item.meshes) node.material = variants[item.mode];
+        for (const { node, original } of item.meshes) {
+          // Default restores the exact material object or material array from GLTFLoader.
+          if (item.mode === "default") node.material = original;
+          else if (Array.isArray(original)) {
+            node.material = original.map(material =>
+              material ? alternateMaterial(material, item.mode) : material
+            );
+          } else node.material = alternateMaterial(original, item.mode);
+        }
       }
 
       function rollMaterial(item) {
-        const choices = MODES.filter(mode => mode!==item.mode);
-        item.mode = choices[Math.floor(Math.random()*choices.length)];
+        const choices = MODES.filter(mode => mode !== item.mode);
+        item.mode = choices[Math.floor(Math.random() * choices.length)];
         applyMode(item);
       }
 
-      const items = geometryFactories.map((make,i) => {
-        const spin = new THREE.Group();
-        satellites.add(spin);
-        const source = new THREE.MeshStandardMaterial({
-          color:colors[i],metalness:.22,roughness:.44
-        });
-        const preview = new THREE.Mesh(make(),source);
-        const size = [1.05,.91,.84,.99,.84,.81][i];
-        const model = fitModel(preview,size);
-        spin.add(model);
-        return {
-          spin,preview,source,model,size,meshes:collectMeshes(model),
-          mode:"default",turnTotal:0,turnLimit:rand(.85,2.35),
-          phase:i*TAU/geometryFactories.length+.27,
-          orbitRate:.105+(i%3)*.012,
-          spinRate:.17+i*.017,
-          widthScale:[1.07,.87,1,.93,1.14,.95][i],
-          depthScale:[1,.85,1.1,.91,1.08,.94][i],
-          lift:[.17,-.16,.12,-.17,.14,-.15][i]
-        };
-      });
-
-      let visible = true, raf = 0, last = 0, elapsed = 0;
-      let pointer = null, lastX = 0, lastY = 0;
-      let yaw = 0, pitch = 0, shownYaw = 0, shownPitch = 0;
-      let orbitWidth = 3.9, portraitScale = 1, badge = null;
-
       function invalidate() {
-        if (!raf && !document.hidden) raf = requestAnimationFrame(frame);
+        if (!raf && !document.hidden && (!contextLost || badge)) {
+          raf = requestAnimationFrame(frame);
+        }
+      }
+
+      function sizeBadge() {
+        if (badge) badge.renderer.setSize(badge.host.clientWidth, badge.host.clientHeight, false);
       }
 
       function resize() {
         const w = hero.clientWidth, h = hero.clientHeight;
         if (!w || !h) return;
-        camera.aspect = w/h;
-        const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov*.5))*camera.position.z;
-        const halfWidth = halfHeight*camera.aspect;
-        portraitScale = THREE.MathUtils.clamp(halfWidth/2.72,.43,1);
-        orbitWidth = THREE.MathUtils.clamp(halfWidth*.65,.93,4.65);
+        camera.aspect = w / h;
+        const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+        const halfWidth = halfHeight * camera.aspect;
+        portraitScale = THREE.MathUtils.clamp(halfWidth / 2.72, .40, 1);
+        orbitWidth = THREE.MathUtils.clamp(halfWidth * .65, .87, 4.65);
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
-        renderer.setSize(w,h,false);
-        if (badge) badge.renderer.setSize(badge.host.clientWidth,badge.host.clientHeight,false);
+        renderer.setSize(w, h, false);
+        sizeBadge();
         invalidate();
       }
 
       function frame(now) {
         raf = 0;
-        if (document.hidden) { last = 0; return; }
+        if (document.hidden) { lastTime = 0; return; }
         const still = motion.matches;
-        const dt = last ? Math.min((now-last)/1000,.05) : 0;
-        last = now;
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
+        lastTime = now;
 
-        if (visible) {
+        if (visible && !contextLost) {
           const autoDt = still ? 0 : dt;
           elapsed += autoDt;
-
           const oldYaw = shownYaw, oldPitch = shownPitch;
-          const ease = still ? 1 : 1-Math.exp(-15*Math.max(dt,.01));
-          shownYaw += (yaw-shownYaw)*ease;
-          shownPitch += (pitch-shownPitch)*ease;
+          const ease = still ? 1 : 1 - Math.exp(-15 * Math.max(dt, .01));
+          shownYaw += (yaw - shownYaw) * ease;
+          shownPitch += (pitch - shownPitch) * ease;
 
           logo.scale.setScalar(portraitScale);
-          logo.rotation.set(shownPitch*.7,shownYaw+elapsed*.135,0);
-          logo.position.y = .13+Math.sin(elapsed*.68)*.045;
+          logo.rotation.set(shownPitch * .7, shownYaw + elapsed * .135, 0);
+          logo.position.y = .13 + Math.sin(elapsed * .68) * .045;
 
           for (const item of items) {
-            const phase = item.phase+elapsed*item.orbitRate+shownYaw*.73;
+            const phase = item.phase + elapsed * item.orbitRate + shownYaw * .73;
             const s = Math.sin(phase), c = Math.cos(phase);
-            const depth = Math.sin(phase+.55);
-            const radiusZ = depth<0 ? ORBIT.rearDepth : ORBIT.frontDepth;
+            const depth = Math.sin(phase + .55);
+            const radiusZ = depth < 0 ? ORBIT.rearDepth : ORBIT.frontDepth;
 
             item.spin.position.set(
-              c*orbitWidth*item.widthScale,
-              s*ORBIT.height*(.76+.24*portraitScale)+.13+
-                item.lift+Math.sin(elapsed*.55+item.phase)*.095,
-              depth*radiusZ*item.depthScale+c*shownPitch*.75
+              c * orbitWidth * item.widthScale,
+              s * ORBIT.height * (.76 + .24 * portraitScale) + .13 +
+                item.lift + Math.sin(elapsed * .55 + item.phase) * .095,
+              depth * radiusZ * item.depthScale + c * shownPitch * .75
             );
-            item.spin.scale.setScalar(.62+.38*portraitScale);
+            item.spin.scale.setScalar(.62 + .38 * portraitScale);
             item.spin.rotation.set(
-              item.phase*.23+elapsed*.12+shownPitch*.80,
-              item.phase+elapsed*item.spinRate+shownYaw*.52,
-              item.phase*.12+elapsed*.08
+              item.phase * .23 + elapsed * .12 + shownPitch * .8,
+              item.phase + elapsed * item.spinRate + shownYaw * .52,
+              item.phase * .12 + elapsed * .08
             );
 
-            // Accumulate angular travel, not time. Either drag direction counts.
-            const turnX = autoDt*.12+(shownPitch-oldPitch)*.80;
-            const turnY = autoDt*item.spinRate+(shownYaw-oldYaw)*.52;
-            const turnZ = autoDt*.08;
-            item.turnTotal += Math.hypot(turnX,turnY,turnZ);
+            // Random changes are driven by angular travel, not a timer.
+            const turnX = autoDt * .12 + (shownPitch - oldPitch) * .8;
+            const turnY = autoDt * item.spinRate + (shownYaw - oldYaw) * .52;
+            const turnZ = autoDt * .08;
+            item.turnTotal += Math.hypot(turnX, turnY, turnZ);
 
-            if (item.turnTotal>=item.turnLimit) {
-              item.turnTotal %= item.turnLimit;
-              item.turnLimit = rand(1.05,2.6);
+            if (item.turnTotal >= item.turnLimit) {
+              item.turnTotal = 0;
+              item.turnLimit = random(1.05, 2.6);
               rollMaterial(item);
             }
           }
-
-          renderer.render(scene,camera);
+          renderer.render(scene, camera);
         }
 
         if (badge) {
-          if (!still) badge.pivot.rotation.y += dt*.25;
-          badge.renderer.render(badge.scene,badge.camera);
+          if (!still) badge.pivot.rotation.y += dt * .25;
+          badge.renderer.render(badge.scene, badge.camera);
         }
 
-        if (!still && (visible || badge)) invalidate();
-        else last = 0;
+        if (!still && ((visible && !contextLost) || badge)) invalidate();
+        else lastTime = 0;
       }
 
-      function adjust(dx,dy) {
-        yaw += dx*.009;
-        pitch = THREE.MathUtils.clamp(pitch+dy*.006,-.48,.48);
+      function adjust(dx, dy) {
+        yaw += dx * .009;
+        pitch = THREE.MathUtils.clamp(pitch + dy * .006, -.48, .48);
         invalidate();
       }
 
-      canvas.addEventListener("pointerdown",e => {
-        if (e.button!==0 || pointer!==null) return;
+      canvas.addEventListener("pointerdown", e => {
+        if (e.button !== 0 || pointer !== null) return;
         pointer = e.pointerId;
         lastX = e.clientX;
         lastY = e.clientY;
         canvas.setPointerCapture(pointer);
         canvas.classList.add("is-dragging");
       });
-      canvas.addEventListener("pointermove",e => {
-        if (e.pointerId!==pointer) return;
-        adjust(e.clientX-lastX,e.clientY-lastY);
+      canvas.addEventListener("pointermove", e => {
+        if (e.pointerId !== pointer) return;
+        adjust(e.clientX - lastX, e.clientY - lastY);
         lastX = e.clientX;
         lastY = e.clientY;
       });
-      for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
-        canvas.addEventListener(type,e => {
-          if (e.pointerId!==pointer) return;
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        canvas.addEventListener(type, e => {
+          if (e.pointerId !== pointer) return;
           pointer = null;
           canvas.classList.remove("is-dragging");
         });
       }
-      canvas.addEventListener("keydown",e => {
-        const movement = {
-          ArrowLeft:[-28,0],ArrowRight:[28,0],ArrowUp:[0,-28],ArrowDown:[0,28]
+      canvas.addEventListener("keydown", e => {
+        const direction = {
+          ArrowLeft: [-28, 0], ArrowRight: [28, 0], ArrowUp: [0, -28], ArrowDown: [0, 28]
         }[e.key];
-        if (!movement) return;
+        if (!direction) return;
         e.preventDefault();
-        adjust(...movement);
+        adjust(...direction);
       });
 
       new ResizeObserver(resize).observe(hero);
@@ -1112,99 +1284,145 @@
         visible = entry.isIntersecting;
         invalidate();
       }).observe(hero);
-      motion.addEventListener("change",invalidate);
-      document.addEventListener("visibilitychange",() => {
+
+      motion.addEventListener("change", invalidate);
+      document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           cancelAnimationFrame(raf);
-          raf = last = 0;
+          raf = lastTime = 0;
         } else invalidate();
       });
 
-      if (ASSETS.hdr) {
-        new RGBELoader().load(ASSETS.hdr,hdr => {
-          try {
+      canvas.addEventListener("webglcontextlost", e => {
+        e.preventDefault();
+        contextLost = true;
+        canvas.hidden = true;
+        fallback.hidden = false;
+      });
+      canvas.addEventListener("webglcontextrestored", () => {
+        contextLost = false;
+        // The original PMREM render target has no pixels after a context loss.
+        const restored = studioEnvironment(renderer, scene);
+        restored.generator.dispose();
+        canvas.hidden = false;
+        fallback.hidden = true;
+        resize();
+      });
+
+      new RGBELoader().load(ASSETS.hdr, hdr => {
+        try {
+          if (!contextLost) {
             const environment = studio.generator.fromEquirectangular(hdr);
             scene.environment = environment.texture;
             studio.target.dispose();
-          } catch (error) {
-            console.warn("Using the studio lighting fallback.",error);
-          } finally {
-            hdr.dispose();
-            studio.generator.dispose();
-            invalidate();
           }
-        },undefined,() => studio.generator.dispose());
-      } else studio.generator.dispose();
+        } catch (error) {
+          console.warn("Using studio lighting instead of HDR.", error);
+        } finally {
+          hdr.dispose();
+          studio.generator.dispose();
+          invalidate();
+        }
+      }, undefined, () => studio.generator.dispose());
 
       function mountHeaderLogo(source) {
         const host = document.getElementById("logoStage");
         let mini;
         try {
-          const pivot = fitModel(cloneModel(source),1.35);
+          const pivot = fitModel(source, 1.35);
           const miniScene = new THREE.Scene();
-          const miniCamera = new THREE.PerspectiveCamera(35,1,.1,20);
+          const miniCamera = new THREE.PerspectiveCamera(35, 1, .1, 20);
           miniCamera.position.z = 3.15;
-          mini = new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
-          configure(mini);
+          mini = new THREE.WebGLRenderer({
+            alpha: true, antialias: true, powerPreference: "low-power"
+          });
+          configureRenderer(mini);
           lightScene(miniScene);
-          studioEnvironment(mini,miniScene).generator.dispose();
+          studioEnvironment(mini, miniScene).generator.dispose();
           miniScene.add(pivot);
-          mini.setSize(host.clientWidth,host.clientHeight,false);
-          mini.render(miniScene,miniCamera);
+          mini.setSize(host.clientWidth, host.clientHeight, false);
+          mini.render(miniScene, miniCamera);
           host.append(mini.domElement);
           host.querySelector("span").hidden = true;
-          badge = {renderer:mini,scene:miniScene,camera:miniCamera,pivot,host};
+          badge = { renderer: mini, scene: miniScene, camera: miniCamera, pivot, host };
         } catch (error) {
           mini?.dispose();
-          console.warn("Using the letter mark in the header.",error);
+          console.warn("Using the letter mark in the header.", error);
         }
       }
 
-      loader.loadAsync(ASSETS.logo).then(({scene:model}) => {
-        const fitted = fitModel(model,3.08);
-        logo.remove(placeholder);
-        placeholderMesh.geometry.dispose();
-        placeholderMesh.material.dispose();
-        logo.add(fitted);
-        mountHeaderLogo(model);
-        invalidate();
-      }).catch(error => console.warn("Using fallback hero geometry.",error));
-
-      items.forEach((item,i) => {
-        const url = ASSETS.subModels[i];
-        if (!url) return;
-        loader.loadAsync(url).then(({scene:model}) => {
-          const fitted = fitModel(model,item.size);
-          const meshes = collectMeshes(fitted);
-          if (!meshes.length) throw new Error("No meshes in sub-model");
-          item.spin.remove(item.model);
-          item.preview.geometry.dispose();
-          Object.values(materialsFor(item.source)).forEach(material => material.dispose());
-          variantCache.delete(item.source);
-          item.model = fitted;
-          item.meshes = meshes;
-          item.spin.add(fitted);
-          applyMode(item);
+      async function loadMainLogo() {
+        try {
+          const { scene: model } = await loader.loadAsync(ASSETS.logo);
+          // Clone before parenting the main model, so bounds stay in model space.
+          const headerModel = model.clone(true);
+          const fitted = fitModel(model, 3.08);
+          logo.remove(placeholder);
+          placeholderMesh.geometry.dispose();
+          placeholderMesh.material.dispose();
+          logo.add(fitted);
+          mountHeaderLogo(headerModel);
           invalidate();
-        }).catch(error => console.warn(`Using preview geometry for sub-model ${i+1}.`,error));
-      });
+        } catch (error) {
+          console.warn("Using fallback hero geometry.", error);
+        }
+      }
+
+      async function loadSatellites() {
+        const files = await listSubModels();
+        let next = 0;
+
+        // Limit simultaneous downloads/decodes without limiting the number of GLBs.
+        async function worker() {
+          while (next < files.length) {
+            const index = next++;
+            const file = files[index];
+
+            try {
+              const { scene: model } = await loader.loadAsync(file.url);
+              const meshes = collectMeshes(model);
+              if (!meshes.length) throw new Error("No meshes in GLB");
+
+              const densityScale = Math.min(1, Math.sqrt(8 / Math.max(8, files.length)));
+              const fitted = fitModel(model, (.84 + (index % 4) * .055) * densityScale);
+              const spin = new THREE.Group();
+              spin.add(fitted);
+              satellites.add(spin);
+
+              items.push({
+                spin, meshes, mode: "default",
+                turnTotal: 0, turnLimit: random(1.4, 2.6),
+                phase: index * TAU / files.length + .27,
+                orbitRate: .112,
+                spinRate: .17 + (index % 7) * .017,
+                widthScale: [.93, 1.08, .86, 1.02, 1.13, .96][index % 6],
+                depthScale: [1, .85, 1.1, .91, 1.08, .94][index % 6],
+                lift: [.17, -.16, .12, -.17, .14, -.15][index % 6]
+              });
+              invalidate();
+            } catch (error) {
+              console.warn(`Skipping sub-model ${file.name}.`, error);
+            }
+          }
+        }
+
+        await Promise.all(Array.from({ length: Math.min(3, files.length) }, worker));
+      }
 
       resize();
       canvas.hidden = false;
       fallback.hidden = true;
       invalidate();
 
-      canvas.addEventListener("webglcontextlost",() => {
-        visible = false;
-        canvas.hidden = true;
-        fallback.hidden = false;
-      });
+      Promise.allSettled([loadMainLogo(), loadSatellites()]).then(() => draco.dispose());
     }
 
     try {
       startHero();
     } catch (error) {
-      console.warn("WebGL unavailable; showing the static hero.",error);
+      document.getElementById("hero-canvas").hidden = true;
+      document.getElementById("heroFallback").hidden = false;
+      console.warn("WebGL unavailable; showing the static hero.", error);
     }
   </script>
 </body>
