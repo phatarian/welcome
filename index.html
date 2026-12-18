@@ -36,7 +36,6 @@
     :focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
     [hidden] { display: none !important; }
 
-    /* One fixed background behind the entire page; no section boundary. */
     .site-sky, #site-stars {
       position: fixed;
       inset: 0;
@@ -95,7 +94,12 @@
       letter-spacing: -.06em;
       transition: filter .25s;
     }
-    .logo-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .logo-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
     .brand:is(:hover, :focus-visible) .logo-stage {
       filter: drop-shadow(0 0 7px #b8ccffa0);
     }
@@ -116,7 +120,6 @@
       cursor: grab;
       touch-action: pan-y;
       user-select: none;
-      /* Fade the scene's lower edge without darkening the background. */
       -webkit-mask-image: linear-gradient(#000 0 89%, transparent 100%);
       mask-image: linear-gradient(#000 0 89%, transparent 100%);
     }
@@ -197,7 +200,12 @@
       font-size: 11px;
       font-weight: 700;
     }
-    .social :is(svg, img) { display: block; width: 16px; height: 16px; flex: none; }
+    .social :is(svg, img) {
+      display: block;
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
     .social svg { fill: currentColor; }
     .social:is(:hover, :focus-visible) {
       transform: translateY(-3px);
@@ -217,7 +225,11 @@
       line-height: 1.05;
     }
     .section-title { margin-bottom: 34px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
     .tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .card {
       padding: 27px;
@@ -232,7 +244,12 @@
       border-color: #a1b6e982;
       box-shadow: 0 0 24px #9ebaff29, inset 0 0 20px #b8ccff0b;
     }
-    .card h3 { margin-bottom: 12px; color: var(--title); font-size: 22px; letter-spacing: -.035em; }
+    .card h3 {
+      margin-bottom: 12px;
+      color: var(--title);
+      font-size: 22px;
+      letter-spacing: -.035em;
+    }
     .card ul { margin: 0; padding-left: 17px; }
     .card li + li { margin-top: 6px; }
     .card li, .card p { color: #c8c4bc; font-size: 13px; }
@@ -247,7 +264,11 @@
     .tool-card .label { margin-bottom: 12px; }
     .tool-link { align-self: flex-start; margin-top: auto; padding-top: 20px; font-size: 12px; }
     .tool-link:hover, .tools-footer a:hover { text-decoration: underline; }
-    .tools-footer, .nda-note { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .tools-footer, .nda-note {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
     .nda-note { color: #c8c4bc; font-size: 13px; }
 
     .project-carousel {
@@ -257,7 +278,6 @@
       cursor: grab;
       touch-action: pan-y;
       user-select: none;
-      /* A real alpha fade: the shared star field shows through at both edges. */
       -webkit-mask-image: linear-gradient(
         90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent
       );
@@ -322,8 +342,16 @@
     .project-bottom { color: #e0dbd1; font-size: 12px; }
 
     .contact { text-align: center; }
-    .contact p { max-width: 510px; margin: 18px auto 24px; color: var(--muted); }
-    .button, .close { border: 1px solid #ffffff32; color: var(--ink); background: #2e2b28; }
+    .contact p {
+      max-width: 510px;
+      margin: 18px auto 24px;
+      color: var(--muted);
+    }
+    .button, .close {
+      border: 1px solid #ffffff32;
+      color: var(--ink);
+      background: #2e2b28;
+    }
     .button { padding: 12px 20px; border-radius: 999px; }
     :is(.button, .close):is(:hover, :focus-visible) {
       color: #fff;
@@ -386,7 +414,12 @@
     @media (max-width: 650px) {
       :root { --header: 82px; }
       .wrap { width: calc(100% - 32px); }
-      .header-inner { display: grid; gap: 2px; align-content: center; padding: 4px 0; }
+      .header-inner {
+        display: grid;
+        gap: 2px;
+        align-content: center;
+        padding: 4px 0;
+      }
       .logo-stage { width: 40px; height: 40px; }
       .brand { font-size: 14px; }
       nav { overflow-x: auto; scrollbar-width: none; padding: 4px 0 6px; }
@@ -414,6 +447,7 @@
     {
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
       }
     }
@@ -470,7 +504,6 @@
           </a>
         </div>
 
-        <!-- Replace these generic destinations with your personal profile URLs. -->
         <div class="social-row">
           <a class="social" href="https://www.linkedin.com/" target="_blank"
             rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
@@ -664,7 +697,7 @@
   </footer>
 
   <script>
-    // Shared star field, independent of WebGL.
+    // Shared star field, independent of WebGPU.
     (() => {
       const canvas = document.getElementById("site-stars");
       const ctx = canvas.getContext("2d");
@@ -673,9 +706,11 @@
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
       const random = (a, b) => a + Math.random() * (b - a);
       const colors = ["#e6ebff", "#a9c6ff", "#ffe4be"];
+
       const halos = colors.map(color => {
         const sprite = document.createElement("canvas");
         sprite.width = sprite.height = 32;
+
         const pen = sprite.getContext("2d");
         const gradient = pen.createRadialGradient(16, 16, 0, 16, 16, 16);
         gradient.addColorStop(0, color);
@@ -683,6 +718,7 @@
         gradient.addColorStop(1, color + "00");
         pen.fillStyle = gradient;
         pen.fillRect(0, 0, 32, 32);
+
         return sprite;
       });
 
@@ -693,76 +729,103 @@
       function resize() {
         w = innerWidth;
         h = innerHeight;
+
         const dpr = Math.min(devicePixelRatio || 1, 1.6);
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const count = Math.max(100, Math.min(490, Math.round(w * h / 3800)));
+
         stars = Array.from({ length: count }, (_, i) => {
           const layer = i < count * .62 ? 0 : i < count * .92 ? 1 : 2;
+
           return {
-            u: Math.random(), v: Math.random(), layer,
+            u: Math.random(),
+            v: Math.random(),
+            layer,
             radius: random(.32, .64) + layer * .21,
             alpha: random(.2, .48) + layer * .09,
-            phase: random(0, Math.PI * 2), speed: random(.65, 2.25),
+            phase: random(0, Math.PI * 2),
+            speed: random(.65, 2.25),
             color: i % 7 === 0 ? 2 : i % 4 === 0 ? 1 : 0
           };
         });
+
         meteor = null;
         draw(performance.now());
       }
 
       function draw(now) {
         const still = motion.matches;
+
         px = still ? 0 : px + (tx - px) * .055;
         py = still ? 0 : py + (ty - py) * .055;
+
         const scroll = still ? 0 : Math.min(1, scrollY / Math.max(1, h * 2));
         ctx.clearRect(0, 0, w, h);
 
-        for (const s of stars) {
-          const depth = s.layer === 2 ? 23 : s.layer === 1 ? 10 : 3;
-          const x = s.u * w + px * depth;
-          const y = s.v * h + (py - scroll * .75) * depth;
-          const pulse = still ? .8 : .71 + .29 * Math.sin(now * .001 * s.speed + s.phase);
-          if (s.layer) {
-            const size = s.layer === 2 ? 12 : 6;
-            ctx.globalAlpha = s.alpha * pulse * .58;
-            ctx.drawImage(halos[s.color], x - size / 2, y - size / 2, size, size);
+        for (const star of stars) {
+          const depth = star.layer === 2 ? 23 : star.layer === 1 ? 10 : 3;
+          const x = star.u * w + px * depth;
+          const y = star.v * h + (py - scroll * .75) * depth;
+          const pulse = still
+            ? .8
+            : .71 + .29 * Math.sin(now * .001 * star.speed + star.phase);
+
+          if (star.layer) {
+            const size = star.layer === 2 ? 12 : 6;
+            ctx.globalAlpha = star.alpha * pulse * .58;
+            ctx.drawImage(halos[star.color], x - size / 2, y - size / 2, size, size);
           }
-          ctx.globalAlpha = s.alpha * pulse;
-          ctx.fillStyle = colors[s.color];
+
+          ctx.globalAlpha = star.alpha * pulse;
+          ctx.fillStyle = colors[star.color];
           ctx.beginPath();
-          ctx.arc(x, y, s.radius, 0, Math.PI * 2);
+          ctx.arc(x, y, star.radius, 0, Math.PI * 2);
           ctx.fill();
         }
+
         ctx.globalAlpha = 1;
         if (still) return;
 
         if (!meteor && now >= nextMeteor) {
           const direction = Math.random() < .22 ? -1 : 1;
+
           meteor = {
-            start: now, life: random(800, 1250),
+            start: now,
+            life: random(800, 1250),
             x: (direction === 1 ? random(.04, .28) : random(.72, .96)) * w,
             y: random(.12, .48) * h,
             dx: direction * random(.52, .78) * w,
             dy: random(.06, .16) * h,
             tail: random(70, 145)
           };
+
           nextMeteor = now + random(9000, 17000);
         }
+
         if (!meteor) return;
 
-        const m = meteor, p = (now - m.start) / m.life;
-        if (p >= 1) { meteor = null; return; }
-        const x = m.x + m.dx * p, y = m.y + m.dy * p;
+        const m = meteor;
+        const p = (now - m.start) / m.life;
+
+        if (p >= 1) {
+          meteor = null;
+          return;
+        }
+
+        const x = m.x + m.dx * p;
+        const y = m.y + m.dy * p;
         const length = Math.hypot(m.dx, m.dy);
         const tailX = x - m.tail * m.dx / length;
         const tailY = y - m.tail * m.dy / length;
         const gradient = ctx.createLinearGradient(tailX, tailY, x, y);
+
         gradient.addColorStop(0, "#a9c6ff00");
         gradient.addColorStop(.77, "#a9c6ff78");
         gradient.addColorStop(1, "#fff");
+
         ctx.globalAlpha = .86 * Math.sin(Math.PI * p);
         ctx.lineWidth = 1.2;
         ctx.strokeStyle = gradient;
@@ -783,25 +846,33 @@
         cancelAnimationFrame(raf);
         meteor = null;
         nextMeteor = performance.now() + random(4500, 8500);
+
         if (document.hidden) return;
+
         if (motion.matches) draw(performance.now());
         else raf = requestAnimationFrame(tick);
       }
 
       addEventListener("resize", resize, { passive: true });
-      addEventListener("pointermove", e => {
-        if (e.pointerType !== "mouse") return;
-        tx = 2 * e.clientX / Math.max(1, w) - 1;
-        ty = 2 * e.clientY / Math.max(1, h) - 1;
+
+      addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse") return;
+        tx = 2 * event.clientX / Math.max(1, w) - 1;
+        ty = 2 * event.clientY / Math.max(1, h) - 1;
       }, { passive: true });
-      document.documentElement.addEventListener("pointerleave", () => { tx = ty = 0; });
+
+      document.documentElement.addEventListener("pointerleave", () => {
+        tx = ty = 0;
+      });
+
       document.addEventListener("visibilitychange", sync);
       motion.addEventListener("change", sync);
+
       resize();
       sync();
     })();
 
-    // No hover pause. Pointer capture is used only for direct dragging.
+    // Project carousel.
     (() => {
       const viewport = document.getElementById("projectCarousel");
       const track = document.getElementById("projectTrack");
@@ -816,10 +887,12 @@
 
       const videos = [...track.querySelectorAll("video")].filter(video => {
         const url = video.dataset.video;
+
         if (!url || url.startsWith("REPLACE_WITH_")) {
           video.hidden = true;
           return false;
         }
+
         video.src = url;
         video.muted = true;
         return true;
@@ -829,17 +902,23 @@
       let pointer = null, lastX = 0, dragging = false, inView = false;
       let paused = false, frameId = 0, lastTime = 0, lastVideoCheck = 0;
 
-      const wrap = n => cycle ? (n % cycle + cycle) % cycle : 0;
+      const wrap = value => cycle ? (value % cycle + cycle) % cycle : 0;
       const canAnimate = () => inView && !paused && !motion.matches && !document.hidden;
-      const paint = () => { track.style.transform = `translate3d(${-offset}px,0,0)`; };
+      const paint = () => {
+        track.style.transform = `translate3d(${-offset}px,0,0)`;
+      };
 
       function syncVideos() {
         if (!videos.length) return;
+
         const bounds = viewport.getBoundingClientRect();
+
         for (const video of videos) {
           const rect = video.getBoundingClientRect();
-          const visibleWidth = Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left);
+          const visibleWidth =
+            Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left);
           const play = canAnimate() && visibleWidth > 24;
+
           if (play && video.paused) video.play().catch(() => {});
           else if (!play && !video.paused) video.pause();
         }
@@ -852,10 +931,12 @@
 
       function measure() {
         const previousStep = step;
+
         step = originals[0].getBoundingClientRect().width +
           (parseFloat(getComputedStyle(track).gap) || 0);
         cycle = step * originals.length;
         offset = wrap(previousStep ? offset * step / previousStep : step * .04);
+
         paint();
         syncVideos();
       }
@@ -863,42 +944,50 @@
       function tick(now) {
         const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
         lastTime = now;
+
         if (!dragging) move(dt * 32);
+
         if (videos.length && now - lastVideoCheck >= 250) {
           syncVideos();
           lastVideoCheck = now;
         }
+
         frameId = requestAnimationFrame(tick);
       }
 
       function sync() {
         cancelAnimationFrame(frameId);
         frameId = lastTime = 0;
+
         const animate = canAnimate();
         track.classList.toggle("is-animated", animate);
+
         if (animate) frameId = requestAnimationFrame(tick);
         syncVideos();
       }
 
-      viewport.addEventListener("pointerdown", e => {
-        if (e.button !== 0 || pointer !== null) return;
-        pointer = e.pointerId;
-        lastX = e.clientX;
+      viewport.addEventListener("pointerdown", event => {
+        if (event.button !== 0 || pointer !== null) return;
+
+        pointer = event.pointerId;
+        lastX = event.clientX;
         viewport.setPointerCapture(pointer);
       });
 
-      viewport.addEventListener("pointermove", e => {
-        if (e.pointerId !== pointer) return;
-        if (!dragging && Math.abs(e.clientX - lastX) < 4) return;
+      viewport.addEventListener("pointermove", event => {
+        if (event.pointerId !== pointer) return;
+        if (!dragging && Math.abs(event.clientX - lastX) < 4) return;
+
         dragging = true;
         viewport.classList.add("is-dragging");
-        move(lastX - e.clientX);
-        lastX = e.clientX;
+        move(lastX - event.clientX);
+        lastX = event.clientX;
       });
 
       for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-        viewport.addEventListener(type, e => {
-          if (e.pointerId !== pointer) return;
+        viewport.addEventListener(type, event => {
+          if (event.pointerId !== pointer) return;
+
           pointer = null;
           dragging = false;
           viewport.classList.remove("is-dragging");
@@ -906,61 +995,97 @@
         });
       }
 
-      viewport.addEventListener("wheel", e => {
-        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-        e.preventDefault();
-        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientWidth : 1;
-        move(e.deltaX * unit);
+      viewport.addEventListener("wheel", event => {
+        if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+
+        event.preventDefault();
+
+        const unit = event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? viewport.clientWidth
+            : 1;
+
+        move(event.deltaX * unit);
         syncVideos();
       }, { passive: false });
 
-      viewport.addEventListener("keydown", e => {
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-          e.preventDefault();
-          move(e.key === "ArrowRight" ? step : -step);
+      viewport.addEventListener("keydown", event => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          move(event.key === "ArrowRight" ? step : -step);
           syncVideos();
-        } else if (e.code === "Space") {
-          e.preventDefault();
-          if (e.repeat || motion.matches) return;
+        } else if (event.code === "Space") {
+          event.preventDefault();
+          if (event.repeat || motion.matches) return;
+
           paused = !paused;
           sync();
         }
       });
 
       new ResizeObserver(measure).observe(viewport);
+
       new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         sync();
       }).observe(viewport);
+
       motion.addEventListener("change", sync);
       document.addEventListener("visibilitychange", sync);
       measure();
     })();
 
-    // Opens a draft; doesn't submit or send the message automatically.
+    // Contact form opens a Gmail draft; it does not send automatically.
     (() => {
       const dialog = document.getElementById("contactDialog");
+
       document.getElementById("openContact").onclick = () => {
         dialog.showModal();
         document.body.classList.add("modal-open");
       };
+
       document.getElementById("closeContact").onclick = () => dialog.close();
-      dialog.addEventListener("close", () => document.body.classList.remove("modal-open"));
-      dialog.addEventListener("click", e => {
-        if (e.target !== dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        if (e.clientX < rect.left || e.clientX > rect.right ||
-            e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
+      dialog.addEventListener("close", () => {
+        document.body.classList.remove("modal-open");
       });
-      document.getElementById("contactForm").addEventListener("submit", e => {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget);
+
+      dialog.addEventListener("click", event => {
+        if (event.target !== dialog) return;
+
+        const rect = dialog.getBoundingClientRect();
+
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        ) {
+          dialog.close();
+        }
+      });
+
+      document.getElementById("contactForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const data = new FormData(event.currentTarget);
         const query = new URLSearchParams({
-          view: "cm", fs: "1", to: "phatarian.3d@gmail.com",
+          view: "cm",
+          fs: "1",
+          to: "phatarian.3d@gmail.com",
           su: data.get("subject").trim(),
-          body: `Hello Phatarian,\n\n${data.get("message").trim()}\n\nName: ${data.get("name").trim()}\nEmail: ${data.get("email").trim()}`
+          body:
+            `Hello Phatarian,\n\n${data.get("message").trim()}` +
+            `\n\nName: ${data.get("name").trim()}` +
+            `\nEmail: ${data.get("email").trim()}`
         });
-        window.open(`https://mail.google.com/mail/?${query}`, "_blank", "noopener,noreferrer");
+
+        window.open(
+          `https://mail.google.com/mail/?${query}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+
         document.getElementById("formNotice").textContent =
           "Review your draft in Gmail and press Send. If no tab opens, use the email link below.";
       });
@@ -968,24 +1093,28 @@
   </script>
 
   <script type="module">
-    import * as THREE from "three";
+    import * as THREE from "three/webgpu";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
     import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
     import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
-    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
     const REPO = "phatarian/welcome";
     const BRANCH = "main";
     const SUB_FOLDER = "asset/models/logo";
-    const encodePath = path => path.split("/").map(encodeURIComponent).join("/");
+
+    const encodePath = path =>
+      path.split("/").map(encodeURIComponent).join("/");
+
     const rawURL = path =>
       `https://raw.githubusercontent.com/${REPO}/${encodeURIComponent(BRANCH)}/${encodePath(path)}`;
 
     const ASSETS = {
       logo: rawURL("asset/models/LogoModel.glb"),
+      lighting: rawURL("asset/lighting/hero_lighting.glb"),
       hdr: rawURL("asset/hdri/studio_wizja_02_2k.hdr")
     };
+
     const ORBIT = { height: 1.79, rearDepth: 7.6, frontDepth: 1.85 };
     const MODES = ["default", "metallic", "normal", "wireframe"];
     const TAU = Math.PI * 2;
@@ -999,9 +1128,16 @@
 
       try {
         const response = await fetch(endpoint, { signal: controller.signal });
-        if (!response.ok) throw new Error(`GitHub Contents API: HTTP ${response.status}`);
+
+        if (!response.ok) {
+          throw new Error(`GitHub Contents API: HTTP ${response.status}`);
+        }
+
         const entries = await response.json();
-        if (!Array.isArray(entries)) throw new Error("Expected a GitHub directory listing");
+
+        if (!Array.isArray(entries)) {
+          throw new Error("Expected a GitHub directory listing");
+        }
 
         return entries
           .filter(entry => entry.type === "file" && /\.glb$/i.test(entry.name))
@@ -1012,7 +1148,11 @@
           }));
       } catch (error) {
         console.warn("Couldn't list the GLB directory; trying the known example.", error);
-        return [{ name: "Logo_3DsMax.glb", url: rawURL(`${SUB_FOLDER}/Logo_3DsMax.glb`) }];
+
+        return [{
+          name: "Logo_3DsMax.glb",
+          url: rawURL(`${SUB_FOLDER}/Logo_3DsMax.glb`)
+        }];
       } finally {
         clearTimeout(timeout);
       }
@@ -1020,9 +1160,11 @@
 
     function fitModel(model, targetSize) {
       model.updateMatrixWorld(true);
+
       const bounds = new THREE.Box3().setFromObject(model);
       const size = bounds.getSize(new THREE.Vector3());
       const largest = Math.max(size.x, size.y, size.z);
+
       if (bounds.isEmpty() || !Number.isFinite(largest) || largest <= 0) {
         throw new Error("Empty 3D model");
       }
@@ -1034,6 +1176,7 @@
       const pivot = new THREE.Group();
       pivot.add(center);
       pivot.scale.setScalar(targetSize / largest);
+
       return pivot;
     }
 
@@ -1045,8 +1188,11 @@
       renderer.toneMappingExposure = 1.12;
     }
 
-    function lightScene(scene) {
-      scene.add(new THREE.HemisphereLight(0xdce6ff, 0x605247, 1.05));
+    function createFallbackLights() {
+      const group = new THREE.Group();
+
+      group.add(new THREE.HemisphereLight(0xdce6ff, 0x605247, 1.05));
+
       for (const [color, intensity, x, y, z] of [
         [0xffebd5, 3.3, 4, 5, 6],
         [0xaebfff, 2.25, -5, 0, 4],
@@ -1054,21 +1200,13 @@
       ]) {
         const light = new THREE.DirectionalLight(color, intensity);
         light.position.set(x, y, z);
-        scene.add(light);
+        group.add(light);
       }
+
+      return group;
     }
 
-    function studioEnvironment(renderer, scene) {
-      const generator = new THREE.PMREMGenerator(renderer);
-      const room = new RoomEnvironment();
-      const target = generator.fromScene(room, .04);
-      room.dispose();
-      scene.environment = target.texture;
-      scene.environmentIntensity = 1.05;
-      return { generator, target };
-    }
-
-    function startHero() {
+    async function startHero() {
       const hero = document.getElementById("about");
       const canvas = document.getElementById("hero-canvas");
       const fallback = document.getElementById("heroFallback");
@@ -1078,76 +1216,131 @@
         "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/"
       );
       draco.setWorkerLimit(2);
-      const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+
+      const loader = new GLTFLoader()
+        .setDRACOLoader(draco)
+        .setMeshoptDecoder(MeshoptDecoder);
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(39, 1, .1, 80);
+      const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 80);
       camera.position.z = 11.45;
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+
+      // Use WebGPU. Renderer initialization must complete before rendering.
+      const renderer = new THREE.WebGPURenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance"
+      });
+
+      await renderer.init();
       configureRenderer(renderer);
-      lightScene(scene);
-      const studio = studioEnvironment(renderer, scene);
+
+      // This rig stays active unless hero_lighting.glb loads and contains lights.
+      const fallbackLights = createFallbackLights();
+      scene.add(fallbackLights);
 
       const logo = new THREE.Group();
       const satellites = new THREE.Group();
       scene.add(logo, satellites);
 
       const placeholderMesh = new THREE.Mesh(
-        new THREE.TorusKnotGeometry(.78, .22, 128, 18),
-        new THREE.MeshStandardMaterial({ color: 0xd5d1c7, metalness: .78, roughness: .26 })
+        new THREE.TorusKnotGeometry(0.78, 0.22, 128, 18),
+        new THREE.MeshStandardMaterial({
+          color: 0xd5d1c7,
+          metalness: 0.78,
+          roughness: 0.26
+        })
       );
+
       const placeholder = fitModel(placeholderMesh, 2.9);
       logo.add(placeholder);
 
       const items = [];
       const variants = new WeakMap();
-      let visible = true, contextLost = false, raf = 0, lastTime = 0, elapsed = 0;
-      let pointer = null, lastX = 0, lastY = 0;
-      let yaw = 0, pitch = 0, shownYaw = 0, shownPitch = 0;
-      let orbitWidth = 3.9, portraitScale = 1, badge = null;
+
+      let visible = true;
+      let raf = 0;
+      let lastTime = 0;
+      let elapsed = 0;
+      let pointer = null;
+      let lastX = 0;
+      let lastY = 0;
+      let yaw = 0;
+      let pitch = 0;
+      let shownYaw = 0;
+      let shownPitch = 0;
+      let orbitWidth = 3.9;
+      let portraitScale = 1;
 
       function alternateMaterial(source, mode) {
         let cache = variants.get(source);
-        if (!cache) variants.set(source, cache = {});
+
+        if (!cache) {
+          cache = {};
+          variants.set(source, cache);
+        }
+
         if (cache[mode]) return cache[mode];
 
         if (mode === "metallic") {
-          const metal = new THREE.MeshStandardMaterial({
-            color: 0xc9c6be, metalness: .98, roughness: .23, envMapIntensity: 1.5,
-            side: source.side, normalMap: source.normalMap || null,
-            alphaMap: source.alphaMap || null, alphaTest: source.alphaTest,
-            transparent: source.transparent, opacity: source.opacity,
+          const material = new THREE.MeshStandardMaterial({
+            color: 0xc9c6be,
+            metalness: 0.98,
+            roughness: 0.23,
+            envMapIntensity: 1.5,
+            side: source.side,
+            normalMap: source.normalMap || null,
+            alphaMap: source.alphaMap || null,
+            alphaTest: source.alphaTest,
+            transparent: source.transparent,
+            opacity: source.opacity,
             depthWrite: source.depthWrite
           });
-          if (source.normalScale) metal.normalScale.copy(source.normalScale);
-          cache[mode] = metal;
+
+          if (source.normalScale) {
+            material.normalScale.copy(source.normalScale);
+          }
+
+          cache[mode] = material;
         } else if (mode === "normal") {
-          cache[mode] = new THREE.MeshNormalMaterial({ side: source.side });
+          cache[mode] = new THREE.MeshNormalMaterial({
+            side: source.side
+          });
         } else {
           cache[mode] = new THREE.MeshBasicMaterial({
-            side: source.side, color: 0xc2d5ff, wireframe: true
+            side: source.side,
+            color: 0xc2d5ff,
+            wireframe: true
           });
         }
+
         return cache[mode];
       }
 
       function collectMeshes(model) {
         const meshes = [];
+
         model.traverse(node => {
-          if (node.isMesh && node.material) meshes.push({ node, original: node.material });
+          if (node.isMesh && node.material) {
+            meshes.push({ node, original: node.material });
+          }
         });
+
         return meshes;
       }
 
       function applyMode(item) {
         for (const { node, original } of item.meshes) {
-          // Default restores the exact material object or material array from GLTFLoader.
-          if (item.mode === "default") node.material = original;
-          else if (Array.isArray(original)) {
+          if (item.mode === "default") {
+            node.material = original;
+          } else if (Array.isArray(original)) {
             node.material = original.map(material =>
               material ? alternateMaterial(material, item.mode) : material
             );
-          } else node.material = alternateMaterial(original, item.mode);
+          } else {
+            node.material = alternateMaterial(original, item.mode);
+          }
         }
       }
 
@@ -1158,71 +1351,90 @@
       }
 
       function invalidate() {
-        if (!raf && !document.hidden && (!contextLost || badge)) {
+        if (!raf && !document.hidden) {
           raf = requestAnimationFrame(frame);
         }
       }
 
-      function sizeBadge() {
-        if (badge) badge.renderer.setSize(badge.host.clientWidth, badge.host.clientHeight, false);
-      }
-
       function resize() {
-        const w = hero.clientWidth, h = hero.clientHeight;
-        if (!w || !h) return;
-        camera.aspect = w / h;
-        const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+        const width = hero.clientWidth;
+        const height = hero.clientHeight;
+
+        if (!width || !height) return;
+
+        camera.aspect = width / height;
+
+        const halfHeight =
+          Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
         const halfWidth = halfHeight * camera.aspect;
-        portraitScale = THREE.MathUtils.clamp(halfWidth / 2.72, .40, 1);
-        orbitWidth = THREE.MathUtils.clamp(halfWidth * .65, .87, 4.65);
+
+        portraitScale = THREE.MathUtils.clamp(halfWidth / 2.72, 0.4, 1);
+        orbitWidth = THREE.MathUtils.clamp(halfWidth * 0.65, 0.87, 4.65);
+
         camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
-        sizeBadge();
+        renderer.setSize(width, height, false);
         invalidate();
       }
 
       function frame(now) {
         raf = 0;
-        if (document.hidden) { lastTime = 0; return; }
+
+        if (document.hidden) {
+          lastTime = 0;
+          return;
+        }
+
         const still = motion.matches;
-        const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
+
         lastTime = now;
 
-        if (visible && !contextLost) {
+        if (visible) {
           const autoDt = still ? 0 : dt;
           elapsed += autoDt;
-          const oldYaw = shownYaw, oldPitch = shownPitch;
-          const ease = still ? 1 : 1 - Math.exp(-15 * Math.max(dt, .01));
+
+          const oldYaw = shownYaw;
+          const oldPitch = shownPitch;
+          const ease = still ? 1 : 1 - Math.exp(-15 * Math.max(dt, 0.01));
+
           shownYaw += (yaw - shownYaw) * ease;
           shownPitch += (pitch - shownPitch) * ease;
 
           logo.scale.setScalar(portraitScale);
-          logo.rotation.set(shownPitch * .7, shownYaw + elapsed * .135, 0);
-          logo.position.y = .13 + Math.sin(elapsed * .68) * .045;
+          logo.rotation.set(
+            shownPitch * 0.7,
+            shownYaw + elapsed * 0.135,
+            0
+          );
+          logo.position.y = 0.13 + Math.sin(elapsed * 0.68) * 0.045;
 
           for (const item of items) {
-            const phase = item.phase + elapsed * item.orbitRate + shownYaw * .73;
-            const s = Math.sin(phase), c = Math.cos(phase);
-            const depth = Math.sin(phase + .55);
+            const phase = item.phase + elapsed * item.orbitRate + shownYaw * 0.73;
+            const sin = Math.sin(phase);
+            const cos = Math.cos(phase);
+            const depth = Math.sin(phase + 0.55);
             const radiusZ = depth < 0 ? ORBIT.rearDepth : ORBIT.frontDepth;
 
             item.spin.position.set(
-              c * orbitWidth * item.widthScale,
-              s * ORBIT.height * (.76 + .24 * portraitScale) + .13 +
-                item.lift + Math.sin(elapsed * .55 + item.phase) * .095,
-              depth * radiusZ * item.depthScale + c * shownPitch * .75
-            );
-            item.spin.scale.setScalar(.62 + .38 * portraitScale);
-            item.spin.rotation.set(
-              item.phase * .23 + elapsed * .12 + shownPitch * .8,
-              item.phase + elapsed * item.spinRate + shownYaw * .52,
-              item.phase * .12 + elapsed * .08
+              cos * orbitWidth * item.widthScale,
+              sin * ORBIT.height * (0.76 + 0.24 * portraitScale) +
+                0.13 +
+                item.lift +
+                Math.sin(elapsed * 0.55 + item.phase) * 0.095,
+              depth * radiusZ * item.depthScale + cos * shownPitch * 0.75
             );
 
-            // Random changes are driven by angular travel, not a timer.
-            const turnX = autoDt * .12 + (shownPitch - oldPitch) * .8;
-            const turnY = autoDt * item.spinRate + (shownYaw - oldYaw) * .52;
-            const turnZ = autoDt * .08;
+            item.spin.scale.setScalar(0.62 + 0.38 * portraitScale);
+            item.spin.rotation.set(
+              item.phase * 0.23 + elapsed * 0.12 + shownPitch * 0.8,
+              item.phase + elapsed * item.spinRate + shownYaw * 0.52,
+              item.phase * 0.12 + elapsed * 0.08
+            );
+
+            const turnX = autoDt * 0.12 + (shownPitch - oldPitch) * 0.8;
+            const turnY = autoDt * item.spinRate + (shownYaw - oldYaw) * 0.52;
+            const turnZ = autoDt * 0.08;
+
             item.turnTotal += Math.hypot(turnX, turnY, turnZ);
 
             if (item.turnTotal >= item.turnLimit) {
@@ -1231,137 +1443,134 @@
               rollMaterial(item);
             }
           }
+
           renderer.render(scene, camera);
         }
 
-        if (badge) {
-          if (!still) badge.pivot.rotation.y += dt * .25;
-          badge.renderer.render(badge.scene, badge.camera);
+        if (!still && visible) {
+          invalidate();
+        } else {
+          lastTime = 0;
         }
-
-        if (!still && ((visible && !contextLost) || badge)) invalidate();
-        else lastTime = 0;
       }
 
       function adjust(dx, dy) {
-        yaw += dx * .009;
-        pitch = THREE.MathUtils.clamp(pitch + dy * .006, -.48, .48);
+        yaw += dx * 0.009;
+        pitch = THREE.MathUtils.clamp(pitch + dy * 0.006, -0.48, 0.48);
         invalidate();
       }
 
-      canvas.addEventListener("pointerdown", e => {
-        if (e.button !== 0 || pointer !== null) return;
-        pointer = e.pointerId;
-        lastX = e.clientX;
-        lastY = e.clientY;
+      canvas.addEventListener("pointerdown", event => {
+        if (event.button !== 0 || pointer !== null) return;
+
+        pointer = event.pointerId;
+        lastX = event.clientX;
+        lastY = event.clientY;
         canvas.setPointerCapture(pointer);
         canvas.classList.add("is-dragging");
       });
-      canvas.addEventListener("pointermove", e => {
-        if (e.pointerId !== pointer) return;
-        adjust(e.clientX - lastX, e.clientY - lastY);
-        lastX = e.clientX;
-        lastY = e.clientY;
+
+      canvas.addEventListener("pointermove", event => {
+        if (event.pointerId !== pointer) return;
+
+        adjust(event.clientX - lastX, event.clientY - lastY);
+        lastX = event.clientX;
+        lastY = event.clientY;
       });
+
       for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-        canvas.addEventListener(type, e => {
-          if (e.pointerId !== pointer) return;
+        canvas.addEventListener(type, event => {
+          if (event.pointerId !== pointer) return;
+
           pointer = null;
           canvas.classList.remove("is-dragging");
         });
       }
-      canvas.addEventListener("keydown", e => {
+
+      canvas.addEventListener("keydown", event => {
         const direction = {
-          ArrowLeft: [-28, 0], ArrowRight: [28, 0], ArrowUp: [0, -28], ArrowDown: [0, 28]
-        }[e.key];
+          ArrowLeft: [-28, 0],
+          ArrowRight: [28, 0],
+          ArrowUp: [0, -28],
+          ArrowDown: [0, 28]
+        }[event.key];
+
         if (!direction) return;
-        e.preventDefault();
+
+        event.preventDefault();
         adjust(...direction);
       });
 
       new ResizeObserver(resize).observe(hero);
+
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         invalidate();
       }).observe(hero);
 
       motion.addEventListener("change", invalidate);
+
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           cancelAnimationFrame(raf);
-          raf = lastTime = 0;
-        } else invalidate();
-      });
-
-      canvas.addEventListener("webglcontextlost", e => {
-        e.preventDefault();
-        contextLost = true;
-        canvas.hidden = true;
-        fallback.hidden = false;
-      });
-      canvas.addEventListener("webglcontextrestored", () => {
-        contextLost = false;
-        // The original PMREM render target has no pixels after a context loss.
-        const restored = studioEnvironment(renderer, scene);
-        restored.generator.dispose();
-        canvas.hidden = false;
-        fallback.hidden = true;
-        resize();
-      });
-
-      new RGBELoader().load(ASSETS.hdr, hdr => {
-        try {
-          if (!contextLost) {
-            const environment = studio.generator.fromEquirectangular(hdr);
-            scene.environment = environment.texture;
-            studio.target.dispose();
-          }
-        } catch (error) {
-          console.warn("Using studio lighting instead of HDR.", error);
-        } finally {
-          hdr.dispose();
-          studio.generator.dispose();
+          raf = 0;
+          lastTime = 0;
+        } else {
           invalidate();
         }
-      }, undefined, () => studio.generator.dispose());
+      });
 
-      function mountHeaderLogo(source) {
-        const host = document.getElementById("logoStage");
-        let mini;
+      async function loadHeroLighting() {
         try {
-          const pivot = fitModel(source, 1.35);
-          const miniScene = new THREE.Scene();
-          const miniCamera = new THREE.PerspectiveCamera(35, 1, .1, 20);
-          miniCamera.position.z = 3.15;
-          mini = new THREE.WebGLRenderer({
-            alpha: true, antialias: true, powerPreference: "low-power"
+          const gltf = await loader.loadAsync(ASSETS.lighting);
+          let lightCount = 0;
+
+          gltf.scene.traverse(node => {
+            if (node.isLight) lightCount++;
           });
-          configureRenderer(mini);
-          lightScene(miniScene);
-          studioEnvironment(mini, miniScene).generator.dispose();
-          miniScene.add(pivot);
-          mini.setSize(host.clientWidth, host.clientHeight, false);
-          mini.render(miniScene, miniCamera);
-          host.append(mini.domElement);
-          host.querySelector("span").hidden = true;
-          badge = { renderer: mini, scene: miniScene, camera: miniCamera, pivot, host };
+
+          if (!lightCount) {
+            throw new Error("hero_lighting.glb loaded but contains no lights");
+          }
+
+          scene.add(gltf.scene);
+          scene.remove(fallbackLights);
+          console.info(`Loaded hero_lighting.glb (${lightCount} lights).`);
+          invalidate();
         } catch (error) {
-          mini?.dispose();
-          console.warn("Using the letter mark in the header.", error);
+          // The procedural light rig remains active as the fallback.
+          console.warn(
+            "Couldn't load hero_lighting.glb; using fallback lights.",
+            error
+          );
+        }
+      }
+
+      async function loadEnvironment() {
+        try {
+          const hdr = await new RGBELoader().loadAsync(ASSETS.hdr);
+          hdr.mapping = THREE.EquirectangularReflectionMapping;
+          scene.environment = hdr;
+          scene.environmentIntensity = 1.05;
+          invalidate();
+        } catch (error) {
+          console.warn(
+            "Couldn't load the HDR environment; continuing without it.",
+            error
+          );
         }
       }
 
       async function loadMainLogo() {
         try {
           const { scene: model } = await loader.loadAsync(ASSETS.logo);
-          // Clone before parenting the main model, so bounds stay in model space.
-          const headerModel = model.clone(true);
           const fitted = fitModel(model, 3.08);
+
           logo.remove(placeholder);
           placeholderMesh.geometry.dispose();
           placeholderMesh.material.dispose();
+
           logo.add(fitted);
-          mountHeaderLogo(headerModel);
           invalidate();
         } catch (error) {
           console.warn("Using fallback hero geometry.", error);
@@ -1372,7 +1581,6 @@
         const files = await listSubModels();
         let next = 0;
 
-        // Limit simultaneous downloads/decodes without limiting the number of GLBs.
         async function worker() {
           while (next < files.length) {
             const index = next++;
@@ -1381,24 +1589,36 @@
             try {
               const { scene: model } = await loader.loadAsync(file.url);
               const meshes = collectMeshes(model);
-              if (!meshes.length) throw new Error("No meshes in GLB");
 
-              const densityScale = Math.min(1, Math.sqrt(8 / Math.max(8, files.length)));
-              const fitted = fitModel(model, (.84 + (index % 4) * .055) * densityScale);
+              if (!meshes.length) {
+                throw new Error("No meshes in GLB");
+              }
+
+              const densityScale =
+                Math.min(1, Math.sqrt(8 / Math.max(8, files.length)));
+              const fitted = fitModel(
+                model,
+                (0.84 + (index % 4) * 0.055) * densityScale
+              );
+
               const spin = new THREE.Group();
               spin.add(fitted);
               satellites.add(spin);
 
               items.push({
-                spin, meshes, mode: "default",
-                turnTotal: 0, turnLimit: random(1.4, 2.6),
-                phase: index * TAU / files.length + .27,
-                orbitRate: .112,
-                spinRate: .17 + (index % 7) * .017,
-                widthScale: [.93, 1.08, .86, 1.02, 1.13, .96][index % 6],
-                depthScale: [1, .85, 1.1, .91, 1.08, .94][index % 6],
-                lift: [.17, -.16, .12, -.17, .14, -.15][index % 6]
+                spin,
+                meshes,
+                mode: "default",
+                turnTotal: 0,
+                turnLimit: random(1.4, 2.6),
+                phase: index * TAU / files.length + 0.27,
+                orbitRate: 0.112,
+                spinRate: 0.17 + (index % 7) * 0.017,
+                widthScale: [0.93, 1.08, 0.86, 1.02, 1.13, 0.96][index % 6],
+                depthScale: [1, 0.85, 1.1, 0.91, 1.08, 0.94][index % 6],
+                lift: [0.17, -0.16, 0.12, -0.17, 0.14, -0.15][index % 6]
               });
+
               invalidate();
             } catch (error) {
               console.warn(`Skipping sub-model ${file.name}.`, error);
@@ -1406,24 +1626,36 @@
           }
         }
 
-        await Promise.all(Array.from({ length: Math.min(3, files.length) }, worker));
+        await Promise.all(
+          Array.from({ length: Math.min(3, files.length) }, worker)
+        );
       }
 
       resize();
+
       canvas.hidden = false;
       fallback.hidden = true;
       invalidate();
 
-      Promise.allSettled([loadMainLogo(), loadSatellites()]).then(() => draco.dispose());
+      await Promise.allSettled([
+        loadHeroLighting(),
+        loadEnvironment(),
+        loadMainLogo(),
+        loadSatellites()
+      ]);
+
+      draco.dispose();
     }
 
-    try {
-      startHero();
-    } catch (error) {
+    startHero().catch(error => {
       document.getElementById("hero-canvas").hidden = true;
       document.getElementById("heroFallback").hidden = false;
-      console.warn("WebGL unavailable; showing the static hero.", error);
-    }
+
+      console.warn(
+        "WebGPU unavailable; showing the static hero fallback.",
+        error
+      );
+    });
   </script>
 </body>
 </html>
