@@ -2405,7 +2405,7 @@
   <!-- =========================================
        THREE.JS WEBGPU
        BLENDER-INSPIRED METALLIC LOOKDEV
-       AGX + HDRI + SELF-SHADOW
+       AGX + HDRI + HERO LIGHTING GLB
   ========================================== -->
 
   <script type="module">
@@ -2478,15 +2478,18 @@
     const LOOK = {
 
       /*
-        AgX exposure.
-        Khuyến nghị: 0.70 - 0.85
+        Color management: AgX, Look None.
+
+        Exposure 1.0 tương đương
+        Exposure 0 mặc định trong Blender.
       */
 
-      exposure: 0.8,
+      exposure: 1.0,
 
       /*
         Cường độ HDRI.
-        Khuyến nghị: 0.30 - 0.50
+        HDRI chỉ đóng vai trò ánh sáng
+        môi trường và phản chiếu.
       */
 
       environmentIntensity: 0.4,
@@ -2499,46 +2502,25 @@
       environmentRotationY: 0,
 
       /*
-        Sử dụng lighting rig từ Blender.
+        Sử dụng lighting rig từ
+        asset/lighting/hero_lighting.glb.
       */
 
       useImportedLighting: true,
 
       /*
-        Hệ số giảm đèn chính import.
+        Hệ số tổng duy nhất cho độ sáng đèn.
+
+        1 = cường độ nguyên bản 1:1 từ GLB.
+        Áp dụng cho cả rig GLB và rig JS dự phòng.
       */
 
-      importedKeyMultiplier: 0.60,
+      lightingScale: 1,
 
       /*
-        Giới hạn cường độ directional key.
-      */
-
-      importedKeyMaximum: 2.1,
-
-      /*
-        Hệ số giảm đèn phụ import.
-      */
-
-      importedFillMultiplier: 0.10,
-
-      /*
-        Giới hạn tổng directional fill.
-      */
-
-      importedFillMaximum: 0.65,
-
-      /*
-        Đèn Point/Spot dùng đơn vị khác
-        DirectionalLight nên cần giới hạn riêng.
-      */
-
-      importedLocalLightMultiplier: 0.08,
-
-      importedLocalLightMaximum: 8.0,
-
-      /*
-        Đèn dự phòng khi thiếu lighting GLB.
+        Rig JS dự phòng (key / fill / rim).
+        Chỉ hoạt động khi hero_lighting.glb
+        không tải được hoặc không có đèn hợp lệ.
       */
 
       keyIntensity: 2.1,
@@ -2831,11 +2813,12 @@
         throw new Error("Empty 3D model");
       }
 
+            const boundsCenter =
+        bounds.getCenter(new THREE.Vector3());
+
       const center = new THREE.Group();
 
-      center.position.copy(
-        bounds.getCenter(new THREE.Vector3())
-      ).negate();
+      center.position.copy(boundsCenter).negate();
 
       center.add(model);
 
@@ -2843,9 +2826,23 @@
 
       pivot.add(center);
 
-      pivot.scale.setScalar(
+            pivot.scale.setScalar(
         targetSize / largest
       );
+
+      /*
+        Phép biến đổi căn giữa + scale.
+        Được áp dụng lại lên lighting rig
+        để đèn và logo cùng hệ tọa độ.
+      */
+
+      pivot.userData.fit = {
+
+        center: boundsCenter.clone(),
+
+        scale: targetSize / largest
+
+      };
 
       pivot.updateMatrixWorld(true);
 
@@ -3005,21 +3002,30 @@
 
 
     /* =========================================
-       09. MAIN LIGHT SHADOW CONFIGURATION
+       09. SHADOW CONFIGURATION
+
+       Chỉ 1 đèn mạnh nhất trong rig được
+       phép đổ bóng để nhẹ trên mobile.
     ========================================= */
 
-    function configureShadow(mainLight) {
+    function configureShadow(light) {
 
-      if (!mainLight.shadow) return;
+      if (!light?.shadow) return;
 
-      mainLight.castShadow = SHADOW.enabled;
+      light.castShadow = SHADOW.enabled;
 
-      const shadow = mainLight.shadow;
+      const shadow = light.shadow;
 
-      shadow.mapSize.set(
-        SHADOW.mapSize,
-        SHADOW.mapSize
-      );
+      /*
+        PointLight render cube shadow (6 mặt),
+        nên giảm độ phân giải.
+      */
+
+      const size = light.isPointLight
+        ? Math.min(SHADOW.mapSize, 1024)
+        : SHADOW.mapSize;
+
+      shadow.mapSize.set(size, size);
 
       shadow.bias = SHADOW.bias;
 
@@ -3034,7 +3040,7 @@
 
 
     /* =========================================
-       10. FIT DIRECTIONAL SHADOW CAMERA
+       10. FIT SHADOW CAMERA
 
        Shadow chỉ bao phủ logo chính.
 
@@ -3043,32 +3049,46 @@
     ========================================= */
 
     function fitDirectionalShadow(
-      mainLight,
+      light,
       logoRadius,
       portraitScale = 1
     ) {
 
-      if (!mainLight?.isDirectionalLight) return;
+      if (!light?.isDirectionalLight) return;
 
-      const shadow = mainLight.shadow;
+      const shadow = light.shadow;
 
       const camera = shadow.camera;
-
-      const direction = mainLight.position
-        .clone()
-        .sub(mainLight.target.position);
-
-      if (direction.lengthSq() < 1e-8) {
-        direction.set(4, 5, 6);
-      }
-
-      direction.normalize();
 
       const center = new THREE.Vector3(
         0,
         LOGO.y,
         0
       );
+
+      light.updateWorldMatrix(true, true);
+
+      /*
+        Hướng ánh sáng theo world space.
+        Chỉ hướng được giữ nguyên từ Blender;
+        vị trí của đèn Sun không ảnh hưởng
+        đến độ sáng nên được dời để shadow
+        camera luôn bao phủ logo.
+      */
+
+      const direction = light
+        .getWorldPosition(new THREE.Vector3())
+        .sub(
+          light.target.getWorldPosition(
+            new THREE.Vector3()
+          )
+        );
+
+      if (direction.lengthSq() < 1e-8) {
+        direction.set(4, 5, 6);
+      }
+
+      direction.normalize();
 
       /*
         Logo được fit theo chiều lớn nhất.
@@ -3085,20 +3105,35 @@
         radius + 2
       );
 
-      /*
-        Main light và target là con trực tiếp
-        của scene, không chịu transform GLB.
-      */
-
-      mainLight.target.position.copy(center);
-
-      mainLight.position
-        .copy(center)
+      const position = center
+        .clone()
         .addScaledVector(direction, distance);
 
-      mainLight.updateMatrixWorld(true);
+      if (light.target.parent === light) {
 
-      mainLight.target.updateMatrixWorld(true);
+        /*
+          Đèn từ GLB: target là con của đèn
+          nên chỉ cần dời đèn dọc theo hướng.
+        */
+
+        light.position.copy(
+          light.parent
+            ? light.parent.worldToLocal(position)
+            : position
+        );
+
+      } else {
+
+        /*
+          Đèn JS: target là con của scene.
+        */
+
+        light.target.position.copy(center);
+
+        light.position.copy(position);
+      }
+
+      light.updateWorldMatrix(true, true);
 
       /*
         Orthographic shadow camera.
@@ -3147,21 +3182,71 @@
           bias: shadow.bias,
 
           normalBias: shadow.normalBias
-
         });
       }
     }
 
+    /*
+      Shadow cho Spot / Point:
+      chỉ thu hẹp near / far quanh logo.
+    */
+
+    function fitLocalShadow(
+      light,
+      logoRadius,
+      portraitScale = 1
+    ) {
+
+      if (
+        !light?.shadow ||
+        light.isDirectionalLight
+      ) return;
+
+      light.updateWorldMatrix(true, false);
+
+      const center = new THREE.Vector3(
+        0,
+        LOGO.y,
+        0
+      );
+
+      const distance = light
+        .getWorldPosition(new THREE.Vector3())
+        .distanceTo(center);
+
+      const radius =
+        logoRadius * portraitScale +
+        SHADOW.padding +
+        SHADOW.floatMargin;
+
+      const camera = light.shadow.camera;
+
+      camera.near = Math.max(
+        0.05,
+        distance - radius - 0.25
+      );
+
+      camera.far = Math.max(
+        camera.near + 1,
+        distance + radius + 0.25
+      );
+
+      camera.updateProjectionMatrix();
+
+      light.shadow.needsUpdate = true;
+    }
+
 
     /* =========================================
-       11. STUDIO LIGHTING
+       11. STUDIO LIGHTING — JS FALLBACK RIG
+
+       Chỉ được sử dụng khi
+       hero_lighting.glb không tải được
+       hoặc không chứa đèn hợp lệ.
 
        Không sử dụng HemisphereLight.
 
        Không sử dụng AmbientLight.
-
-       Một directional key duy nhất
-       chịu trách nhiệm self-shadow.
     ========================================= */
 
     function createStudioLights(scene) {
@@ -3178,7 +3263,7 @@
       const mainLight =
         new THREE.DirectionalLight(
           0xfff1df,
-          LOOK.keyIntensity
+          LOOK.keyIntensity * LOOK.lightingScale
         );
 
       mainLight.name = "Studio_Key_Shadow";
@@ -3210,7 +3295,7 @@
       const fillLight =
         new THREE.DirectionalLight(
           0xc8d7ff,
-          LOOK.fillIntensity
+          LOOK.fillIntensity * LOOK.lightingScale
         );
 
       fillLight.name = "Studio_Fill";
@@ -3241,7 +3326,7 @@
       const rimLight =
         new THREE.DirectionalLight(
           0xe3ebff,
-          LOOK.rimIntensity
+          LOOK.rimIntensity * LOOK.lightingScale
         );
 
       rimLight.name = "Studio_Rim";
@@ -3268,6 +3353,148 @@
         fillLight,
         rimLight
       };
+    }
+
+
+    /* =========================================
+       11b. AREA LIGHT CONVENTION
+
+       glTF không có Area Light.
+
+       Area Light đã đổi sang Spot / Point
+       được đọc như đèn thường.
+
+       Empty đặt tên AREA_* được chuyển thành
+       RectAreaLight. Kích thước và cường độ
+       đọc từ custom properties (width, height,
+       intensity, color) hoặc scale của Empty.
+    ========================================= */
+
+    const AREA_NAME =
+      /^AREA(?:[_\-\s]|\d|$)/i;
+
+    async function createAreaLights(nodes) {
+
+      try {
+
+        const { RectAreaLightTexturesLib } =
+          await import(
+            "three/addons/lights/" +
+            "RectAreaLightTexturesLib.js"
+          );
+
+        THREE.RectAreaLightNode.setLTC(
+          RectAreaLightTexturesLib.init()
+        );
+
+      } catch (error) {
+
+        console.warn(
+          "Lighting: AREA_* empties skipped " +
+          "(RectAreaLight unavailable).",
+          error
+        );
+
+        return [];
+      }
+
+      const entries = [];
+
+      for (const node of nodes) {
+
+        const data = node.userData || {};
+
+        const read = (...keys) => {
+
+          for (const key of keys) {
+
+            const value = Number(data[key]);
+
+            if (
+              Number.isFinite(value) &&
+              value > 0
+            ) return value;
+          }
+
+          return null;
+        };
+
+        const width =
+          read("width", "size_x", "size") ??
+          (Math.abs(node.scale.x) || 1);
+
+        const height =
+          read("height", "size_y", "size") ??
+          (Math.abs(node.scale.y) || 1);
+
+        const intensity =
+          read(
+            "intensity",
+            "power",
+            "energy",
+            "strength"
+          ) ?? 1;
+
+        const color = new THREE.Color(1, 1, 1);
+
+        if (
+          Array.isArray(data.color) &&
+          data.color.length >= 3
+        ) {
+
+          color.setRGB(
+            data.color[0],
+            data.color[1],
+            data.color[2]
+          );
+
+        } else if (
+          typeof data.color === "string" ||
+          typeof data.color === "number"
+        ) {
+
+          color.set(data.color);
+        }
+
+        const light = new THREE.RectAreaLight(
+          color,
+          intensity,
+          width,
+          height
+        );
+
+        light.name = node.name;
+
+        /*
+          Empty Blender phát về -Z cục bộ,
+          tương ứng -Y cục bộ sau khi export
+          sang glTF (Y-up).
+        */
+
+        light.rotation.x = -Math.PI / 2;
+
+        node.add(light);
+
+        entries.push({
+
+          light,
+
+          name: node.name,
+
+          type: "Area (Empty AREA_*)",
+
+          unit: "nits",
+
+          base: intensity,
+
+          local: false,
+
+          size: { width, height }
+
+        });
+      }
+
+      return entries;
     }
 
 
@@ -3545,7 +3772,7 @@
 
 
       /* =========================================
-         15. STUDIO LIGHTS
+         15. STUDIO LIGHTS (JS FALLBACK)
       ========================================= */
 
       const {
@@ -3553,6 +3780,18 @@
         fillLight,
         rimLight
       } = createStudioLights(scene);
+
+      const jsRig = [
+        mainLight,
+        fillLight,
+        rimLight
+      ];
+
+      /*
+        Đèn duy nhất được phép đổ bóng.
+      */
+
+      let shadowLight = mainLight;
 
 
       /* =========================================
@@ -3610,20 +3849,134 @@
 
       let portraitScale = 1;
 
-      let logoRadius = LOGO.size * 0.8;
+            let logoRadius = LOGO.size * 0.8;
+
+      /*
+        Lighting rig import từ GLB.
+        null khi đang dùng rig JS dự phòng.
+      */
+
+      let rig = null;
+
+      /*
+        Phép biến đổi (căn giữa + scale)
+        của LogoModel.glb, dùng cho lighting rig.
+      */
+
+      let resolveLogoFit;
+
+      let rejectLogoFit;
+
+      const logoFitPromise = new Promise(
+        (resolve, reject) => {
+
+          resolveLogoFit = resolve;
+
+          rejectLogoFit = reject;
+        }
+      );
+
+      logoFitPromise.catch(() => {});
 
 
       /* =========================================
          18. UPDATE SHADOW PROJECTION
       ========================================= */
 
-      function updateShadowProjection() {
+            function updateShadowProjection() {
 
-        fitDirectionalShadow(
-          mainLight,
-          logoRadius,
-          portraitScale
-        );
+        if (!shadowLight) return;
+
+        if (shadowLight.isDirectionalLight) {
+
+          fitDirectionalShadow(
+            shadowLight,
+            logoRadius,
+            portraitScale
+          );
+
+        } else {
+
+          fitLocalShadow(
+            shadowLight,
+            logoRadius,
+            portraitScale
+          );
+        }
+      }
+
+
+      /*
+        Đồng bộ lighting rig với logo.
+
+        Rig dùng cùng phép căn giữa và scale
+        (về 3.08 đơn vị) như LogoModel.glb,
+        nên vị trí và attenuation đúng như
+        trong Blender.
+
+        Rig là con trực tiếp của scene:
+        đứng yên khi logo xoay.
+
+        Trên màn hình hẹp logo thu nhỏ
+        portraitScale lần; rig thu nhỏ cùng tỉ lệ
+        và Point/Spot được bù k² để độ rọi
+        trên logo không đổi.
+      */
+
+      function updateLightingRig() {
+
+        const scale =
+          Math.max(0, LOOK.lightingScale);
+
+        if (!rig) {
+
+          mainLight.intensity =
+            LOOK.keyIntensity * scale;
+
+          fillLight.intensity =
+            LOOK.fillIntensity * scale;
+
+          rimLight.intensity =
+            LOOK.rimIntensity * scale;
+
+          return;
+        }
+
+        const { group, fit, lights } = rig;
+
+        const k = portraitScale;
+
+        const s = fit.scale * k;
+
+        group.scale.setScalar(s);
+
+        group.position
+          .set(0, LOGO.y, 0)
+          .addScaledVector(fit.center, -s);
+
+        for (const entry of lights) {
+
+          const { light } = entry;
+
+          light.intensity =
+            entry.base *
+            scale *
+            (entry.local ? k * k : 1);
+
+          if (entry.distance) {
+
+            light.distance = entry.distance * s;
+          }
+
+          if (entry.size) {
+
+            light.width = entry.size.width * s;
+
+            light.height = entry.size.height * s;
+          }
+        }
+
+        group.updateMatrixWorld(true);
       }
 
       updateShadowProjection();
@@ -3858,10 +4211,12 @@
           false
         );
 
-        /*
-          Cập nhật shadow frustum khi
-          kích thước logo trên mobile thay đổi.
+                /*
+          Cập nhật lighting rig và shadow frustum
+          khi kích thước logo trên mobile thay đổi.
         */
+
+        updateLightingRig();
 
         updateShadowProjection();
 
@@ -4343,381 +4698,309 @@
       /* =========================================
          25. IMPORT BLENDER LIGHTING RIG
 
-         Không sử dụng nguyên cường độ đèn
-         được export từ Blender.
+         Trường hợp 1: hero_lighting.glb có đèn
+         hợp lệ → dùng 100% đèn từ GLB, tắt hoàn
+         toàn rig JS, cường độ 1:1
+         (chỉ nhân LOOK.lightingScale).
 
-         Đèn directional mạnh nhất được dùng
-         làm hướng và màu cho mainLight.
+         Trường hợp 2: lỗi tải hoặc không có đèn
+         hợp lệ → rig JS key/fill/rim.
 
-         Duy trì mainLight độc lập để
-         shadow camera luôn được kiểm soát.
+         Chỉ đèn mạnh nhất (độ rọi hiệu dụng lên
+         logo) được đổ bóng.
       ========================================= */
+
+      function useFallbackRig(reason) {
+
+        if (rig) {
+
+          scene.remove(rig.group);
+
+          rig = null;
+        }
+
+        for (const light of jsRig) {
+
+          light.visible = true;
+
+          if (!light.parent) {
+
+            scene.add(light, light.target);
+          }
+        }
+
+        shadowLight = mainLight;
+
+        configureShadow(mainLight);
+
+        fillLight.castShadow = false;
+
+        rimLight.castShadow = false;
+
+        updateLightingRig();
+
+        updateShadowProjection();
+
+        console.warn(
+          `⚠️ Lighting: fallback JS — ${reason}`
+        );
+
+        invalidate();
+      }
 
       async function loadHeroLighting() {
 
-        if (!LOOK.useImportedLighting) return;
+        if (!LOOK.useImportedLighting) {
+
+          useFallbackRig(
+            "imported lighting disabled " +
+            "(LOOK.useImportedLighting = false)."
+          );
+
+          return;
+        }
 
         try {
 
-          const {
-            scene: importedRig
-          } = await loader.loadAsync(
-            ASSETS.lighting
-          );
+          const [
+            { scene: importedRig },
+            fit
+          ] = await Promise.all([
 
-          importedRig.updateMatrixWorld(true);
+            loader.loadAsync(ASSETS.lighting),
 
-          const lights = [];
+            logoFitPromise
 
-          importedRig.traverseVisible(node => {
+          ]);
+
+          /*
+            Không render geometry của lighting rig.
+            Dùng layers thay vì visible để các đèn
+            là con của mesh vẫn được giữ lại.
+          */
+
+          importedRig.traverse(node => {
 
             if (
-              node.isLight &&
-              Number.isFinite(node.intensity) &&
-              node.intensity > 0
+              node.isMesh ||
+              node.isLine ||
+              node.isPoints ||
+              node.isSprite
             ) {
 
-              lights.push(node);
+              node.layers.disableAll();
 
+              node.castShadow = false;
+
+              node.receiveShadow = false;
             }
           });
 
-          /*
-            Không có đèn hợp lệ:
-            tiếp tục sử dụng studio fallback.
-          */
+          importedRig.updateMatrixWorld(true);
 
-          if (!lights.length) {
+          const entries = [];
 
-            console.warn(
-              "No usable lights in hero_lighting.glb."
+          const areaNodes = [];
+
+          importedRig.traverse(node => {
+
+            if (!node.visible) return;
+
+            if (node.isLight) {
+
+              const supported =
+                node.isDirectionalLight ||
+                node.isPointLight ||
+                node.isSpotLight;
+
+              if (
+                !supported ||
+                !Number.isFinite(node.intensity) ||
+                node.intensity <= 0
+              ) return;
+
+              /*
+                Hướng chuẩn glTF: phát về -Z cục bộ.
+              */
+
+              if (
+                (
+                  node.isDirectionalLight ||
+                  node.isSpotLight
+                ) &&
+                node.target.parent !== node
+              ) {
+
+                node.target.position.set(0, 0, -1);
+
+                node.add(node.target);
+              }
+
+              entries.push({
+
+                light: node,
+
+                name: node.name || "(unnamed)",
+
+                type: node.isDirectionalLight
+                  ? "Sun (Directional)"
+                  : node.isSpotLight
+                    ? "Spot"
+                    : "Point",
+
+                unit: node.isDirectionalLight
+                  ? "lux"
+                  : "cd",
+
+                base: node.intensity,
+
+                local: !node.isDirectionalLight,
+
+                distance: node.distance || 0
+
+              });
+
+            } else if (AREA_NAME.test(node.name)) {
+
+              areaNodes.push(node);
+            }
+          });
+
+          if (areaNodes.length) {
+
+            entries.push(
+              ...await createAreaLights(areaNodes)
             );
-
-            return;
           }
 
+          if (!entries.length) {
 
-          const directionalLights = lights
-
-            .filter(light =>
-              light.isDirectionalLight
-            )
-
-            .sort((a, b) =>
-              b.intensity - a.intensity
+            throw new Error(
+              "hero_lighting.glb contains no valid " +
+              "lights (Sun, Point, Spot, AREA_*)."
             );
-
-
-          /*
-            Ưu tiên đèn được đặt tên Key/Main/Sun.
-          */
-
-          const importedKey =
-
-            directionalLights.find(light =>
-              /key|main|sun/i.test(light.name)
-            ) ||
-
-            directionalLights[0];
-
-
-          if (importedKey) {
-
-            const position =
-              importedKey.getWorldPosition(
-                new THREE.Vector3()
-              );
-
-            const target =
-              importedKey.target.getWorldPosition(
-                new THREE.Vector3()
-              );
-
-            const direction = position.sub(target);
-
-            if (direction.lengthSq() > 1e-8) {
-
-              direction.normalize();
-
-              mainLight.target.position.set(
-                0,
-                LOGO.y,
-                0
-              );
-
-              mainLight.position
-                .copy(mainLight.target.position)
-                .addScaledVector(
-                  direction,
-                  SHADOW.lightDistance
-                );
-
-            }
-
-            /*
-              Giữ màu của key từ Blender.
-            */
-
-            mainLight.color.copy(
-              importedKey.color
-            );
-
-            /*
-              Giảm và giới hạn cường độ.
-            */
-
-            mainLight.intensity = Math.min(
-
-              importedKey.intensity *
-                LOOK.importedKeyMultiplier,
-
-              LOOK.importedKeyMaximum
-
-            );
-
-            /*
-              Tránh cộng dồn fill và rim
-              của fallback với lighting import.
-            */
-
-            fillLight.visible = false;
-
-            rimLight.visible = false;
-
           }
 
-
           /*
-            Tạo group mới chứa bản sao các đèn
-            với world transform đã được xử lý.
-
-            Không đưa geometry của lighting rig
-            vào scene render.
+            Gắn rig vào scene với cùng phép
+            căn giữa + scale của LogoModel.glb.
           */
 
-          const auxiliaryRig =
-            new THREE.Group();
+          const group = new THREE.Group();
 
-          auxiliaryRig.name =
-            "Imported_Auxiliary_Lighting";
+          group.name = "Imported_Lighting_Rig";
 
-          const auxiliaryDirectionals = [];
+          group.add(importedRig);
 
-          const auxiliaryLocals = [];
+          rig = {
 
+            group,
 
-          for (const source of lights) {
+            fit,
 
-            if (source === importedKey) continue;
+            lights: entries
 
-            /*
-              Tắt hoàn toàn các loại đèn
-              làm sáng đều toàn bộ mô hình.
-            */
+          };
 
-            if (
-              source.isAmbientLight ||
-              source.isHemisphereLight
-            ) {
-              continue;
-            }
+          scene.add(group);
 
-            if (
-              !source.isDirectionalLight &&
-              !source.isPointLight &&
-              !source.isSpotLight
-            ) {
-              continue;
-            }
+          updateLightingRig();
 
-            const light = source.clone(false);
+          /*
+            Tắt hoàn toàn rig JS.
+          */
+
+          for (const light of jsRig) {
 
             light.castShadow = false;
 
-            light.position.copy(
-              source.getWorldPosition(
-                new THREE.Vector3()
-              )
-            );
+            light.visible = false;
 
-            light.quaternion.copy(
-              source.getWorldQuaternion(
-                new THREE.Quaternion()
-              )
-            );
-
-
-            if (
-              source.isDirectionalLight ||
-              source.isSpotLight
-            ) {
-
-              light.target = new THREE.Object3D();
-
-              light.target.position.copy(
-
-                source.target.getWorldPosition(
-                  new THREE.Vector3()
-                )
-
-              );
-
-              auxiliaryRig.add(light.target);
-            }
-
-
-            if (source.isDirectionalLight) {
-
-              light.intensity =
-                source.intensity *
-                LOOK.importedFillMultiplier;
-
-              auxiliaryDirectionals.push(light);
-
-            } else {
-
-              /*
-                Point/Spot intensity được xử lý
-                riêng vì có inverse-square falloff.
-              */
-
-              light.intensity = Math.min(
-
-                source.intensity *
-                  LOOK.importedLocalLightMultiplier,
-
-                LOOK.importedLocalLightMaximum
-
-              );
-
-              auxiliaryLocals.push(light);
-            }
-
-            auxiliaryRig.add(light);
+            scene.remove(light, light.target);
           }
 
-
           /*
-            Giới hạn tổng directional fill.
+            Chọn đèn mạnh nhất: độ rọi hiệu dụng
+            lên tâm logo (Sun: lux; Point/Spot:
+            candela / khoảng cách²).
           */
 
-          const totalDirectional =
-            auxiliaryDirectionals.reduce(
+          const center = new THREE.Vector3(
+            0,
+            LOGO.y,
+            0
+          );
 
-              (sum, light) =>
-                sum + light.intensity,
+          const world = new THREE.Vector3();
 
-              0
+          const illuminance = ({ light }) =>
+            light.isDirectionalLight
+              ? light.intensity
+              : light.intensity / Math.max(
+                  light
+                    .getWorldPosition(world)
+                    .distanceToSquared(center),
+                  1e-3
+                );
 
-            );
+          for (const { light } of entries) {
 
-          if (
-            totalDirectional >
-            LOOK.importedFillMaximum
-          ) {
-
-            const multiplier =
-              LOOK.importedFillMaximum /
-              totalDirectional;
-
-            for (const light of auxiliaryDirectionals) {
-
-              light.intensity *= multiplier;
-
-            }
+            light.castShadow = false;
           }
 
+          const key = entries
+            .filter(entry => entry.light.shadow)
+            .sort((a, b) =>
+              illuminance(b) - illuminance(a)
+            )[0];
 
-          /*
-            Giới hạn tổng intensity của local lights.
+          shadowLight = key ? key.light : null;
 
-            Đây là giới hạn LookDev, không phải
-            quy đổi công suất vật lý Blender.
-          */
-
-          const totalLocal =
-            auxiliaryLocals.reduce(
-
-              (sum, light) =>
-                sum + light.intensity,
-
-              0
-
-            );
-
-          if (
-            totalLocal >
-            LOOK.importedLocalLightMaximum
-          ) {
-
-            const multiplier =
-              LOOK.importedLocalLightMaximum /
-              totalLocal;
-
-            for (const light of auxiliaryLocals) {
-
-              light.intensity *= multiplier;
-
-            }
-          }
-
-
-          scene.add(auxiliaryRig);
-
-          /*
-            Main light luôn là directional
-            có self-shadow.
-          */
-
-          configureShadow(mainLight);
+          if (key) configureShadow(key.light);
 
           updateShadowProjection();
 
+          console.log(
+            "✅ Lighting: hero_lighting.glb loaded"
+          );
 
-          if (LOOK.debug) {
+          console.table(
+            entries.map(entry => ({
 
-            console.group(
-              "PHATARIAN — Lighting Rig"
-            );
+              Name: entry.name,
 
-            console.log(
-              "Imported lights:",
-              lights.length
-            );
+              Type: entry.type,
 
-            console.log(
-              "Directional key:",
-              importedKey?.name || "Fallback key"
-            );
+              Intensity: Number(
+                (
+                  entry.base * LOOK.lightingScale
+                ).toFixed(4)
+              ),
 
-            console.log(
-              "Final key intensity:",
-              mainLight.intensity
-            );
+              Unit: entry.unit,
 
-            console.log(
-              "Auxiliary directional lights:",
-              auxiliaryDirectionals.length
-            );
+              Shadow: entry.light.castShadow
+                ? "yes"
+                : "no"
 
-            console.log(
-              "Auxiliary local lights:",
-              auxiliaryLocals.length
-            );
+            }))
+          );
 
-            console.groupEnd();
-          }
+          console.log(
+            `Lighting scale: ${LOOK.lightingScale}` +
+            ` | Shadow caster: ` +
+            `${key ? key.name : "none"}`
+          );
 
           invalidate();
 
         } catch (error) {
 
-          console.warn(
-            "Using controlled studio fallback lighting.",
-            error
+          useFallbackRig(
+            error instanceof Error
+              ? error.message
+              : String(error)
           );
-
-          invalidate();
         }
       }
 
@@ -4831,10 +5114,16 @@
           Chuẩn hóa kích thước logo.
         */
 
-        const fitted = fitModel(
+                const fitted = fitModel(
           model,
           LOGO.size
         );
+
+        /*
+          Phép biến đổi cho lighting rig.
+        */
+
+        resolveLogoFit(fitted.userData.fit);
 
         /*
           Tính bounding radius trước khi
@@ -5037,11 +5326,15 @@
 
           camera,
 
-          mainLight,
+                    mainLight,
 
           fillLight,
 
           rimLight,
+
+          getShadowLight: () => shadowLight,
+
+          getLightRig: () => rig?.group ?? null,
 
           logo,
 
@@ -5079,34 +5372,55 @@
 
           setKeyIntensity(value) {
 
+            if (
+              !Number.isFinite(value) ||
+              !shadowLight
+            ) return;
+
+            shadowLight.intensity =
+              Math.max(0, value);
+
+            invalidate();
+          },
+
+          setLightingScale(value) {
+
             if (!Number.isFinite(value)) return;
 
-            mainLight.intensity =
-              clamp(value, 0, 10);
+            LOOK.lightingScale =
+              Math.max(0, value);
+
+            updateLightingRig();
 
             invalidate();
           },
 
           setShadowBias(value) {
 
-            if (!Number.isFinite(value)) return;
+            if (
+              !Number.isFinite(value) ||
+              !shadowLight?.shadow
+            ) return;
 
-            mainLight.shadow.bias =
+            shadowLight.shadow.bias =
               clamp(value, -0.01, 0.01);
 
-            mainLight.shadow.needsUpdate = true;
+            shadowLight.shadow.needsUpdate = true;
 
             invalidate();
           },
 
           setNormalBias(value) {
 
-            if (!Number.isFinite(value)) return;
+            if (
+              !Number.isFinite(value) ||
+              !shadowLight?.shadow
+            ) return;
 
-            mainLight.shadow.normalBias =
+            shadowLight.shadow.normalBias =
               clamp(value, 0, 0.2);
 
-            mainLight.shadow.needsUpdate = true;
+            shadowLight.shadow.needsUpdate = true;
 
             invalidate();
           },
@@ -5137,9 +5451,19 @@
 
       resize();
 
+            /*
+        Lighting rig cần phép biến đổi của logo,
+        nên hai tác vụ chạy song song và
+        loadHeroLighting chờ logoFitPromise.
+      */
+
+      const logoTask = loadMainLogo();
+
+      logoTask.catch(rejectLogoFit);
+
       const results = await Promise.allSettled([
 
-        loadMainLogo(),
+        logoTask,
 
         loadEnvironment(),
 
@@ -5220,4 +5544,3 @@
   </script>
 
 </body>
-</html>
