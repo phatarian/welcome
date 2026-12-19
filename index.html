@@ -2,68 +2,137 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1">
+
   <meta name="theme-color" content="#090909">
+
   <meta name="description"
     content="Phatarian — 3D artist specializing in vehicles, hard-surface modeling, asset creation and production tools.">
+
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23090909'/%3E%3Ctext x='50%25' y='72%25' text-anchor='middle' font-family='Arial' font-size='72' font-weight='bold' fill='%23e9e6df'%3EP%3C/text%3E%3C/svg%3E">
+
   <title>PHATARIAN — 3D Artist</title>
 
   <style>
     :root {
       color-scheme: dark;
+
       --bg: #090909;
       --ink: #ededeb;
       --title: #e9e6df;
       --muted: #b5afa6;
       --line: #ffffff21;
       --glow: #b8ccff;
+
       --max: 1180px;
       --header: 76px;
     }
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 105px; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 105px;
+    }
+
     body {
       margin: 0;
       color: var(--ink);
       background: var(--bg);
       font: 14px/1.65 Arial, Helvetica, sans-serif;
     }
-    body.modal-open { overflow: hidden; }
-    h1, h2, h3, p { margin: 0; }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
     a {
       color: inherit;
       text-decoration: none;
-      transition: color .25s, text-shadow .25s;
+      transition:
+        color .25s,
+        text-shadow .25s;
     }
+
     a:is(:hover, :focus-visible) {
       color: #fff;
       text-shadow: 0 0 13px #b8ccffb0;
     }
-    button, input, textarea { font: inherit; }
-    button { cursor: pointer; }
-    :focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
-    [hidden] { display: none !important; }
 
-    .site-sky, #site-stars {
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--glow);
+      outline-offset: 4px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* =========================================
+       BACKGROUND
+    ========================================= */
+
+    .site-sky,
+    #site-stars {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
     }
+
     .site-sky {
       background:
-        radial-gradient(ellipse at 22% 30%, #151b29 0%, transparent 52%),
-        radial-gradient(ellipse at 78% 22%, #24201e 0%, transparent 48%),
+        radial-gradient(
+          ellipse at 22% 30%,
+          #151b29 0%,
+          transparent 52%
+        ),
+        radial-gradient(
+          ellipse at 78% 22%,
+          #24201e 0%,
+          transparent 48%
+        ),
         var(--bg);
     }
-    #site-stars { z-index: 1; }
-    header, main, footer { position: relative; z-index: 2; }
-    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
-    .content-section { padding-block: 92px; }
+
+    #site-stars {
+      z-index: 1;
+    }
+
+    header,
+    main,
+    footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .content-section {
+      padding-block: 92px;
+    }
+
     .label {
       color: var(--muted);
       font-size: 10px;
@@ -71,380 +140,860 @@
       text-transform: uppercase;
     }
 
+    /* =========================================
+       HEADER
+    ========================================= */
+
     header {
       position: sticky;
       top: 0;
       z-index: 10;
+
       background: #090909d9;
       border-bottom: 1px solid var(--line);
+
       backdrop-filter: blur(16px);
     }
+
     .header-inner {
       min-height: var(--header);
+
       display: flex;
       align-items: center;
       justify-content: space-between;
+
       gap: 24px;
     }
+
     .brand {
       display: flex;
       align-items: center;
+
       gap: 10px;
       flex-shrink: 0;
+
       font-size: 16px;
       font-weight: 800;
       letter-spacing: .12em;
     }
+
     .logo-stage {
       display: grid;
       place-items: center;
+
       width: 48px;
       height: 48px;
+
       font-size: 27px;
       letter-spacing: -.06em;
+
       transition: filter .25s;
     }
+
     .brand:is(:hover, :focus-visible) .logo-stage {
       filter: drop-shadow(0 0 7px #b8ccffa0);
     }
-    nav { display: flex; gap: clamp(12px, 2.4vw, 28px); }
-    nav a { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+    nav {
+      display: flex;
+      gap: clamp(12px, 2.4vw, 28px);
+    }
+
+    nav a {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       HERO — WEBGPU
+    ========================================= */
 
     .hero {
       position: relative;
-      height: clamp(620px, calc(100svh - var(--header)), 1100px);
+
+      height: clamp(
+        620px,
+        calc(100svh - var(--header)),
+        1100px
+      );
+
       isolation: isolate;
+      overflow: hidden;
     }
+
     #hero-canvas {
       position: absolute;
       inset: 0;
+      z-index: 1;
+
       display: block;
+
       width: 100%;
       height: 100%;
+
       cursor: grab;
       touch-action: pan-y;
       user-select: none;
-      -webkit-mask-image: linear-gradient(#000 0 89%, transparent 100%);
-      mask-image: linear-gradient(#000 0 89%, transparent 100%);
+
+      /*
+        Không sử dụng CSS brightness,
+        contrast hoặc saturate trên canvas.
+
+        Toàn bộ màu sắc được xử lý
+        trực tiếp bởi Three.js AgX.
+      */
+
+      -webkit-mask-image:
+        linear-gradient(#000 0 89%, transparent 100%);
+
+      mask-image:
+        linear-gradient(#000 0 89%, transparent 100%);
     }
-    #hero-canvas.is-dragging { cursor: grabbing; }
+
+    #hero-canvas.is-dragging {
+      cursor: grabbing;
+    }
+
+    /*
+      Glow nằm phía sau canvas.
+      Không phủ màu trắng lên bề mặt kim loại.
+    */
+
     .hero-glow {
       position: absolute;
       inset: 0;
+      z-index: 0;
+
       pointer-events: none;
-      background: radial-gradient(ellipse at 50% 49%, #c5d5ff19, transparent 57%);
+
+      background:
+        radial-gradient(
+          ellipse at 50% 49%,
+          #a9c2ff12,
+          transparent 57%
+        );
+
       opacity: 0;
+
       transition: opacity .35s;
     }
-    #hero-canvas:is(:hover, :focus-visible) ~ .hero-glow { opacity: 1; }
+
+    #hero-canvas:is(:hover, :focus-visible) ~ .hero-glow {
+      opacity: 1;
+    }
+
     #hero-canvas:focus-visible ~ .hero-glow {
       outline: 2px solid var(--glow);
       outline-offset: -6px;
     }
+
     .hero-fallback {
       position: absolute;
       inset: 0;
+      z-index: 1;
+
       display: grid;
       place-items: center;
+
       pointer-events: none;
+
       color: #e2ded3;
+
       font-size: clamp(110px, 22vw, 250px);
       font-weight: 900;
+
       text-shadow: 0 0 65px #cedaff50;
     }
+
     .hero-heading {
       position: absolute;
       z-index: 2;
+
       inset: 8% 12px auto;
+
       text-align: center;
       pointer-events: none;
     }
-    .hero-eyebrow { letter-spacing: .38em; }
+
+    .hero-eyebrow {
+      letter-spacing: .38em;
+    }
+
     .hero-title {
       margin-top: 9px;
       padding-left: .09em;
+
       color: var(--title);
+
       font-size: clamp(36px, 8vw, 100px);
       font-weight: 800;
+
       letter-spacing: .09em;
       line-height: .96;
+
       text-shadow: 0 4px 24px #000a;
     }
-    .hero-subtitle { margin-top: 13px; letter-spacing: .24em; }
+
+    .hero-subtitle {
+      margin-top: 13px;
+      letter-spacing: .24em;
+    }
+
     .hero-social {
       position: absolute;
       z-index: 3;
+
       bottom: clamp(22px, 6vh, 58px);
       left: 50%;
+
       transform: translateX(-50%);
+
       display: grid;
       justify-items: center;
+
       gap: 9px;
     }
-    .social-row { display: flex; align-items: center; gap: 8px; }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .social {
       min-width: 40px;
       height: 40px;
+
       display: grid;
       place-items: center;
+
       border: 1px solid #ffffff38;
       border-radius: 50%;
+
       background: #15151cd9;
       color: #e7e3da;
-      transition: transform .25s, color .25s, background .25s,
-        box-shadow .25s, border-color .25s;
+
+      transition:
+        transform .25s,
+        color .25s,
+        background .25s,
+        box-shadow .25s,
+        border-color .25s;
     }
+
     .featured .social {
       min-width: 113px;
       border-radius: 11px;
+
       display: flex;
       align-items: center;
       justify-content: center;
+
       gap: 8px;
+
       font-size: 11px;
       font-weight: 700;
     }
-    .social :is(svg, img) { display: block; width: 16px; height: 16px; flex: none; }
-    .social svg { fill: currentColor; }
+
+    .social :is(svg, img) {
+      display: block;
+
+      width: 16px;
+      height: 16px;
+
+      flex: none;
+    }
+
+    .social svg {
+      fill: currentColor;
+    }
+
     .social:is(:hover, :focus-visible) {
       transform: translateY(-3px);
+
       background: #202637;
       border-color: #b8ccff9c;
-      box-shadow: 0 0 18px #9ebaff42, inset 0 0 10px #b8ccff1d;
+
+      box-shadow:
+        0 0 18px #9ebaff42,
+        inset 0 0 10px #b8ccff1d;
     }
+
     .social:is(:hover, :focus-visible) :is(svg, img) {
       filter: drop-shadow(0 0 5px #b8ccffb8);
     }
 
-    #skills { padding-top: clamp(30px, 5vw, 66px); }
-    .section-title, .contact h2 {
+    /* =========================================
+       CAPABILITIES AND TOOLS
+    ========================================= */
+
+    #skills {
+      padding-top: clamp(30px, 5vw, 66px);
+    }
+
+    .section-title,
+    .contact h2 {
       color: var(--title);
+
       font-size: clamp(34px, 5vw, 56px);
       letter-spacing: -.055em;
       line-height: 1.05;
     }
-    .section-title { margin-bottom: 34px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .section-title {
+      margin-bottom: 34px;
+    }
+
+    .grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+      gap: 16px;
+    }
+
+    .tool-grid {
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    }
+
     .card {
       padding: 27px;
+
       border: 1px solid var(--line);
       border-radius: 20px;
+
       background: #191817dd;
     }
-    .card, .project-slide, .button, .close, input, textarea {
-      transition: box-shadow .25s, border-color .25s, background .25s, color .25s;
+
+    .card,
+    .project-slide,
+    .button,
+    .close,
+    input,
+    textarea {
+      transition:
+        box-shadow .25s,
+        border-color .25s,
+        background .25s,
+        color .25s;
     }
-    .card:is(:hover, :focus-within), .project-slide:hover {
+
+    .card:is(:hover, :focus-within),
+    .project-slide:hover {
       border-color: #a1b6e982;
-      box-shadow: 0 0 24px #9ebaff29, inset 0 0 20px #b8ccff0b;
+
+      box-shadow:
+        0 0 24px #9ebaff29,
+        inset 0 0 20px #b8ccff0b;
     }
+
     .card h3 {
       margin-bottom: 12px;
+
       color: var(--title);
+
       font-size: 22px;
       letter-spacing: -.035em;
     }
-    .card ul { margin: 0; padding-left: 17px; }
-    .card li + li { margin-top: 6px; }
-    .card li, .card p, .nda-note { color: #c8c4bc; font-size: 13px; }
+
+    .card ul {
+      margin: 0;
+      padding-left: 17px;
+    }
+
+    .card li + li {
+      margin-top: 6px;
+    }
+
+    .card li,
+    .card p,
+    .nda-note {
+      color: #c8c4bc;
+      font-size: 13px;
+    }
+
     .badge {
       display: inline-block;
+
       margin-top: 14px;
       padding: 4px 9px;
+
       border: 1px solid var(--line);
       border-radius: 99px;
     }
-    .tool-card { min-height: 215px; display: flex; flex-direction: column; }
-    .tool-card .label { margin-bottom: 12px; }
-    .tool-link { align-self: flex-start; margin-top: auto; padding-top: 20px; font-size: 12px; }
-    .tool-link:hover, .tools-footer a:hover { text-decoration: underline; }
-    .tools-footer, .nda-note {
+
+    .tool-card {
+      min-height: 215px;
+
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tool-card .label {
+      margin-bottom: 12px;
+    }
+
+    .tool-link {
+      align-self: flex-start;
+
+      margin-top: auto;
+      padding-top: 20px;
+
+      font-size: 12px;
+    }
+
+    .tool-link:hover,
+    .tools-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .tools-footer,
+    .nda-note {
       margin-top: 24px;
       padding-top: 18px;
+
       border-top: 1px solid var(--line);
     }
 
+    /* =========================================
+       PROJECT CAROUSEL
+    ========================================= */
+
     .project-carousel {
       --edge: clamp(22px, 6vw, 92px);
+
       overflow: hidden;
+
       padding-block: 14px;
+
       cursor: grab;
       touch-action: pan-y;
       user-select: none;
-      -webkit-mask-image: linear-gradient(
-        90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent
-      );
-      mask-image: linear-gradient(
-        90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent
-      );
+
+      -webkit-mask-image:
+        linear-gradient(
+          90deg,
+          transparent,
+          #000 var(--edge),
+          #000 calc(100% - var(--edge)),
+          transparent
+        );
+
+      mask-image:
+        linear-gradient(
+          90deg,
+          transparent,
+          #000 var(--edge),
+          #000 calc(100% - var(--edge)),
+          transparent
+        );
     }
+
     .carousel-shell:focus-within {
       outline: 2px solid var(--glow);
       outline-offset: 4px;
+
       border-radius: 12px;
     }
-    .project-carousel.is-dragging { cursor: grabbing; }
-    .project-track { display: flex; gap: 16px; width: max-content; }
-    .project-track.is-animated { will-change: transform; }
+
+    .project-carousel.is-dragging {
+      cursor: grabbing;
+    }
+
+    .project-track {
+      display: flex;
+      gap: 16px;
+
+      width: max-content;
+    }
+
+    .project-track.is-animated {
+      will-change: transform;
+    }
+
     .project-slide {
       position: relative;
+
       flex: 0 0 clamp(310px, 57vw, 660px);
+
       height: 250px;
       overflow: hidden;
+
       border: 1px solid var(--line);
       border-radius: 18px;
-      background: radial-gradient(ellipse at 76% 30%, #3b3736, #151413 76%);
+
+      background:
+        radial-gradient(
+          ellipse at 76% 30%,
+          #3b3736,
+          #151413 76%
+        );
     }
+
     .project-slide video {
       position: absolute;
       inset: 0;
+
       width: 100%;
       height: 100%;
+
       object-fit: cover;
+
       opacity: .65;
       pointer-events: none;
     }
+
     .project-slide::after {
       content: "";
+
       position: absolute;
       inset: 0;
+
       pointer-events: none;
-      background: linear-gradient(90deg, #000c, transparent),
+
+      background:
+        linear-gradient(90deg, #000c, transparent),
         linear-gradient(0deg, #0009, transparent 55%);
     }
+
     .project-content {
       position: absolute;
       inset: 0;
       z-index: 1;
+
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+
       padding: 25px 30px;
     }
-    .project-top, .project-bottom {
+
+    .project-top,
+    .project-bottom {
       display: flex;
       align-items: center;
       justify-content: space-between;
+
       gap: 12px;
     }
-    .project-content h3 { font-size: clamp(25px, 4vw, 39px); line-height: 1.05; letter-spacing: -.05em; }
-    .project-bottom { color: #e0dbd1; font-size: 12px; }
 
-    .contact { text-align: center; }
-    .contact p { max-width: 510px; margin: 18px auto 24px; color: var(--muted); }
-    .button, .close {
+    .project-content h3 {
+      font-size: clamp(25px, 4vw, 39px);
+
+      line-height: 1.05;
+      letter-spacing: -.05em;
+    }
+
+    .project-bottom {
+      color: #e0dbd1;
+      font-size: 12px;
+    }
+
+    /* =========================================
+       CONTACT
+    ========================================= */
+
+    .contact {
+      text-align: center;
+    }
+
+    .contact p {
+      max-width: 510px;
+
+      margin: 18px auto 24px;
+
+      color: var(--muted);
+    }
+
+    .button,
+    .close {
       border: 1px solid #ffffff32;
+
       color: var(--ink);
       background: #2e2b28;
     }
-    .button { padding: 12px 20px; border-radius: 999px; }
+
+    .button {
+      padding: 12px 20px;
+      border-radius: 999px;
+    }
+
     :is(.button, .close):is(:hover, :focus-visible) {
       color: #fff;
       background: #242936;
+
       border-color: #b8ccff9c;
+
       box-shadow: 0 0 17px #9ebaff46;
     }
+
     dialog {
       width: min(560px, calc(100% - 24px));
       max-height: 90dvh;
+
       padding: clamp(22px, 5vw, 40px);
+
       color: var(--ink);
       background: #141312;
+
       border: 1px solid var(--line);
       border-radius: 24px;
     }
-    dialog::backdrop { background: #000c; backdrop-filter: blur(8px); }
-    dialog h2 { font-size: clamp(30px, 6vw, 46px); letter-spacing: -.05em; }
-    dialog p { margin-bottom: 18px; color: var(--muted); font-size: 13px; }
+
+    dialog::backdrop {
+      background: #000c;
+      backdrop-filter: blur(8px);
+    }
+
+    dialog h2 {
+      font-size: clamp(30px, 6vw, 46px);
+      letter-spacing: -.05em;
+    }
+
+    dialog p {
+      margin-bottom: 18px;
+
+      color: var(--muted);
+      font-size: 13px;
+    }
+
     .close {
       position: absolute;
+
       right: 16px;
       top: 16px;
+
       width: 36px;
       height: 36px;
+
       border-radius: 50%;
+
       font-size: 20px;
     }
-    form, form label { display: grid; gap: 7px; }
-    form { gap: 13px; }
-    input, textarea {
+
+    form,
+    form label {
+      display: grid;
+      gap: 7px;
+    }
+
+    form {
+      gap: 13px;
+    }
+
+    input,
+    textarea {
       width: 100%;
+
       padding: 10px 12px;
+
       color: var(--ink);
       background: #1b1a19;
+
       border: 1px solid #4a4540;
       border-radius: 10px;
     }
+
     :is(input, textarea):is(:hover, :focus) {
       border-color: #a3b9ec;
+
       box-shadow: 0 0 12px #9ebaff24;
     }
-    textarea { min-height: 110px; resize: vertical; }
-    .email-line { margin: 14px 0 0; }
-    .email-line a { text-decoration: underline; text-underline-offset: 3px; }
-    #formNotice:empty { display: none; }
-    footer { border-top: 1px solid var(--line); padding: 24px 0; }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .email-line {
+      margin: 14px 0 0;
+    }
+
+    .email-line a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    #formNotice:empty {
+      display: none;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 0;
+    }
+
     .footer-inner {
       display: flex;
       justify-content: space-between;
+
       gap: 12px;
+
       color: var(--muted);
+
       font-size: 10px;
       letter-spacing: .1em;
     }
 
+    /* =========================================
+       RESPONSIVE
+    ========================================= */
+
     @media (max-width: 850px) {
-      .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tool-grid {
+        grid-template-columns:
+          repeat(2, minmax(0, 1fr));
+      }
     }
+
     @media (max-width: 650px) {
-      :root { --header: 82px; }
-      .wrap { width: calc(100% - 32px); }
-      .header-inner { display: grid; gap: 2px; align-content: center; padding: 4px 0; }
-      .logo-stage { width: 40px; height: 40px; }
-      .brand { font-size: 14px; }
-      nav { overflow-x: auto; scrollbar-width: none; padding: 4px 0 6px; }
-      nav a { font-size: 10px; }
-      .hero { height: clamp(570px, calc(100svh - var(--header)), 850px); }
-      .hero-heading { top: 10%; }
-      .hero-title { font-size: clamp(27px, 9.5vw, 65px); letter-spacing: .055em; }
-      .hero-subtitle { font-size: 9px; }
-      .content-section { padding-block: 65px; }
-      .section-title { margin-bottom: 24px; }
-      .grid, .tool-grid { grid-template-columns: minmax(0, 1fr); }
-      .tool-card { min-height: 185px; }
-      .project-slide { flex-basis: clamp(235px, 80vw, 460px); height: 210px; }
-      .project-content { padding: 18px; }
-      .footer-inner { flex-direction: column; }
+      :root {
+        --header: 82px;
+      }
+
+      .wrap {
+        width: calc(100% - 32px);
+      }
+
+      .header-inner {
+        display: grid;
+
+        gap: 2px;
+        align-content: center;
+
+        padding: 4px 0;
+      }
+
+      .logo-stage {
+        width: 40px;
+        height: 40px;
+      }
+
+      .brand {
+        font-size: 14px;
+      }
+
+      nav {
+        overflow-x: auto;
+
+        scrollbar-width: none;
+        padding: 4px 0 6px;
+      }
+
+      nav a {
+        font-size: 10px;
+      }
+
+      .hero {
+        height: clamp(
+          570px,
+          calc(100svh - var(--header)),
+          850px
+        );
+      }
+
+      .hero-heading {
+        top: 10%;
+      }
+
+      .hero-title {
+        font-size: clamp(27px, 9.5vw, 65px);
+        letter-spacing: .055em;
+      }
+
+      .hero-subtitle {
+        font-size: 9px;
+      }
+
+      .content-section {
+        padding-block: 65px;
+      }
+
+      .section-title {
+        margin-bottom: 24px;
+      }
+
+      .grid,
+      .tool-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .tool-card {
+        min-height: 185px;
+      }
+
+      .project-slide {
+        flex-basis: clamp(235px, 80vw, 460px);
+        height: 210px;
+      }
+
+      .project-content {
+        padding: 18px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+      }
     }
+
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition: none !important; }
-      .social:is(:hover, :focus-visible) { transform: none; }
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+
+      .social:is(:hover, :focus-visible) {
+        transform: none;
+      }
     }
   </style>
+
+  <!--
+    Đồng bộ tất cả module Three.js cùng phiên bản.
+  -->
 
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.tsl.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/"
     }
   }
   </script>
+
 </head>
 
 <body>
+
   <div class="site-sky" aria-hidden="true"></div>
   <canvas id="site-stars" aria-hidden="true"></canvas>
 
+  <!-- =========================================
+       HEADER
+  ========================================== -->
+
   <header>
     <div class="wrap header-inner">
-      <a href="#about" class="brand" aria-label="Phatarian home">
+
+      <a href="#about"
+        class="brand"
+        aria-label="Phatarian home">
+
         <span class="logo-stage" aria-hidden="true">P</span>
         <span>PHATARIAN.</span>
+
       </a>
+
       <nav aria-label="Main navigation">
         <a href="#about">About</a>
         <a href="#skills">Capabilities</a>
@@ -452,346 +1001,940 @@
         <a href="#tools">Tools &amp; Add-ons</a>
         <a href="#contact">Contact</a>
       </nav>
+
     </div>
   </header>
 
   <main>
-    <section class="hero" id="about" aria-labelledby="heroTitle">
-      <canvas id="hero-canvas" tabindex="0"
-        aria-label="Interactive 3D artwork. Use the arrow keys to rotate."
-        hidden></canvas>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-fallback" id="heroFallback" aria-hidden="true">P</div>
 
-      <div class="hero-heading">
-        <p class="label hero-eyebrow">3D Artist</p>
-        <h1 class="hero-title" id="heroTitle">PHATARIAN</h1>
-        <p class="label hero-subtitle">Vehicle · Hard Surface · Tools</p>
+    <!-- =========================================
+         HERO
+    ========================================== -->
+
+    <section
+      class="hero"
+      id="about"
+      aria-labelledby="heroTitle">
+
+      <canvas
+        id="hero-canvas"
+        tabindex="0"
+        aria-label="Interactive 3D artwork. Arrow keys rotate. Space pauses. F shows the front view. R resets."
+        hidden>
+      </canvas>
+
+      <div
+        class="hero-glow"
+        aria-hidden="true">
       </div>
 
-      <div class="hero-social" role="group" aria-label="Social links">
+      <div
+        class="hero-fallback"
+        id="heroFallback"
+        aria-hidden="true">
+        P
+      </div>
+
+      <div class="hero-heading">
+
+        <p class="label hero-eyebrow">
+          3D Artist
+        </p>
+
+        <h1 class="hero-title" id="heroTitle">
+          PHATARIAN
+        </h1>
+
+        <p class="label hero-subtitle">
+          Vehicle · Hard Surface · Tools
+        </p>
+
+      </div>
+
+      <div
+        class="hero-social"
+        role="group"
+        aria-label="Social links">
+
         <div class="social-row featured">
-          <a class="social" href="https://superhivemarket.com/creators/phatarian3d/"
-            target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" aria-hidden="true"
+
+          <a class="social"
+            href="https://superhivemarket.com/creators/phatarian3d/"
+            target="_blank"
+            rel="noopener noreferrer">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
               style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round">
+
               <path d="M12 2 17 5v6l-5 3-5-3V5zM7 11l-5 3v5l5 3 5-3v-5m5-3 5 3v5l-5 3-5-3"/>
+
             </svg>
+
             <span>Superhive</span>
+
           </a>
-          <a class="social" href="https://phatarian.gumroad.com/"
-            target="_blank" rel="noopener noreferrer">
-            <img src="https://cdn.simpleicons.org/gumroad/E7E3DA" alt="" width="16" height="16">
+
+          <a class="social"
+            href="https://phatarian.gumroad.com/"
+            target="_blank"
+            rel="noopener noreferrer">
+
+            <img
+              src="https://cdn.simpleicons.org/gumroad/E7E3DA"
+              alt=""
+              width="16"
+              height="16">
+
             <span>Gumroad</span>
+
           </a>
+
         </div>
+
         <div class="social-row">
-          <a class="social" href="https://www.linkedin.com/"
-            target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+
+          <a class="social"
+            href="https://www.linkedin.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            title="LinkedIn">
+
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.45 20.45H16.9v-5.57c0-1.33-.03-3.04-1.86-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zm1.78 13.02H3.56V9h3.56zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46C23.23 24 24 23.21 24 22.27V1.73C24 .77 23.23 0 22.23 0z"/>
             </svg>
+
           </a>
-          <a class="social" href="https://www.facebook.com/"
-            target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-            <img src="https://cdn.simpleicons.org/facebook/E7E3DA" alt="" width="16" height="16">
+
+          <a class="social"
+            href="https://www.facebook.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+            title="Facebook">
+
+            <img
+              src="https://cdn.simpleicons.org/facebook/E7E3DA"
+              alt=""
+              width="16"
+              height="16">
+
           </a>
-          <a class="social" href="https://www.instagram.com/"
-            target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-            <img src="https://cdn.simpleicons.org/instagram/E7E3DA" alt="" width="16" height="16">
+
+          <a class="social"
+            href="https://www.instagram.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            title="Instagram">
+
+            <img
+              src="https://cdn.simpleicons.org/instagram/E7E3DA"
+              alt=""
+              width="16"
+              height="16">
+
           </a>
-          <a class="social" href="https://www.tiktok.com/"
-            target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
-            <img src="https://cdn.simpleicons.org/tiktok/E7E3DA" alt="" width="16" height="16">
+
+          <a class="social"
+            href="https://www.tiktok.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+            title="TikTok">
+
+            <img
+              src="https://cdn.simpleicons.org/tiktok/E7E3DA"
+              alt=""
+              width="16"
+              height="16">
+
           </a>
-          <a class="social" href="https://github.com/"
-            target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
-            <img src="https://cdn.simpleicons.org/github/E7E3DA" alt="" width="16" height="16">
+
+          <a class="social"
+            href="https://github.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            title="GitHub">
+
+            <img
+              src="https://cdn.simpleicons.org/github/E7E3DA"
+              alt=""
+              width="16"
+              height="16">
+
           </a>
+
         </div>
+
       </div>
+
     </section>
 
-    <section id="skills" class="content-section" aria-labelledby="skillsTitle">
+    <!-- =========================================
+         CAPABILITIES
+    ========================================== -->
+
+    <section
+      id="skills"
+      class="content-section"
+      aria-labelledby="skillsTitle">
+
       <div class="wrap">
-        <h2 class="section-title" id="skillsTitle">Capabilities</h2>
+
+        <h2 class="section-title" id="skillsTitle">
+          Capabilities
+        </h2>
+
         <div class="grid">
+
           <article class="card">
+
             <h3>Modeling &amp; UV</h3>
+
             <ul>
               <li>Hard Surface / Vehicle &amp; Mechanical Modeling / Props &amp; Assets</li>
               <li>High-poly / Low-poly / LOD Optimization</li>
               <li>Blueprint &amp; Reference-based / Camera Matching / 3D Scan &amp; CAD-based Modeling</li>
               <li>UV Unwrapping &amp; Layout</li>
             </ul>
+
           </article>
+
           <article class="card">
+
             <h3>Baking &amp; Texturing</h3>
+
             <ul>
               <li>Texture Baking</li>
               <li>PBR Texturing — Substance 3D Painter</li>
               <li>Procedural Material Creation — Substance 3D Designer</li>
             </ul>
+
           </article>
+
           <article class="card">
+
             <h3>Vehicle Rigging</h3>
+
             <ul>
               <li>Bone-based Vehicle Rigging</li>
               <li>Skinning &amp; Weight Painting</li>
               <li>Vehicle Mesh Deformation</li>
             </ul>
+
           </article>
+
           <article class="card">
+
             <h3>Rendering &amp; Look Development</h3>
+
             <ul>
               <li>Look Development (LookDev)</li>
               <li>Lighting Setup</li>
               <li>Material &amp; Shader Refinement</li>
               <li>Automotive Visualization</li>
             </ul>
-            <span class="label badge">Currently Developing</span>
+
+            <span class="label badge">
+              Currently Developing
+            </span>
+
           </article>
+
         </div>
+
       </div>
+
     </section>
 
-    <section id="work" class="content-section" aria-labelledby="workTitle">
+    <!-- =========================================
+         PROJECT EXPERIENCE
+    ========================================== -->
+
+    <section
+      id="work"
+      class="content-section"
+      aria-labelledby="workTitle">
+
       <div class="wrap">
-        <h2 class="section-title" id="workTitle">Project Experience</h2>
+
+        <h2 class="section-title" id="workTitle">
+          Project Experience
+        </h2>
+
         <div class="carousel-shell">
-          <div class="project-carousel" id="projectCarousel" tabindex="0" role="region"
+
+          <div
+            class="project-carousel"
+            id="projectCarousel"
+            tabindex="0"
+            role="region"
             aria-label="Project carousel. Use Left and Right to browse, or Space to pause or resume motion.">
+
             <div class="project-track" id="projectTrack">
+
               <article class="project-slide">
-                <video muted loop playsinline preload="none"
-                  data-video="REPLACE_WITH_THE_CREW_MOTORFEST.webm" aria-hidden="true"></video>
+
+                <video
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  data-video="REPLACE_WITH_THE_CREW_MOTORFEST.webm"
+                  aria-hidden="true">
+                </video>
+
                 <div class="project-content">
-                  <div class="project-top label"><span>Vehicle Asset</span><span>01 / 04</span></div>
+
+                  <div class="project-top label">
+                    <span>Vehicle Asset</span>
+                    <span>01 / 04</span>
+                  </div>
+
                   <h3>The Crew Motorfest</h3>
-                  <div class="project-bottom"><span>Engine modeling · UV Mapping</span><span>Vehicle</span></div>
+
+                  <div class="project-bottom">
+                    <span>Engine modeling · UV Mapping</span>
+                    <span>Vehicle</span>
+                  </div>
+
                 </div>
+
               </article>
+
               <article class="project-slide">
-                <video muted loop playsinline preload="none"
-                  data-video="REPLACE_WITH_CSR3.webm" aria-hidden="true"></video>
+
+                <video
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  data-video="REPLACE_WITH_CSR3.webm"
+                  aria-hidden="true">
+                </video>
+
                 <div class="project-content">
-                  <div class="project-top label"><span>Automotive Interior</span><span>02 / 04</span></div>
+
+                  <div class="project-top label">
+                    <span>Automotive Interior</span>
+                    <span>02 / 04</span>
+                  </div>
+
                   <h3>CSR3</h3>
-                  <div class="project-bottom"><span>Interior modeling · UV Mapping</span><span>Interior</span></div>
+
+                  <div class="project-bottom">
+                    <span>Interior modeling · UV Mapping</span>
+                    <span>Interior</span>
+                  </div>
+
                 </div>
+
               </article>
+
               <article class="project-slide">
-                <video muted loop playsinline preload="none"
-                  data-video="REPLACE_WITH_REAL_RACING_3.webm" aria-hidden="true"></video>
+
+                <video
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  data-video="REPLACE_WITH_REAL_RACING_3.webm"
+                  aria-hidden="true">
+                </video>
+
                 <div class="project-content">
-                  <div class="project-top label"><span>Automotive Interior</span><span>03 / 04</span></div>
+
+                  <div class="project-top label">
+                    <span>Automotive Interior</span>
+                    <span>03 / 04</span>
+                  </div>
+
                   <h3>Real Racing 3</h3>
-                  <div class="project-bottom"><span>Interior modeling · UV Mapping</span><span>Interior</span></div>
+
+                  <div class="project-bottom">
+                    <span>Interior modeling · UV Mapping</span>
+                    <span>Interior</span>
+                  </div>
+
                 </div>
+
               </article>
+
               <article class="project-slide">
-                <video muted loop playsinline preload="none"
-                  data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm" aria-hidden="true"></video>
+
+                <video
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm"
+                  aria-hidden="true">
+                </video>
+
                 <div class="project-content">
-                  <div class="project-top label"><span>Technical Asset Work</span><span>04 / 04</span></div>
+
+                  <div class="project-top label">
+                    <span>Technical Asset Work</span>
+                    <span>04 / 04</span>
+                  </div>
+
                   <h3>Mafia: The Old Country</h3>
-                  <div class="project-bottom"><span>Vehicle rigging · Deformation</span><span>Vehicle</span></div>
+
+                  <div class="project-bottom">
+                    <span>Vehicle rigging · Deformation</span>
+                    <span>Vehicle</span>
+                  </div>
+
                 </div>
+
               </article>
+
             </div>
+
           </div>
+
         </div>
+
         <p class="nda-note">
-          * Additional projects and production work are not displayed due to Non-Disclosure Agreements (NDA).
+          * Additional projects and production work are not displayed
+          due to Non-Disclosure Agreements (NDA).
         </p>
+
       </div>
+
     </section>
 
-    <section id="tools" class="content-section" aria-labelledby="toolsTitle">
+    <!-- =========================================
+         TOOLS
+    ========================================== -->
+
+    <section
+      id="tools"
+      class="content-section"
+      aria-labelledby="toolsTitle">
+
       <div class="wrap">
-        <h2 class="section-title" id="toolsTitle">Tools &amp; Add-ons</h2>
+
+        <h2 class="section-title" id="toolsTitle">
+          Tools &amp; Add-ons
+        </h2>
+
         <div class="grid tool-grid">
+
           <article class="card tool-card">
-            <span class="label">Blender · 3ds Max</span>
+
+            <span class="label">
+              Blender · 3ds Max
+            </span>
+
             <h3>Blend Object Transfer</h3>
-            <p>A workflow tool for transferring objects between Blender and 3ds Max through FBX exchange.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d"
-              target="_blank" rel="noopener noreferrer">Explore tool ↗</a>
+
+            <p>
+              A workflow tool for transferring objects between
+              Blender and 3ds Max through FBX exchange.
+            </p>
+
+            <a class="tool-link"
+              href="https://beacons.ai/phatarian3d"
+              target="_blank"
+              rel="noopener noreferrer">
+              Explore tool ↗
+            </a>
+
           </article>
+
           <article class="card tool-card">
-            <span class="label">Blender Add-on</span>
+
+            <span class="label">
+              Blender Add-on
+            </span>
+
             <h3>Side Panel Browser</h3>
-            <p>Browse and manage Blender side panels directly in the 3D Viewport and UV Editor.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d"
-              target="_blank" rel="noopener noreferrer">Explore tool ↗</a>
+
+            <p>
+              Browse and manage Blender side panels directly
+              in the 3D Viewport and UV Editor.
+            </p>
+
+            <a class="tool-link"
+              href="https://beacons.ai/phatarian3d"
+              target="_blank"
+              rel="noopener noreferrer">
+              Explore tool ↗
+            </a>
+
           </article>
+
           <article class="card tool-card">
-            <span class="label">Workflow Utilities</span>
+
+            <span class="label">
+              Workflow Utilities
+            </span>
+
             <h3>Phatarian Utilities</h3>
-            <p>A collection of custom utilities designed to streamline repetitive 3D production tasks.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d"
-              target="_blank" rel="noopener noreferrer">Explore tools ↗</a>
+
+            <p>
+              A collection of custom utilities designed
+              to streamline repetitive 3D production tasks.
+            </p>
+
+            <a class="tool-link"
+              href="https://beacons.ai/phatarian3d"
+              target="_blank"
+              rel="noopener noreferrer">
+              Explore tools ↗
+            </a>
+
           </article>
+
         </div>
+
         <div class="tools-footer">
+
           <a href="https://beacons.ai/phatarian3d"
-            target="_blank" rel="noopener noreferrer">Discover more from Phatarian ↗</a>
+            target="_blank"
+            rel="noopener noreferrer">
+
+            Discover more from Phatarian ↗
+
+          </a>
+
         </div>
+
       </div>
+
     </section>
 
-    <section id="contact" class="content-section contact">
+    <!-- =========================================
+         CONTACT
+    ========================================== -->
+
+    <section
+      id="contact"
+      class="content-section contact">
+
       <div class="wrap">
-        <h2>Let's make<br>something great.</h2>
-        <p>Got an idea or an opportunity? Let me know — we might make something great together.</p>
-        <button class="button" id="openContact" type="button">Let's do it. ↗</button>
+
+        <h2>
+          Let's make<br>
+          something great.
+        </h2>
+
+        <p>
+          Got an idea or an opportunity?
+          Let me know — we might make something great together.
+        </p>
+
+        <button
+          class="button"
+          id="openContact"
+          type="button">
+
+          Let's do it. ↗
+
+        </button>
+
       </div>
+
     </section>
+
   </main>
 
-  <dialog id="contactDialog" aria-labelledby="modalTitle">
-    <button class="close" id="closeContact" type="button" aria-label="Close contact form">×</button>
-    <span class="label">PHATARIAN / CONTACT</span>
-    <h2 id="modalTitle">Let's do it.</h2>
-    <p>Have an idea, an opportunity, or just want to connect? Send me a message.</p>
-    <form id="contactForm">
-      <label>Title / Subject <input name="subject" required maxlength="150" autofocus></label>
-      <label>Your Name <input name="name" required maxlength="100" autocomplete="name"></label>
-      <label>Your Email <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
-      <label>Message <textarea name="message" required maxlength="5000"></textarea></label>
-      <button class="button" type="submit">Open Gmail Compose ↗</button>
-      <p id="formNotice" role="status"></p>
-    </form>
-    <p class="email-line">
-      Or email me directly at
-      <a href="mailto:phatarian.3d@gmail.com">phatarian.3d@gmail.com</a>
+  <!-- =========================================
+       CONTACT DIALOG
+  ========================================== -->
+
+  <dialog
+    id="contactDialog"
+    aria-labelledby="modalTitle">
+
+    <button
+      class="close"
+      id="closeContact"
+      type="button"
+      aria-label="Close contact form">
+
+      ×
+
+    </button>
+
+    <span class="label">
+      PHATARIAN / CONTACT
+    </span>
+
+    <h2 id="modalTitle">
+      Let's do it.
+    </h2>
+
+    <p>
+      Have an idea, an opportunity,
+      or just want to connect? Send me a message.
     </p>
+
+    <form id="contactForm">
+
+      <label>
+        Title / Subject
+
+        <input
+          name="subject"
+          required
+          maxlength="150"
+          autofocus>
+      </label>
+
+      <label>
+        Your Name
+
+        <input
+          name="name"
+          required
+          maxlength="100"
+          autocomplete="name">
+      </label>
+
+      <label>
+        Your Email
+
+        <input
+          type="email"
+          name="email"
+          required
+          maxlength="254"
+          autocomplete="email">
+      </label>
+
+      <label>
+        Message
+
+        <textarea
+          name="message"
+          required
+          maxlength="5000"></textarea>
+      </label>
+
+      <button class="button" type="submit">
+        Open Gmail Compose ↗
+      </button>
+
+      <p id="formNotice" role="status"></p>
+
+    </form>
+
+    <p class="email-line">
+
+      Or email me directly at
+
+      <a href="mailto:phatarian.3d@gmail.com">
+        phatarian.3d@gmail.com
+      </a>
+
+    </p>
+
   </dialog>
 
   <footer>
+
     <div class="wrap footer-inner">
+
       <strong>PHATARIAN.</strong>
-      <span>© 2026 PHATARIAN. · 3D ARTIST · VEHICLE &amp; HARD SURFACE</span>
+
+      <span>
+        © 2026 PHATARIAN. · 3D ARTIST · VEHICLE &amp; HARD SURFACE
+      </span>
+
     </div>
+
   </footer>
+
+  <!-- =========================================
+       BACKGROUND STAR SYSTEM
+  ========================================== -->
 
   <script>
     (() => {
+
       const canvas = document.getElementById("site-stars");
       const ctx = canvas.getContext("2d");
+
       if (!ctx) return;
 
-      const motion = matchMedia("(prefers-reduced-motion: reduce)");
-      const random = (a, b) => a + Math.random() * (b - a);
-      const colors = ["#e6ebff", "#a9c6ff", "#ffe4be"];
+      const motion = matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      );
+
+      const random = (a, b) =>
+        a + Math.random() * (b - a);
+
+      const colors = [
+        "#e6ebff",
+        "#a9c6ff",
+        "#ffe4be"
+      ];
 
       const halos = colors.map(color => {
+
         const sprite = document.createElement("canvas");
-        sprite.width = sprite.height = 32;
+
+        sprite.width = 32;
+        sprite.height = 32;
+
         const pen = sprite.getContext("2d");
-        const gradient = pen.createRadialGradient(16, 16, 0, 16, 16, 16);
+
+        const gradient = pen.createRadialGradient(
+          16, 16, 0,
+          16, 16, 16
+        );
+
         gradient.addColorStop(0, color);
         gradient.addColorStop(.22, color + "70");
         gradient.addColorStop(1, color + "00");
+
         pen.fillStyle = gradient;
         pen.fillRect(0, 0, 32, 32);
+
         return sprite;
+
       });
 
-      let w = 1, h = 1, raf = 0;
-      let tx = 0, ty = 0, px = 0, py = 0;
-      let stars = [], meteor = null, nextMeteor = Infinity;
+      let w = 1;
+      let h = 1;
+      let raf = 0;
+
+      let tx = 0;
+      let ty = 0;
+
+      let px = 0;
+      let py = 0;
+
+      let stars = [];
+
+      let meteor = null;
+      let nextMeteor = Infinity;
 
       function resize() {
+
         w = innerWidth;
         h = innerHeight;
-        const dpr = Math.min(devicePixelRatio || 1, 1.6);
+
+        const dpr = Math.min(
+          devicePixelRatio || 1,
+          1.6
+        );
+
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = Math.max(100, Math.min(490, Math.round(w * h / 3800)));
-        stars = Array.from({ length: count }, (_, i) => {
-          const layer = i < count * .62 ? 0 : i < count * .92 ? 1 : 2;
-          return {
-            u: Math.random(), v: Math.random(), layer,
-            radius: random(.32, .64) + layer * .21,
-            alpha: random(.2, .48) + layer * .09,
-            phase: random(0, Math.PI * 2),
-            speed: random(.65, 2.25),
-            color: i % 7 === 0 ? 2 : i % 4 === 0 ? 1 : 0
-          };
-        });
+        ctx.setTransform(
+          dpr, 0,
+          0, dpr,
+          0, 0
+        );
+
+        const count = Math.max(
+          100,
+          Math.min(
+            490,
+            Math.round(w * h / 3800)
+          )
+        );
+
+        stars = Array.from(
+          { length: count },
+          (_, i) => {
+
+            const layer =
+              i < count * .62 ? 0 :
+              i < count * .92 ? 1 : 2;
+
+            return {
+              u: Math.random(),
+              v: Math.random(),
+
+              layer,
+
+              radius: random(.32, .64) + layer * .21,
+              alpha: random(.2, .48) + layer * .09,
+
+              phase: random(0, Math.PI * 2),
+              speed: random(.65, 2.25),
+
+              color:
+                i % 7 === 0 ? 2 :
+                i % 4 === 0 ? 1 : 0
+            };
+
+          }
+        );
 
         meteor = null;
+
         draw(performance.now());
       }
 
       function draw(now) {
+
         const still = motion.matches;
-        px = still ? 0 : px + (tx - px) * .055;
-        py = still ? 0 : py + (ty - py) * .055;
-        const scroll = still ? 0 : Math.min(1, scrollY / Math.max(1, h * 2));
+
+        px = still
+          ? 0
+          : px + (tx - px) * .055;
+
+        py = still
+          ? 0
+          : py + (ty - py) * .055;
+
+        const scroll = still
+          ? 0
+          : Math.min(
+              1,
+              scrollY / Math.max(1, h * 2)
+            );
+
         ctx.clearRect(0, 0, w, h);
 
         for (const star of stars) {
+
           const depth = [3, 10, 23][star.layer];
+
           const x = star.u * w + px * depth;
-          const y = star.v * h + (py - scroll * .75) * depth;
-          const pulse = still ? .8 : .71 + .29 * Math.sin(now * .001 * star.speed + star.phase);
+
+          const y =
+            star.v * h +
+            (py - scroll * .75) * depth;
+
+          const pulse = still
+            ? .8
+            : .71 + .29 * Math.sin(
+                now * .001 * star.speed +
+                star.phase
+              );
 
           if (star.layer) {
-            const size = star.layer === 2 ? 12 : 6;
-            ctx.globalAlpha = star.alpha * pulse * .58;
-            ctx.drawImage(halos[star.color], x - size / 2, y - size / 2, size, size);
+
+            const size =
+              star.layer === 2 ? 12 : 6;
+
+            ctx.globalAlpha =
+              star.alpha * pulse * .58;
+
+            ctx.drawImage(
+              halos[star.color],
+              x - size / 2,
+              y - size / 2,
+              size,
+              size
+            );
+
           }
 
           ctx.globalAlpha = star.alpha * pulse;
+
           ctx.fillStyle = colors[star.color];
+
           ctx.beginPath();
-          ctx.arc(x, y, star.radius, 0, Math.PI * 2);
+
+          ctx.arc(
+            x,
+            y,
+            star.radius,
+            0,
+            Math.PI * 2
+          );
+
           ctx.fill();
+
         }
 
         ctx.globalAlpha = 1;
+
         if (still) return;
 
         if (!meteor && now >= nextMeteor) {
-          const direction = Math.random() < .22 ? -1 : 1;
+
+          const direction =
+            Math.random() < .22 ? -1 : 1;
+
           meteor = {
-            start: now, life: random(800, 1250),
-            x: (direction === 1 ? random(.04, .28) : random(.72, .96)) * w,
+
+            start: now,
+            life: random(800, 1250),
+
+            x: (
+              direction === 1
+                ? random(.04, .28)
+                : random(.72, .96)
+            ) * w,
+
             y: random(.12, .48) * h,
+
             dx: direction * random(.52, .78) * w,
             dy: random(.06, .16) * h,
+
             tail: random(70, 145)
+
           };
+
           nextMeteor = now + random(9000, 17000);
         }
+
         if (!meteor) return;
 
         const m = meteor;
-        const p = (now - m.start) / m.life;
-        if (p >= 1) { meteor = null; return; }
 
-        const x = m.x + m.dx * p;
-        const y = m.y + m.dy * p;
+        const progress =
+          (now - m.start) / m.life;
+
+        if (progress >= 1) {
+          meteor = null;
+          return;
+        }
+
+        const x = m.x + m.dx * progress;
+        const y = m.y + m.dy * progress;
+
         const length = Math.hypot(m.dx, m.dy);
-        const tailX = x - m.tail * m.dx / length;
-        const tailY = y - m.tail * m.dy / length;
-        const gradient = ctx.createLinearGradient(tailX, tailY, x, y);
+
+        const tailX =
+          x - m.tail * m.dx / length;
+
+        const tailY =
+          y - m.tail * m.dy / length;
+
+        const gradient = ctx.createLinearGradient(
+          tailX,
+          tailY,
+          x,
+          y
+        );
+
         gradient.addColorStop(0, "#a9c6ff00");
         gradient.addColorStop(.77, "#a9c6ff78");
         gradient.addColorStop(1, "#fff");
 
-        ctx.globalAlpha = .86 * Math.sin(Math.PI * p);
+        ctx.globalAlpha =
+          .86 * Math.sin(Math.PI * progress);
+
         ctx.lineWidth = 1.2;
         ctx.strokeStyle = gradient;
+
         ctx.beginPath();
         ctx.moveTo(tailX, tailY);
         ctx.lineTo(x, y);
         ctx.stroke();
-        ctx.drawImage(halos[1], x - 7, y - 7, 14, 14);
+
+        ctx.drawImage(
+          halos[1],
+          x - 7,
+          y - 7,
+          14,
+          14
+        );
+
         ctx.globalAlpha = 1;
       }
 
@@ -801,794 +1944,3280 @@
       }
 
       function sync() {
+
         cancelAnimationFrame(raf);
+
         meteor = null;
-        nextMeteor = performance.now() + random(4500, 8500);
+
+        nextMeteor =
+          performance.now() + random(4500, 8500);
+
         if (document.hidden) return;
-        if (motion.matches) draw(performance.now());
-        else raf = requestAnimationFrame(tick);
+
+        if (motion.matches) {
+          draw(performance.now());
+        } else {
+          raf = requestAnimationFrame(tick);
+        }
       }
 
-      addEventListener("resize", resize, { passive: true });
+      addEventListener(
+        "resize",
+        resize,
+        { passive: true }
+      );
+
       addEventListener("pointermove", event => {
+
         if (event.pointerType !== "mouse") return;
-        tx = 2 * event.clientX / Math.max(1, w) - 1;
-        ty = 2 * event.clientY / Math.max(1, h) - 1;
+
+        tx =
+          2 * event.clientX /
+          Math.max(1, w) - 1;
+
+        ty =
+          2 * event.clientY /
+          Math.max(1, h) - 1;
+
       }, { passive: true });
-      document.documentElement.addEventListener("pointerleave", () => { tx = ty = 0; });
-      document.addEventListener("visibilitychange", sync);
+
+      document.documentElement.addEventListener(
+        "pointerleave",
+        () => {
+          tx = 0;
+          ty = 0;
+        }
+      );
+
+      document.addEventListener(
+        "visibilitychange",
+        sync
+      );
+
       motion.addEventListener("change", sync);
+
       resize();
       sync();
-    })();
 
+    })();
+  </script>
+
+  <!-- =========================================
+       PROJECT CAROUSEL
+  ========================================== -->
+
+  <script>
     (() => {
-      const viewport = document.getElementById("projectCarousel");
-      const track = document.getElementById("projectTrack");
+
+      const viewport =
+        document.getElementById("projectCarousel");
+
+      const track =
+        document.getElementById("projectTrack");
+
       const originals = [...track.children];
-      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+      const motion = matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      );
 
       for (const slide of originals) {
+
         const copy = slide.cloneNode(true);
+
         copy.setAttribute("aria-hidden", "true");
+
         track.append(copy);
       }
 
-      const videos = [...track.querySelectorAll("video")].filter(video => {
+      const videos = [
+        ...track.querySelectorAll("video")
+      ].filter(video => {
+
         const url = video.dataset.video;
+
         if (!url || url.startsWith("REPLACE_WITH_")) {
           video.hidden = true;
           return false;
         }
+
         video.src = url;
         video.muted = true;
+
         return true;
       });
 
-      let offset = 0, step = 0, cycle = 0;
-      let pointer = null, lastX = 0, dragging = false;
-      let inView = false, paused = false, frameId = 0, lastTime = 0, lastVideoCheck = 0;
+      let offset = 0;
+      let step = 0;
+      let cycle = 0;
 
-      const wrap = value => cycle ? (value % cycle + cycle) % cycle : 0;
-      const canAnimate = () => inView && !paused && !motion.matches && !document.hidden;
-      const paint = () => { track.style.transform = `translate3d(${-offset}px,0,0)`; };
+      let pointer = null;
+      let lastX = 0;
+      let dragging = false;
+
+      let inView = false;
+      let paused = false;
+
+      let frameId = 0;
+      let lastTime = 0;
+      let lastVideoCheck = 0;
+
+      const wrap = value =>
+        cycle
+          ? (value % cycle + cycle) % cycle
+          : 0;
+
+      const canAnimate = () =>
+        inView &&
+        !paused &&
+        !motion.matches &&
+        !document.hidden;
+
+      function paint() {
+
+        track.style.transform =
+          `translate3d(${-offset}px,0,0)`;
+
+      }
 
       function syncVideos() {
+
         if (!videos.length) return;
-        const bounds = viewport.getBoundingClientRect();
+
+        const bounds =
+          viewport.getBoundingClientRect();
 
         for (const video of videos) {
-          const rect = video.getBoundingClientRect();
-          const visibleWidth = Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left);
-          const shouldPlay = canAnimate() && visibleWidth > 24;
-          if (shouldPlay && video.paused) video.play().catch(() => {});
-          else if (!shouldPlay && !video.paused) video.pause();
+
+          const rect =
+            video.getBoundingClientRect();
+
+          const visibleWidth =
+            Math.min(rect.right, bounds.right) -
+            Math.max(rect.left, bounds.left);
+
+          const shouldPlay =
+            canAnimate() && visibleWidth > 24;
+
+          if (shouldPlay && video.paused) {
+            video.play().catch(() => {});
+          } else if (!shouldPlay && !video.paused) {
+            video.pause();
+          }
         }
       }
 
-      function move(dx) { offset = wrap(offset + dx); paint(); }
+      function move(dx) {
+        offset = wrap(offset + dx);
+        paint();
+      }
 
       function measure() {
+
         if (!originals.length) return;
+
         const previousStep = step;
-        step = originals[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).gap) || 0);
+
+        step =
+          originals[0].getBoundingClientRect().width +
+          (parseFloat(getComputedStyle(track).gap) || 0);
+
         cycle = step * originals.length;
-        offset = wrap(previousStep ? offset * step / previousStep : step * .04);
+
+        offset = wrap(
+          previousStep
+            ? offset * step / previousStep
+            : step * .04
+        );
+
         paint();
         syncVideos();
       }
 
       function tick(now) {
-        const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
+
+        const dt = lastTime
+          ? Math.min(
+              (now - lastTime) / 1000,
+              .05
+            )
+          : 0;
+
         lastTime = now;
-        if (!dragging) move(dt * 32);
-        if (videos.length && now - lastVideoCheck >= 250) {
+
+        if (!dragging) {
+          move(dt * 32);
+        }
+
+        if (
+          videos.length &&
+          now - lastVideoCheck >= 250
+        ) {
           syncVideos();
           lastVideoCheck = now;
         }
+
         frameId = requestAnimationFrame(tick);
       }
 
       function sync() {
+
         cancelAnimationFrame(frameId);
-        frameId = lastTime = 0;
+
+        frameId = 0;
+        lastTime = 0;
+
         const animate = canAnimate();
-        track.classList.toggle("is-animated", animate);
-        if (animate) frameId = requestAnimationFrame(tick);
+
+        track.classList.toggle(
+          "is-animated",
+          animate
+        );
+
+        if (animate) {
+          frameId = requestAnimationFrame(tick);
+        }
+
         syncVideos();
       }
 
       viewport.addEventListener("pointerdown", event => {
-        if (event.button !== 0 || pointer !== null) return;
+
+        if (
+          event.button !== 0 ||
+          pointer !== null
+        ) return;
+
         pointer = event.pointerId;
         lastX = event.clientX;
+
         viewport.setPointerCapture(pointer);
       });
+
       viewport.addEventListener("pointermove", event => {
+
         if (event.pointerId !== pointer) return;
-        if (!dragging && Math.abs(event.clientX - lastX) < 4) return;
+
+        if (
+          !dragging &&
+          Math.abs(event.clientX - lastX) < 4
+        ) return;
+
         dragging = true;
+
         viewport.classList.add("is-dragging");
+
         move(lastX - event.clientX);
+
         lastX = event.clientX;
       });
-      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+
+      for (const type of [
+        "pointerup",
+        "pointercancel",
+        "lostpointercapture"
+      ]) {
+
         viewport.addEventListener(type, event => {
+
           if (event.pointerId !== pointer) return;
+
           pointer = null;
           dragging = false;
+
           viewport.classList.remove("is-dragging");
+
           syncVideos();
+
         });
       }
 
       viewport.addEventListener("wheel", event => {
-        if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+
+        if (
+          Math.abs(event.deltaX) <=
+          Math.abs(event.deltaY)
+        ) return;
+
         event.preventDefault();
-        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
+
+        const unit =
+          event.deltaMode === 1 ? 16 :
+          event.deltaMode === 2
+            ? viewport.clientWidth
+            : 1;
+
         move(event.deltaX * unit);
+
         syncVideos();
+
       }, { passive: false });
 
       viewport.addEventListener("keydown", event => {
-        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+
+        if (
+          event.key === "ArrowLeft" ||
+          event.key === "ArrowRight"
+        ) {
+
           event.preventDefault();
-          move(event.key === "ArrowRight" ? step : -step);
+
+          move(
+            event.key === "ArrowRight"
+              ? step
+              : -step
+          );
+
           syncVideos();
+
         } else if (event.code === "Space") {
+
           event.preventDefault();
+
           if (event.repeat || motion.matches) return;
+
           paused = !paused;
+
           sync();
         }
       });
 
       new ResizeObserver(measure).observe(viewport);
-      new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
-        sync();
-      }).observe(viewport);
-      motion.addEventListener("change", sync);
-      document.addEventListener("visibilitychange", sync);
-      measure();
-    })();
 
+      new IntersectionObserver(([entry]) => {
+
+        inView = entry.isIntersecting;
+
+        sync();
+
+      }).observe(viewport);
+
+      motion.addEventListener("change", sync);
+
+      document.addEventListener(
+        "visibilitychange",
+        sync
+      );
+
+      measure();
+
+    })();
+  </script>
+
+  <!-- =========================================
+       CONTACT FORM
+  ========================================== -->
+
+  <script>
     (() => {
-      const dialog = document.getElementById("contactDialog");
-      const openButton = document.getElementById("openContact");
-      const closeButton = document.getElementById("closeContact");
-      const form = document.getElementById("contactForm");
-      const notice = document.getElementById("formNotice");
+
+      const dialog =
+        document.getElementById("contactDialog");
+
+      const openButton =
+        document.getElementById("openContact");
+
+      const closeButton =
+        document.getElementById("closeContact");
+
+      const form =
+        document.getElementById("contactForm");
+
+      const notice =
+        document.getElementById("formNotice");
 
       openButton.addEventListener("click", () => {
+
         dialog.showModal();
+
         document.body.classList.add("modal-open");
+
       });
-      closeButton.addEventListener("click", () => dialog.close());
-      dialog.addEventListener("close", () => document.body.classList.remove("modal-open"));
+
+      closeButton.addEventListener("click", () => {
+        dialog.close();
+      });
+
+      dialog.addEventListener("close", () => {
+
+        document.body.classList.remove("modal-open");
+
+      });
+
       dialog.addEventListener("click", event => {
+
         if (event.target !== dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right ||
-            event.clientY < rect.top || event.clientY > rect.bottom) {
+
+        const rect =
+          dialog.getBoundingClientRect();
+
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        ) {
           dialog.close();
         }
       });
 
       form.addEventListener("submit", event => {
+
         event.preventDefault();
+
         const data = new FormData(form);
-        const value = key => String(data.get(key) || "").trim();
+
+        const value = key =>
+          String(data.get(key) || "").trim();
+
         const query = new URLSearchParams({
+
           view: "cm",
           fs: "1",
+
           to: "phatarian.3d@gmail.com",
+
           su: value("subject"),
-          body: `Hello Phatarian,\n\n${value("message")}\n\nName: ${value("name")}\nEmail: ${value("email")}`
+
+          body:
+            `Hello Phatarian,\n\n` +
+            `${value("message")}\n\n` +
+            `Name: ${value("name")}\n` +
+            `Email: ${value("email")}`
+
         });
-        window.open(`https://mail.google.com/mail/?${query}`, "_blank", "noopener,noreferrer");
+
+        window.open(
+          `https://mail.google.com/mail/?${query}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+
         notice.textContent =
-          "Review your draft in Gmail and press Send. If no tab opens, use the email link below.";
+          "Review your draft in Gmail and press Send. " +
+          "If no tab opens, use the email link below.";
+
       });
+
     })();
   </script>
 
+  <!-- =========================================
+       THREE.JS WEBGPU
+       BLENDER-INSPIRED METALLIC LOOKDEV
+       AGX + HDRI + SELF-SHADOW
+  ========================================== -->
+
   <script type="module">
+
     import * as THREE from "three/webgpu";
-    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-    import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+
+    import {
+      GLTFLoader
+    } from "three/addons/loaders/GLTFLoader.js";
+
+    import {
+      DRACOLoader
+    } from "three/addons/loaders/DRACOLoader.js";
+
+    import {
+      MeshoptDecoder
+    } from "three/addons/libs/meshopt_decoder.module.js";
+
+    import {
+      RGBELoader
+    } from "three/addons/loaders/RGBELoader.js";
+
+
+    /* =========================================
+       01. GITHUB ASSETS
+    ========================================= */
 
     const REPO = "phatarian/welcome";
+
     const BRANCH = "main";
+
     const SUB_FOLDER = "asset/models/logo";
 
-    const encodePath = path => path.split("/").map(encodeURIComponent).join("/");
+    const encodePath = path =>
+      path
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
+
     const rawURL = path =>
-      `https://raw.githubusercontent.com/${REPO}/${encodeURIComponent(BRANCH)}/${encodePath(path)}`;
+      `https://raw.githubusercontent.com/` +
+      `${REPO}/` +
+      `${encodeURIComponent(BRANCH)}/` +
+      `${encodePath(path)}`;
 
     const ASSETS = {
-      logo: rawURL("asset/models/LogoModel.glb"),
-      lighting: rawURL("asset/lighting/hero_lighting.glb"),
-      hdr: rawURL("asset/hdri/studio_wizja_02_2k.hdr")
+
+      logo: rawURL(
+        "asset/models/LogoModel.glb"
+      ),
+
+      lighting: rawURL(
+        "asset/lighting/hero_lighting.glb"
+      ),
+
+      hdr: rawURL(
+        "asset/hdri/studio_wizja_02_2k.hdr"
+      )
+
     };
+
+
+    /* =========================================
+       02. RENDER LOOK DEVELOPMENT
+
+       Đây là khu vực chính để chỉnh
+       chất lượng hình ảnh và ánh sáng.
+    ========================================= */
 
     const LOOK = {
-      exposure: 1.0,            // Linear multiplier. Blender 0 EV = 1.0.
-      environmentIntensity: 1.0,
-      cycleSatelliteMaterials: true // Set false to compare original GLB materials.
+
+      /*
+        AgX exposure.
+        Khuyến nghị: 0.70 - 0.85
+      */
+
+      exposure: 0.8,
+
+      /*
+        Cường độ HDRI.
+        Khuyến nghị: 0.30 - 0.50
+      */
+
+      environmentIntensity: 0.4,
+
+      /*
+        Xoay HDRI theo trục Y, đơn vị độ.
+        Dùng để kiểm soát hướng phản chiếu.
+      */
+
+      environmentRotationY: 0,
+
+      /*
+        Sử dụng lighting rig từ Blender.
+      */
+
+      useImportedLighting: true,
+
+      /*
+        Hệ số giảm đèn chính import.
+      */
+
+      importedKeyMultiplier: 0.60,
+
+      /*
+        Giới hạn cường độ directional key.
+      */
+
+      importedKeyMaximum: 2.1,
+
+      /*
+        Hệ số giảm đèn phụ import.
+      */
+
+      importedFillMultiplier: 0.10,
+
+      /*
+        Giới hạn tổng directional fill.
+      */
+
+      importedFillMaximum: 0.65,
+
+      /*
+        Đèn Point/Spot dùng đơn vị khác
+        DirectionalLight nên cần giới hạn riêng.
+      */
+
+      importedLocalLightMultiplier: 0.08,
+
+      importedLocalLightMaximum: 8.0,
+
+      /*
+        Đèn dự phòng khi thiếu lighting GLB.
+      */
+
+      keyIntensity: 2.1,
+
+      fillIntensity: 0.12,
+
+      rimIntensity: 0.65,
+
+      /*
+        Không sử dụng AmbientLight hoặc
+        HemisphereLight để tránh phẳng khối.
+      */
+
+      ambientIntensity: 0,
+
+      hemisphereIntensity: 0,
+
+      /*
+        Giữ nguyên material từ Blender.
+      */
+
+      preserveOriginalMaterials: true,
+
+      /*
+        Chỉ có tác dụng khi
+        preserveOriginalMaterials = false.
+      */
+
+      overrideMetalness: 0.95,
+
+      overrideRoughness: 0.26,
+
+      /*
+        Không áp dụng material cycling
+        cho logo chính.
+      */
+
+      cycleSatelliteMaterials: true,
+
+      showSatellites: true,
+
+      /*
+        Vô hiệu hóa chuyển động tự động
+        nếu muốn dùng như một ảnh render tĩnh.
+      */
+
+      autoRotate: true,
+
+      rotationSpeed: 0.135,
+
+      /*
+        Bật để xem thông số ở DevTools.
+      */
+
+      debug: false
+
     };
+
+
+    /* =========================================
+       03. SHADOW QUALITY
+    ========================================= */
 
     const SHADOW = {
-      mapSize: 2048, // Use 1024 if GPU profiling calls for it.
-      radius: 1.5,   // PCF radius; larger values give softer edges.
-      bias: -0.0001,
-      normalBias: 0.02
+
+      enabled: true,
+
+      /*
+        2048: cân bằng chất lượng và hiệu suất.
+        4096: dùng để kiểm tra desktop.
+      */
+
+      mapSize: 2048,
+
+      /*
+        Chế độ PCFSoft có kernel riêng.
+        Radius chủ yếu hữu ích khi dùng PCF.
+      */
+
+      radius: 1.25,
+
+      bias: -0.0005,
+
+      normalBias: 0.02,
+
+      /*
+        Khoảng dư quanh logo.
+      */
+
+      padding: 0.12,
+
+      /*
+        Biên độ chuyển động theo chiều dọc.
+      */
+
+      floatMargin: 0.055,
+
+      /*
+        Khoảng cách camera shadow
+        tới tâm của logo.
+      */
+
+      lightDistance: 10,
+
+      /*
+        Vô hiệu hóa bóng ngoài ý muốn
+        từ các vệ tinh lên logo chính.
+      */
+
+      satelliteCastShadow: false,
+
+      satelliteReceiveShadow: false
+
     };
 
-    const ORBIT = { height: 1.79, rearDepth: 7.6, frontDepth: 1.85 };
-    const MODES = ["default", "metallic", "normal", "wireframe"];
+
+    /* =========================================
+       04. CAMERA AND ORBIT
+    ========================================= */
+
+    const CAMERA = {
+
+      fov: 39,
+
+      near: 0.1,
+
+      far: 80,
+
+      distance: 11.45,
+
+      maxPixelRatio: 2
+
+    };
+
+    const LOGO = {
+
+      size: 3.08,
+
+      y: 0.13,
+
+      floatAmount: 0.045,
+
+      floatSpeed: 0.68
+
+    };
+
+    const ORBIT = {
+
+      height: 1.79,
+
+      rearDepth: 7.6,
+
+      frontDepth: 1.85,
+
+      speed: 0.112
+
+    };
+
+    const MODES = [
+      "default",
+      "metallic",
+      "normal",
+      "wireframe"
+    ];
+
     const TAU = Math.PI * 2;
-    const random = (a, b) => a + Math.random() * (b - a);
+
+    const random = (a, b) =>
+      a + Math.random() * (b - a);
+
+    const clamp = THREE.MathUtils.clamp;
+
+
+    /* =========================================
+       05. LOAD SATELLITE FILE LIST
+    ========================================= */
 
     async function listSubModels() {
+
       const endpoint =
-        `https://api.github.com/repos/${REPO}/contents/${encodePath(SUB_FOLDER)}?ref=${encodeURIComponent(BRANCH)}`;
+        `https://api.github.com/repos/${REPO}/` +
+        `contents/${encodePath(SUB_FOLDER)}` +
+        `?ref=${encodeURIComponent(BRANCH)}`;
+
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 9000);
+
+      const timeout = setTimeout(
+        () => controller.abort(),
+        9000
+      );
 
       try {
-        const response = await fetch(endpoint, { signal: controller.signal });
-        if (!response.ok) throw new Error(`GitHub Contents API: HTTP ${response.status}`);
+
+        const response = await fetch(endpoint, {
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            `GitHub Contents API: HTTP ${response.status}`
+          );
+        }
+
         const entries = await response.json();
-        if (!Array.isArray(entries)) throw new Error("Expected a GitHub directory listing");
+
+        if (!Array.isArray(entries)) {
+          throw new Error(
+            "Expected a GitHub directory listing"
+          );
+        }
 
         return entries
-          .filter(entry => entry.type === "file" && /\.glb$/i.test(entry.name))
-          .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))
+
+          .filter(entry =>
+            entry.type === "file" &&
+            /\.glb$/i.test(entry.name)
+          )
+
+          .sort((a, b) =>
+            a.name.localeCompare(
+              b.name,
+              "en",
+              { numeric: true }
+            )
+          )
+
           .map(entry => ({
+
             name: entry.name,
-            url: entry.download_url || rawURL(`${SUB_FOLDER}/${entry.name}`)
+
+            url:
+              entry.download_url ||
+              rawURL(`${SUB_FOLDER}/${entry.name}`)
+
           }));
-      } catch {
+
+      } catch (error) {
+
+        console.warn(
+          "Using fallback satellite list.",
+          error
+        );
+
         return [{
+
           name: "Logo_3DsMax.glb",
-          url: rawURL(`${SUB_FOLDER}/Logo_3DsMax.glb`)
+
+          url: rawURL(
+            `${SUB_FOLDER}/Logo_3DsMax.glb`
+          )
+
         }];
+
       } finally {
+
         clearTimeout(timeout);
+
       }
     }
 
-    function fitModel(model, targetSize) {
-      model.updateMatrixWorld(true);
-      const bounds = new THREE.Box3().setFromObject(model);
-      const size = bounds.getSize(new THREE.Vector3());
-      const largest = Math.max(size.x, size.y, size.z);
 
-      if (bounds.isEmpty() || !Number.isFinite(largest) || largest <= 0) {
+    /* =========================================
+       06. MODEL NORMALIZATION
+
+       Không sửa trực tiếp vertices,
+       normals hoặc tangents từ Blender.
+    ========================================= */
+
+    function fitModel(model, targetSize) {
+
+      model.updateMatrixWorld(true);
+
+      const bounds =
+        new THREE.Box3().setFromObject(model, true);
+
+      const size =
+        bounds.getSize(new THREE.Vector3());
+
+      const largest = Math.max(
+        size.x,
+        size.y,
+        size.z
+      );
+
+      if (
+        bounds.isEmpty() ||
+        !Number.isFinite(largest) ||
+        largest <= 0
+      ) {
         throw new Error("Empty 3D model");
       }
 
       const center = new THREE.Group();
-      center.position.copy(bounds.getCenter(new THREE.Vector3())).negate();
+
+      center.position.copy(
+        bounds.getCenter(new THREE.Vector3())
+      ).negate();
+
       center.add(model);
 
       const pivot = new THREE.Group();
+
       pivot.add(center);
-      pivot.scale.setScalar(targetSize / largest);
+
+      pivot.scale.setScalar(
+        targetSize / largest
+      );
+
+      pivot.updateMatrixWorld(true);
+
       return pivot;
     }
 
+
+    /* =========================================
+       07. STABLE ROTATION BOUNDS
+
+       Tính bán kính thực của logo quanh pivot.
+
+       Không dùng bounding box toàn bộ orbit.
+
+       Chỉ tính một lần khi load model.
+       Dành cho logo dạng rigid/static mesh.
+    ========================================= */
+
+    function getLogoRadius(root) {
+
+      root.updateMatrixWorld(true);
+
+      const vertex = new THREE.Vector3();
+
+      const origin = new THREE.Vector3();
+
+      root.getWorldPosition(origin);
+
+      let maximumRadiusSquared = 0;
+
+      root.traverse(child => {
+
+        if (!child.isMesh) return;
+
+        const geometry = child.geometry;
+
+        const position = geometry?.attributes?.position;
+
+        if (!position) return;
+
+        /*
+          Instance hoặc skinned mesh:
+          sử dụng bounding box dự phòng.
+        */
+
+        if (
+          child.isInstancedMesh ||
+          child.isSkinnedMesh
+        ) {
+
+          const box =
+            new THREE.Box3().setFromObject(child);
+
+          if (!box.isEmpty()) {
+
+            for (const x of [box.min.x, box.max.x]) {
+              for (const y of [box.min.y, box.max.y]) {
+                for (const z of [box.min.z, box.max.z]) {
+
+                  vertex
+                    .set(x, y, z)
+                    .sub(origin);
+
+                  maximumRadiusSquared = Math.max(
+                    maximumRadiusSquared,
+                    vertex.lengthSq()
+                  );
+
+                }
+              }
+            }
+          }
+
+          return;
+        }
+
+        for (let i = 0; i < position.count; i++) {
+
+          vertex
+            .fromBufferAttribute(position, i)
+            .applyMatrix4(child.matrixWorld)
+            .sub(origin);
+
+          maximumRadiusSquared = Math.max(
+            maximumRadiusSquared,
+            vertex.lengthSq()
+          );
+        }
+      });
+
+      const radius = Math.sqrt(maximumRadiusSquared);
+
+      if (!Number.isFinite(radius) || radius <= 0) {
+        return LOGO.size * 0.8;
+      }
+
+      return radius;
+    }
+
+
+    /* =========================================
+       08. WEBGPU RENDERER
+
+       AGX + SRGB + SOFT SHADOW
+    ========================================= */
+
     function configureRenderer(renderer) {
+
       renderer.setClearColor(0x000000, 0);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.AgXToneMapping;
-      renderer.toneMappingExposure = THREE.MathUtils.clamp(LOOK.exposure, 0.8, 1.2);
 
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFShadowMap;
-    }
-
-    function configureShadow(light) {
-      const shadow = light.shadow;
-      shadow.mapSize.set(SHADOW.mapSize, SHADOW.mapSize);
-      shadow.radius = SHADOW.radius;
-      shadow.bias = SHADOW.bias;
-      shadow.normalBias = SHADOW.normalBias;
-      light.castShadow = true;
-    }
-
-    // Set a stable directional shadow frustum around the full orbit.
-    // Project the envelope into light space, rather than refitting every frame.
-    const SHADOW_BOUNDS = new THREE.Box3(
-      new THREE.Vector3(-6.25, -3.35, -9.75),
-      new THREE.Vector3( 6.25,  3.35,  3.55)
-    );
-
-    function fitDirectionalShadow(light) {
-      const worldPosition = light.getWorldPosition(new THREE.Vector3());
-      const target = light.target.getWorldPosition(new THREE.Vector3());
-      const direction = worldPosition.clone().sub(target);
-      if (direction.lengthSq() < 1e-8) direction.set(4, 5, 6);
-      direction.normalize();
-
-      // A directional light's position can move along its axis without
-      // changing the lighting direction. Keep the full orbit in front of it.
-      const center = SHADOW_BOUNDS.getCenter(new THREE.Vector3());
-      const offset = center.clone().sub(worldPosition).dot(direction) + 20;
-      const shift = direction.clone().multiplyScalar(offset);
-      const position = worldPosition.add(shift);
-
-      light.position.copy(light.parent ? light.parent.worldToLocal(position) : position);
-      target.add(shift);
-      light.target.position.copy(
-        light.target.parent ? light.target.parent.worldToLocal(target) : target
+      renderer.setPixelRatio(
+        Math.min(
+          window.devicePixelRatio || 1,
+          CAMERA.maxPixelRatio
+        )
       );
 
-      light.updateWorldMatrix(true, false);
-      light.target.updateWorldMatrix(true, false);
-      light.shadow.updateMatrices(light);
+      /*
+        Display output.
+      */
 
-      const camera = light.shadow.camera;
-      const projected = new THREE.Box3().makeEmpty();
-      const corner = new THREE.Vector3();
+      renderer.outputColorSpace =
+        THREE.SRGBColorSpace;
 
-      for (const x of [SHADOW_BOUNDS.min.x, SHADOW_BOUNDS.max.x]) {
-        for (const y of [SHADOW_BOUNDS.min.y, SHADOW_BOUNDS.max.y]) {
-          for (const z of [SHADOW_BOUNDS.min.z, SHADOW_BOUNDS.max.z]) {
-            projected.expandByPoint(corner.set(x, y, z).applyMatrix4(camera.matrixWorldInverse));
+      /*
+        AgX highlight roll-off.
+      */
+
+      renderer.toneMapping =
+        THREE.AgXToneMapping;
+
+      /*
+        Không còn giới hạn tối thiểu ở 0.8
+        như phiên bản HTML trước.
+      */
+
+      renderer.toneMappingExposure =
+        clamp(LOOK.exposure, 0.1, 2.0);
+
+      /*
+        Soft self-shadow.
+      */
+
+      renderer.shadowMap.enabled =
+        SHADOW.enabled;
+
+      renderer.shadowMap.type =
+        THREE.PCFSoftShadowMap;
+
+      /*
+        Logo chuyển động nên shadow map
+        cần cập nhật cùng khung hình.
+      */
+
+      renderer.shadowMap.autoUpdate = true;
+    }
+
+
+    /* =========================================
+       09. MAIN LIGHT SHADOW CONFIGURATION
+    ========================================= */
+
+    function configureShadow(mainLight) {
+
+      if (!mainLight.shadow) return;
+
+      mainLight.castShadow = SHADOW.enabled;
+
+      const shadow = mainLight.shadow;
+
+      shadow.mapSize.set(
+        SHADOW.mapSize,
+        SHADOW.mapSize
+      );
+
+      shadow.bias = SHADOW.bias;
+
+      shadow.normalBias = SHADOW.normalBias;
+
+      shadow.radius = SHADOW.radius;
+
+      shadow.autoUpdate = true;
+
+      shadow.needsUpdate = true;
+    }
+
+
+    /* =========================================
+       10. FIT DIRECTIONAL SHADOW CAMERA
+
+       Shadow chỉ bao phủ logo chính.
+
+       Bán kính không thay đổi mỗi frame,
+       giúp tránh hiện tượng shadow swimming.
+    ========================================= */
+
+    function fitDirectionalShadow(
+      mainLight,
+      logoRadius,
+      portraitScale = 1
+    ) {
+
+      if (!mainLight?.isDirectionalLight) return;
+
+      const shadow = mainLight.shadow;
+
+      const camera = shadow.camera;
+
+      const direction = mainLight.position
+        .clone()
+        .sub(mainLight.target.position);
+
+      if (direction.lengthSq() < 1e-8) {
+        direction.set(4, 5, 6);
+      }
+
+      direction.normalize();
+
+      const center = new THREE.Vector3(
+        0,
+        LOGO.y,
+        0
+      );
+
+      /*
+        Logo được fit theo chiều lớn nhất.
+        Bán kính bao phủ tất cả góc xoay.
+      */
+
+      const radius =
+        logoRadius * portraitScale +
+        SHADOW.padding +
+        SHADOW.floatMargin;
+
+      const distance = Math.max(
+        SHADOW.lightDistance,
+        radius + 2
+      );
+
+      /*
+        Main light và target là con trực tiếp
+        của scene, không chịu transform GLB.
+      */
+
+      mainLight.target.position.copy(center);
+
+      mainLight.position
+        .copy(center)
+        .addScaledVector(direction, distance);
+
+      mainLight.updateMatrixWorld(true);
+
+      mainLight.target.updateMatrixWorld(true);
+
+      /*
+        Orthographic shadow camera.
+      */
+
+      camera.left = -radius;
+      camera.right = radius;
+
+      camera.top = radius;
+      camera.bottom = -radius;
+
+      /*
+        Thu hẹp depth range để tăng độ chính xác.
+      */
+
+      camera.near = Math.max(
+        0.05,
+        distance - radius - 0.25
+      );
+
+      camera.far =
+        distance + radius + 0.25;
+
+      camera.updateProjectionMatrix();
+
+      shadow.needsUpdate = true;
+
+      if (LOOK.debug) {
+
+        console.table({
+
+          shadowMap: SHADOW.mapSize,
+
+          shadowRadius: radius.toFixed(3),
+
+          shadowWidth: (radius * 2).toFixed(3),
+
+          worldUnitsPerTexel:
+            ((radius * 2) / SHADOW.mapSize)
+              .toFixed(6),
+
+          near: camera.near.toFixed(3),
+
+          far: camera.far.toFixed(3),
+
+          bias: shadow.bias,
+
+          normalBias: shadow.normalBias
+
+        });
+      }
+    }
+
+
+    /* =========================================
+       11. STUDIO LIGHTING
+
+       Không sử dụng HemisphereLight.
+
+       Không sử dụng AmbientLight.
+
+       Một directional key duy nhất
+       chịu trách nhiệm self-shadow.
+    ========================================= */
+
+    function createStudioLights(scene) {
+
+      /*
+        KEY LIGHT
+
+        Hướng ánh sáng từ trên,
+        lệch sang bên và phía trước.
+
+        Tránh hướng chiếu trùng camera.
+      */
+
+      const mainLight =
+        new THREE.DirectionalLight(
+          0xfff1df,
+          LOOK.keyIntensity
+        );
+
+      mainLight.name = "Studio_Key_Shadow";
+
+      mainLight.position.set(
+        4.5,
+        6.5,
+        5.0
+      );
+
+      mainLight.target.position.set(
+        0,
+        LOGO.y,
+        0
+      );
+
+      scene.add(mainLight);
+      scene.add(mainLight.target);
+
+      configureShadow(mainLight);
+
+      /*
+        FILL LIGHT
+
+        Chỉ nâng nhẹ vùng tối.
+        Không bố trí đèn từ dưới lên.
+      */
+
+      const fillLight =
+        new THREE.DirectionalLight(
+          0xc8d7ff,
+          LOOK.fillIntensity
+        );
+
+      fillLight.name = "Studio_Fill";
+
+      fillLight.position.set(
+        -5,
+        2,
+        3
+      );
+
+      fillLight.target.position.set(
+        0,
+        LOGO.y,
+        0
+      );
+
+      fillLight.castShadow = false;
+
+      scene.add(fillLight);
+      scene.add(fillLight.target);
+
+      /*
+        RIM LIGHT
+
+        Tách silhouette khỏi nền tối.
+      */
+
+      const rimLight =
+        new THREE.DirectionalLight(
+          0xe3ebff,
+          LOOK.rimIntensity
+        );
+
+      rimLight.name = "Studio_Rim";
+
+      rimLight.position.set(
+        -1,
+        4.5,
+        -6
+      );
+
+      rimLight.target.position.set(
+        0,
+        LOGO.y,
+        0
+      );
+
+      rimLight.castShadow = false;
+
+      scene.add(rimLight);
+      scene.add(rimLight.target);
+
+      return {
+        mainLight,
+        fillLight,
+        rimLight
+      };
+    }
+
+
+    /* =========================================
+       12. REGISTER MODEL MESHES
+
+       Self-shadow trên toàn bộ logo chính.
+    ========================================= */
+
+    function registerModelMeshes(
+      model,
+      isMainLogo = false
+    ) {
+
+      const meshes = [];
+
+      const processedMaterials = new Set();
+
+      model.traverse(child => {
+
+        /*
+          Không sử dụng đèn được nhúng
+          bên trong GLB model.
+        */
+
+        if (child.isLight) {
+          child.visible = false;
+          return;
+        }
+
+        if (!child.isMesh) return;
+
+        /*
+          Yêu cầu self-shadow cho từng mảnh
+          của logo chính.
+        */
+
+        if (isMainLogo) {
+
+          child.castShadow = true;
+
+          child.receiveShadow = true;
+
+        } else {
+
+          child.castShadow =
+            SHADOW.satelliteCastShadow;
+
+          child.receiveShadow =
+            SHADOW.satelliteReceiveShadow;
+
+        }
+
+        if (!child.material) return;
+
+        const materials =
+          Array.isArray(child.material)
+            ? child.material
+            : [child.material];
+
+        for (const material of materials) {
+
+          if (
+            !material ||
+            processedMaterials.has(material)
+          ) continue;
+
+          processedMaterials.add(material);
+
+          if (
+            material.isMeshStandardMaterial ||
+            material.isMeshPhysicalMaterial
+          ) {
+
+            /*
+              Giữ nguyên texture color space
+              do GLTFLoader thiết lập.
+
+              Không computeVertexNormals lại.
+              Không ghi đè normal map.
+              Không ghi đè AO map.
+            */
+
+            material.toneMapped = true;
+
+            /*
+              Đảm bảo logo sử dụng environment
+              của scene thay vì envMap riêng.
+            */
+
+            if (isMainLogo) {
+
+              material.envMap = null;
+
+              /*
+                Không nhân thêm 0.4 ở đây.
+                Environment được điều khiển
+                bằng scene.environmentIntensity.
+              */
+
+              material.envMapIntensity = 1;
+
+              /*
+                Chỉ override khi chủ động bật.
+              */
+
+              if (!LOOK.preserveOriginalMaterials) {
+
+                material.metalness =
+                  LOOK.overrideMetalness;
+
+                material.roughness =
+                  LOOK.overrideRoughness;
+
+              }
+            }
+
+            material.needsUpdate = true;
+
+          } else if (
+            isMainLogo &&
+            material.isMeshBasicMaterial
+          ) {
+
+            console.warn(
+              "Unlit material detected:",
+              material.name,
+              "This material does not react to studio lighting."
+            );
+
+          }
+
+          if (isMainLogo && LOOK.debug) {
+
+            console.table({
+
+              material: material.name,
+
+              type: material.type,
+
+              metalness: material.metalness,
+
+              roughness: material.roughness,
+
+              normalMap: Boolean(material.normalMap),
+
+              aoMap: Boolean(material.aoMap),
+
+              metalnessMap: Boolean(material.metalnessMap),
+
+              roughnessMap: Boolean(material.roughnessMap),
+
+              emissiveIntensity:
+                material.emissiveIntensity,
+
+              transparent: material.transparent
+
+            });
           }
         }
-      }
 
-      const pad = .25;
-      camera.left = projected.min.x - pad;
-      camera.right = projected.max.x + pad;
-      camera.bottom = projected.min.y - pad;
-      camera.top = projected.max.y + pad;
-      camera.near = Math.max(.1, -projected.max.z - pad);
-      camera.far = Math.max(camera.near + 1, -projected.min.z + pad);
-      camera.updateProjectionMatrix();
-    }
+        meshes.push({
+          node: child,
+          original: child.material
+        });
 
-    function createFallbackLights() {
-      const rig = new THREE.Group();
-      const key = new THREE.DirectionalLight(0xffebd5, 3.3);
-      key.position.set(4, 5, 6);
-      rig.add(key, key.target, new THREE.HemisphereLight(0xdce6ff, 0x605247, 1.05));
-
-      for (const [color, intensity, x, y, z] of [
-        [0xaebfff, 2.25, -5, 0, 4],
-        [0xe5edff, 3.1, 0, 4, -6]
-      ]) {
-        const fill = new THREE.DirectionalLight(color, intensity);
-        fill.position.set(x, y, z);
-        rig.add(fill, fill.target);
-      }
-
-      return { rig, key };
-    }
-
-    function registerModelMeshes(model) {
-      const meshes = [];
-      model.traverse(node => {
-        // Hero lighting is managed by the dedicated rig, not by model GLBs.
-        if (node.isLight) node.visible = false;
-        if (!node.isMesh || !node.material) return;
-
-        const materials = Array.isArray(node.material) ? node.material : [node.material];
-        // Avoid solid-looking shadows from blended glass. Split opaque
-        // bodywork and blended glass into separate meshes when exporting.
-        node.castShadow = materials.some(Boolean) && materials.every(material =>
-          !material || !material.transparent || material.alphaTest > 0
-        );
-        node.receiveShadow = true;
-        meshes.push({ node, original: node.material });
       });
+
       return meshes;
     }
 
+
+    /* =========================================
+       13. INITIALIZE HERO
+    ========================================= */
+
     async function startHero() {
-      const hero = document.getElementById("about");
-      const canvas = document.getElementById("hero-canvas");
-      const fallback = document.getElementById("heroFallback");
-      const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
-      const renderer = new THREE.WebGPURenderer({
-        canvas, alpha: true, antialias: true
-      });
+      const hero =
+        document.getElementById("about");
 
-      // Nothing loads textures or renders through this renderer before init.
+      const canvas =
+        document.getElementById("hero-canvas");
+
+      const fallback =
+        document.getElementById("heroFallback");
+
+      const motion = matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      );
+
+      /*
+        WebGPURenderer.
+      */
+
+      const renderer =
+        new THREE.WebGPURenderer({
+
+          canvas,
+
+          alpha: true,
+
+          antialias: true,
+
+          powerPreference: "high-performance"
+
+        });
+
+      /*
+        Chờ renderer hoàn tất initialization.
+      */
+
       await renderer.init();
+
       configureRenderer(renderer);
 
+      /*
+        Draco + Meshopt.
+      */
+
       const draco = new DRACOLoader()
-        .setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/")
+
+        .setDecoderPath(
+          "https://cdn.jsdelivr.net/npm/three@0.178.0/" +
+          "examples/jsm/libs/draco/gltf/"
+        )
+
         .setWorkerLimit(2);
+
       const loader = new GLTFLoader()
+
         .setDRACOLoader(draco)
+
         .setMeshoptDecoder(MeshoptDecoder);
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(39, 1, .1, 80);
-      camera.position.z = 11.45;
 
-      const { rig: fallbackRig, key: fallbackKey } = createFallbackLights();
-      scene.add(fallbackRig);
-      configureShadow(fallbackKey);
-      fitDirectionalShadow(fallbackKey);
+      /* =========================================
+         14. SCENE AND CAMERA
+      ========================================= */
+
+      const scene = new THREE.Scene();
+
+      scene.background = null;
+
+      /*
+        GIẢM CƯỜNG ĐỘ HDRI
+      */
+
+      scene.environmentIntensity =
+        LOOK.environmentIntensity;
+
+      scene.environmentRotation.set(
+        0,
+        THREE.MathUtils.degToRad(
+          LOOK.environmentRotationY
+        ),
+        0
+      );
+
+      const camera =
+        new THREE.PerspectiveCamera(
+          CAMERA.fov,
+          1,
+          CAMERA.near,
+          CAMERA.far
+        );
+
+      camera.position.set(
+        0,
+        0,
+        CAMERA.distance
+      );
+
+      camera.lookAt(0, 0, 0);
+
+
+      /* =========================================
+         15. STUDIO LIGHTS
+      ========================================= */
+
+      const {
+        mainLight,
+        fillLight,
+        rimLight
+      } = createStudioLights(scene);
+
+
+      /* =========================================
+         16. OBJECT GROUPS
+      ========================================= */
 
       const logo = new THREE.Group();
-      const satellites = new THREE.Group();
-      scene.add(logo, satellites);
 
-      const placeholderMesh = new THREE.Mesh(
-        new THREE.TorusKnotGeometry(.78, .22, 128, 18),
-        new THREE.MeshStandardMaterial({ color: 0xd5d1c7, metalness: .78, roughness: .26 })
-      );
-      registerModelMeshes(placeholderMesh);
-      const placeholder = fitModel(placeholderMesh, 2.9);
-      logo.add(placeholder);
+      logo.name = "Main_Logo";
+
+      const satellites = new THREE.Group();
+
+      satellites.name = "Orbiting_Logos";
+
+      scene.add(logo);
+      scene.add(satellites);
+
+      satellites.visible = LOOK.showSatellites;
+
+
+      /* =========================================
+         17. RUNTIME STATE
+      ========================================= */
 
       const items = [];
+
       const variants = new WeakMap();
-      let visible = true, failed = false, raf = 0, lastTime = 0, elapsed = 0;
-      let pointer = null, lastX = 0, lastY = 0;
-      let yaw = 0, pitch = 0, shownYaw = 0, shownPitch = 0;
-      let orbitWidth = 3.9, portraitScale = 1;
+
+      let visible = true;
+
+      let failed = false;
+
+      let logoReady = false;
+
+      let paused = false;
+
+      let raf = 0;
+
+      let lastTime = 0;
+
+      let elapsed = 0;
+
+      let pointer = null;
+
+      let lastX = 0;
+      let lastY = 0;
+
+      let yaw = 0;
+      let pitch = 0;
+
+      let shownYaw = 0;
+      let shownPitch = 0;
+
+      let orbitWidth = 3.9;
+
+      let portraitScale = 1;
+
+      let logoRadius = LOGO.size * 0.8;
+
+
+      /* =========================================
+         18. UPDATE SHADOW PROJECTION
+      ========================================= */
+
+      function updateShadowProjection() {
+
+        fitDirectionalShadow(
+          mainLight,
+          logoRadius,
+          portraitScale
+        );
+      }
+
+      updateShadowProjection();
+
+
+      /* =========================================
+         19. SATELLITE MATERIAL VARIANTS
+      ========================================= */
 
       function alternateMaterial(source, mode) {
+
         let cache = variants.get(source);
-        if (!cache) { cache = {}; variants.set(source, cache); }
+
+        if (!cache) {
+
+          cache = {};
+
+          variants.set(source, cache);
+        }
+
         if (cache[mode]) return cache[mode];
 
         const alpha = {
+
           side: source.side,
+
           alphaMap: source.alphaMap || null,
-          alphaTest: source.alphaTest,
+
+          alphaTest: source.alphaTest || 0,
+
           transparent: source.transparent,
+
           opacity: source.opacity,
+
           depthWrite: source.depthWrite
+
         };
 
         if (mode === "metallic") {
-          const material = new THREE.MeshStandardMaterial({
-            ...alpha,
-            map: source.alphaTest > 0 ? source.map || null : null,
-            color: 0xc9c6be,
-            metalness: .98,
-            roughness: .23,
-            envMapIntensity: 1.0,
-            normalMap: source.normalMap || null
-          });
-          if (source.normalScale) material.normalScale.copy(source.normalScale);
+
+          const material =
+            new THREE.MeshStandardMaterial({
+
+              ...alpha,
+
+              map:
+                source.alphaTest > 0
+                  ? source.map || null
+                  : null,
+
+              color: 0xc9c6be,
+
+              metalness: 0.98,
+
+              roughness: 0.23,
+
+              envMapIntensity: 1,
+
+              normalMap:
+                source.normalMap || null
+
+            });
+
+          if (source.normalScale) {
+
+            material.normalScale.copy(
+              source.normalScale
+            );
+
+          }
+
           cache[mode] = material;
+
         } else if (mode === "normal") {
-          cache[mode] = new THREE.MeshNormalMaterial({ side: source.side });
+
+          cache[mode] =
+            new THREE.MeshNormalMaterial({
+
+              side: source.side,
+
+              toneMapped: false
+
+            });
+
         } else {
-          cache[mode] = new THREE.MeshBasicMaterial({
-            ...alpha,
-            map: source.alphaTest > 0 ? source.map || null : null,
-            color: 0xc2d5ff,
-            wireframe: true
-          });
+
+          cache[mode] =
+            new THREE.MeshBasicMaterial({
+
+              ...alpha,
+
+              map:
+                source.alphaTest > 0
+                  ? source.map || null
+                  : null,
+
+              color: 0xc2d5ff,
+
+              wireframe: true,
+
+              toneMapped: false
+
+            });
         }
+
         return cache[mode];
       }
 
-      function rollMaterial(item) {
-        const choices = MODES.filter(mode => mode !== item.mode);
-        item.mode = choices[Math.floor(Math.random() * choices.length)];
-        for (const { node, original } of item.meshes) {
-          // Leave blended and alpha-tested surfaces unchanged in debug modes
-          // so their visibility and shadow silhouettes stay consistent.
-          const choose = material => {
-            if (!material || item.mode === "default" || material.transparent ||
-                material.alphaTest > 0 || material.transmission > 0) return material;
-            return alternateMaterial(material, item.mode);
-          };
-          node.material = Array.isArray(original) ? original.map(choose) : choose(original);
 
-          // Debug views should not cast a solid silhouette on nearby assets.
-          node.castShadow = item.mode !== "normal" && item.mode !== "wireframe" &&
-            item.shadowCasters.get(node);
+      function rollMaterial(item) {
+
+        const choices =
+          MODES.filter(mode => mode !== item.mode);
+
+        item.mode =
+          choices[
+            Math.floor(Math.random() * choices.length)
+          ];
+
+        for (const { node, original } of item.meshes) {
+
+          const choose = material => {
+
+            if (
+              !material ||
+              item.mode === "default" ||
+              material.transparent ||
+              material.alphaTest > 0 ||
+              material.transmission > 0
+            ) {
+              return material;
+            }
+
+            return alternateMaterial(
+              material,
+              item.mode
+            );
+          };
+
+          node.material =
+            Array.isArray(original)
+              ? original.map(choose)
+              : choose(original);
+
+          node.castShadow =
+            SHADOW.satelliteCastShadow &&
+            item.mode !== "normal" &&
+            item.mode !== "wireframe";
+
+          node.receiveShadow =
+            SHADOW.satelliteReceiveShadow;
+
         }
       }
+
+
+      /* =========================================
+         20. RENDER INVALIDATION
+      ========================================= */
 
       function invalidate() {
-        if (!raf && !failed && visible && !document.hidden) {
+
+        if (
+          !raf &&
+          !failed &&
+          visible &&
+          !document.hidden
+        ) {
+
           raf = requestAnimationFrame(frame);
+
         }
       }
+
+
+      /* =========================================
+         21. RESPONSIVE RENDER SIZE
+      ========================================= */
 
       function resize() {
+
         const width = hero.clientWidth;
+
         const height = hero.clientHeight;
-        if (!width || !height || failed) return;
+
+        if (
+          !width ||
+          !height ||
+          failed
+        ) return;
 
         camera.aspect = width / height;
-        const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-        const halfWidth = halfHeight * camera.aspect;
-        portraitScale = THREE.MathUtils.clamp(halfWidth / 2.72, .4, 1);
-        orbitWidth = THREE.MathUtils.clamp(halfWidth * .65, .87, 4.65);
+
+        const halfHeight =
+          Math.tan(
+            THREE.MathUtils.degToRad(
+              camera.fov / 2
+            )
+          ) * camera.position.z;
+
+        const halfWidth =
+          halfHeight * camera.aspect;
+
+        portraitScale = clamp(
+          halfWidth / 2.72,
+          0.4,
+          1
+        );
+
+        orbitWidth = clamp(
+          halfWidth * 0.65,
+          0.87,
+          4.65
+        );
 
         camera.updateProjectionMatrix();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
-        renderer.setSize(width, height, false);
+
+        const dpr = Math.min(
+          window.devicePixelRatio || 1,
+          CAMERA.maxPixelRatio
+        );
+
+        if (renderer.getPixelRatio() !== dpr) {
+
+          renderer.setPixelRatio(dpr);
+
+        }
+
+        renderer.setSize(
+          width,
+          height,
+          false
+        );
+
+        /*
+          Cập nhật shadow frustum khi
+          kích thước logo trên mobile thay đổi.
+        */
+
+        updateShadowProjection();
+
         invalidate();
       }
+
+
+      /* =========================================
+         22. ANIMATION AND RENDER
+      ========================================= */
 
       function frame(now) {
+
         raf = 0;
-        if (failed || !visible || document.hidden) {
+
+        if (
+          failed ||
+          !visible ||
+          document.hidden
+        ) {
+
           lastTime = 0;
+
           return;
         }
 
-        const still = motion.matches;
-        const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
+        const still =
+          motion.matches ||
+          paused ||
+          !LOOK.autoRotate;
+
+        const dt = lastTime
+
+          ? Math.min(
+              (now - lastTime) / 1000,
+              0.05
+            )
+
+          : 0;
+
         const autoDt = still ? 0 : dt;
+
         lastTime = now;
-        elapsed += autoDt;
+
+        if (logoReady) {
+          elapsed += autoDt;
+        }
 
         const oldYaw = shownYaw;
+
         const oldPitch = shownPitch;
-        const ease = still ? 1 : 1 - Math.exp(-15 * Math.max(dt, .01));
-        shownYaw += (yaw - shownYaw) * ease;
-        shownPitch += (pitch - shownPitch) * ease;
+
+        const ease = still
+
+          ? 1
+
+          : 1 - Math.exp(
+              -15 * Math.max(dt, 0.01)
+            );
+
+        shownYaw +=
+          (yaw - shownYaw) * ease;
+
+        shownPitch +=
+          (pitch - shownPitch) * ease;
+
+
+        /* ---------------------------------------
+           MAIN LOGO
+        --------------------------------------- */
 
         logo.scale.setScalar(portraitScale);
-        logo.rotation.set(shownPitch * .7, shownYaw + elapsed * .135, 0);
-        logo.position.y = .13 + Math.sin(elapsed * .68) * .045;
 
-        for (const item of items) {
-          const phase = item.phase + elapsed * .112 + shownYaw * .73;
-          const sin = Math.sin(phase);
-          const cos = Math.cos(phase);
-          const depth = Math.sin(phase + .55);
-          const radiusZ = depth < 0 ? ORBIT.rearDepth : ORBIT.frontDepth;
+        logo.rotation.set(
 
-          item.spin.position.set(
-            cos * orbitWidth * item.widthScale,
-            sin * ORBIT.height * (.76 + .24 * portraitScale) + .13 + item.lift +
-              Math.sin(elapsed * .55 + item.phase) * .095,
-            depth * radiusZ * item.depthScale + cos * shownPitch * .75
-          );
-          item.spin.scale.setScalar(.62 + .38 * portraitScale);
-          item.spin.rotation.set(
-            item.phase * .23 + elapsed * .12 + shownPitch * .8,
-            item.phase + elapsed * item.spinRate + shownYaw * .52,
-            item.phase * .12 + elapsed * .08
-          );
+          shownPitch * 0.7,
 
-          if (LOOK.cycleSatelliteMaterials) {
-            item.turnTotal += Math.hypot(
-              autoDt * .12 + (shownPitch - oldPitch) * .8,
-              autoDt * item.spinRate + (shownYaw - oldYaw) * .52,
-              autoDt * .08
+          shownYaw +
+            elapsed * LOOK.rotationSpeed,
+
+          0
+
+        );
+
+        logo.position.y =
+
+          LOGO.y +
+
+          Math.sin(
+            elapsed * LOGO.floatSpeed
+          ) * LOGO.floatAmount;
+
+
+        /* ---------------------------------------
+           ORBITING LOGOS
+        --------------------------------------- */
+
+        if (satellites.visible) {
+
+          for (const item of items) {
+
+            const phase =
+
+              item.phase +
+
+              elapsed * ORBIT.speed +
+
+              shownYaw * 0.73;
+
+            const sin = Math.sin(phase);
+
+            const cos = Math.cos(phase);
+
+            const depth =
+              Math.sin(phase + 0.55);
+
+            const radiusZ = depth < 0
+              ? ORBIT.rearDepth
+              : ORBIT.frontDepth;
+
+            item.spin.position.set(
+
+              cos *
+                orbitWidth *
+                item.widthScale,
+
+              sin *
+                ORBIT.height *
+                (0.76 + 0.24 * portraitScale) +
+
+                LOGO.y +
+
+                item.lift +
+
+                Math.sin(
+                  elapsed * 0.55 +
+                  item.phase
+                ) * 0.095,
+
+              depth *
+                radiusZ *
+                item.depthScale +
+
+                cos *
+                shownPitch *
+                0.75
+
             );
-            if (item.turnTotal >= item.turnLimit) {
-              item.turnTotal = 0;
-              item.turnLimit = random(1.05, 2.6);
-              rollMaterial(item);
+
+            item.spin.scale.setScalar(
+
+              0.62 + 0.38 * portraitScale
+
+            );
+
+            item.spin.rotation.set(
+
+              item.phase * 0.23 +
+                elapsed * 0.12 +
+                shownPitch * 0.8,
+
+              item.phase +
+                elapsed * item.spinRate +
+                shownYaw * 0.52,
+
+              item.phase * 0.12 +
+                elapsed * 0.08
+
+            );
+
+            if (LOOK.cycleSatelliteMaterials) {
+
+              item.turnTotal += Math.hypot(
+
+                autoDt * 0.12 +
+                  (shownPitch - oldPitch) * 0.8,
+
+                autoDt * item.spinRate +
+                  (shownYaw - oldYaw) * 0.52,
+
+                autoDt * 0.08
+
+              );
+
+              if (item.turnTotal >= item.turnLimit) {
+
+                item.turnTotal = 0;
+
+                item.turnLimit = random(
+                  1.05,
+                  2.6
+                );
+
+                rollMaterial(item);
+              }
             }
           }
         }
 
-        try {
-          renderer.render(scene, camera);
-        } catch (error) {
-          failed = true;
-          canvas.hidden = true;
-          fallback.hidden = false;
-          console.warn("Hero rendering failed; showing the static fallback.", error);
-          return;
+
+        /* ---------------------------------------
+           FINAL RENDER
+        --------------------------------------- */
+
+        if (logoReady) {
+
+          try {
+
+            renderer.render(scene, camera);
+
+          } catch (error) {
+
+            failed = true;
+
+            canvas.hidden = true;
+
+            fallback.hidden = false;
+
+            console.warn(
+              "Hero rendering failed.",
+              error
+            );
+
+            return;
+          }
         }
 
-        if (!still) invalidate();
-        else lastTime = 0;
+        if (!still && logoReady) {
+
+          invalidate();
+
+        } else {
+
+          lastTime = 0;
+
+        }
       }
 
+
+      /* =========================================
+         23. INTERACTION
+      ========================================= */
+
       function adjust(dx, dy) {
-        yaw += dx * .009;
-        pitch = THREE.MathUtils.clamp(pitch + dy * .006, -.48, .48);
+
+        yaw += dx * 0.009;
+
+        pitch = clamp(
+          pitch + dy * 0.006,
+          -0.48,
+          0.48
+        );
+
         invalidate();
       }
 
+
+      function frontView() {
+
+        paused = true;
+
+        elapsed = 0;
+
+        yaw = 0;
+        pitch = 0;
+
+        shownYaw = 0;
+        shownPitch = 0;
+
+        lastTime = 0;
+
+        invalidate();
+      }
+
+
+      function resetView() {
+
+        paused = false;
+
+        elapsed = 0;
+
+        yaw = 0;
+        pitch = 0;
+
+        shownYaw = 0;
+        shownPitch = 0;
+
+        lastTime = 0;
+
+        satellites.visible =
+          LOOK.showSatellites;
+
+        invalidate();
+      }
+
+
       canvas.addEventListener("pointerdown", event => {
-        if (event.button !== 0 || pointer !== null) return;
+
+        if (
+          event.button !== 0 ||
+          pointer !== null
+        ) return;
+
         pointer = event.pointerId;
+
         lastX = event.clientX;
         lastY = event.clientY;
+
+        canvas.focus({
+          preventScroll: true
+        });
+
         canvas.setPointerCapture(pointer);
+
         canvas.classList.add("is-dragging");
+
       });
+
+
       canvas.addEventListener("pointermove", event => {
+
         if (event.pointerId !== pointer) return;
-        adjust(event.clientX - lastX, event.clientY - lastY);
+
+        adjust(
+          event.clientX - lastX,
+          event.clientY - lastY
+        );
+
         lastX = event.clientX;
         lastY = event.clientY;
+
       });
-      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+
+
+      for (const type of [
+        "pointerup",
+        "pointercancel",
+        "lostpointercapture"
+      ]) {
+
         canvas.addEventListener(type, event => {
+
           if (event.pointerId !== pointer) return;
+
           pointer = null;
+
           canvas.classList.remove("is-dragging");
+
         });
       }
+
+
       canvas.addEventListener("keydown", event => {
+
         const direction = {
-          ArrowLeft: [-28, 0], ArrowRight: [28, 0],
-          ArrowUp: [0, -28], ArrowDown: [0, 28]
+
+          ArrowLeft: [-28, 0],
+
+          ArrowRight: [28, 0],
+
+          ArrowUp: [0, -28],
+
+          ArrowDown: [0, 28]
+
         }[event.key];
-        if (!direction) return;
-        event.preventDefault();
-        adjust(...direction);
+
+        if (direction) {
+
+          event.preventDefault();
+
+          adjust(...direction);
+
+          return;
+        }
+
+        if (event.repeat) return;
+
+        switch (event.code) {
+
+          case "Space":
+
+            event.preventDefault();
+
+            paused = !paused;
+
+            lastTime = 0;
+
+            invalidate();
+
+            break;
+
+          case "KeyF":
+
+            event.preventDefault();
+
+            frontView();
+
+            break;
+
+          case "KeyR":
+
+            event.preventDefault();
+
+            resetView();
+
+            break;
+
+          case "KeyS":
+
+            event.preventDefault();
+
+            satellites.visible =
+              !satellites.visible;
+
+            invalidate();
+
+            break;
+        }
       });
+
+
+      /* =========================================
+         24. VISIBILITY AND PERFORMANCE
+      ========================================= */
 
       new ResizeObserver(resize).observe(hero);
+
       new IntersectionObserver(([entry]) => {
+
         visible = entry.isIntersecting;
+
         if (!visible) {
+
           cancelAnimationFrame(raf);
-          raf = lastTime = 0;
+
+          raf = 0;
+
+          lastTime = 0;
+
         } else {
+
           invalidate();
+
         }
+
       }).observe(hero);
 
-      motion.addEventListener("change", invalidate);
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          cancelAnimationFrame(raf);
-          raf = lastTime = 0;
-        } else {
-          invalidate();
-        }
+
+      motion.addEventListener("change", () => {
+
+        lastTime = 0;
+
+        invalidate();
+
       });
 
+
+      document.addEventListener(
+        "visibilitychange",
+        () => {
+
+          if (document.hidden) {
+
+            cancelAnimationFrame(raf);
+
+            raf = 0;
+
+            lastTime = 0;
+
+          } else {
+
+            invalidate();
+
+          }
+        }
+      );
+
+
+      /* =========================================
+         25. IMPORT BLENDER LIGHTING RIG
+
+         Không sử dụng nguyên cường độ đèn
+         được export từ Blender.
+
+         Đèn directional mạnh nhất được dùng
+         làm hướng và màu cho mainLight.
+
+         Duy trì mainLight độc lập để
+         shadow camera luôn được kiểm soát.
+      ========================================= */
+
       async function loadHeroLighting() {
+
+        if (!LOOK.useImportedLighting) return;
+
         try {
-          const { scene: importedRig } = await loader.loadAsync(ASSETS.lighting);
+
+          const {
+            scene: importedRig
+          } = await loader.loadAsync(
+            ASSETS.lighting
+          );
+
+          importedRig.updateMatrixWorld(true);
+
           const lights = [];
-          importedRig.traverse(node => {
-            // This asset supplies lights, not visible stage geometry.
-            if (node.isMesh) node.visible = false;
-            if (node.isLight) {
-              node.castShadow = false;
-              if (node.visible && node.intensity > 0) lights.push(node);
+
+          importedRig.traverseVisible(node => {
+
+            if (
+              node.isLight &&
+              Number.isFinite(node.intensity) &&
+              node.intensity > 0
+            ) {
+
+              lights.push(node);
+
             }
           });
-          if (!lights.length) return;
 
-          // Prefer a directional key for stable coverage; otherwise use the
-          // brightest authored spot. A point-only rig keeps its original
-          // lighting and uses the fallback directional key at low intensity.
-          const candidates = [
-            ...lights.filter(light => light.isDirectionalLight)
-              .sort((a, b) => b.intensity - a.intensity),
-            ...lights.filter(light => light.isSpotLight)
-              .sort((a, b) => b.intensity - a.intensity)
-          ];
-          const key = candidates[0];
+          /*
+            Không có đèn hợp lệ:
+            tiếp tục sử dụng studio fallback.
+          */
 
-          scene.add(importedRig);
-          scene.remove(fallbackRig);
+          if (!lights.length) {
 
-          if (key) {
-            configureShadow(key);
-            if (key.isDirectionalLight) fitDirectionalShadow(key);
-            else {
-              // Respect the authored cone and range; do not re-aim the spot.
-              key.shadow.camera.near = .1;
-              key.shadow.camera.far = key.distance || 50;
-              key.shadow.camera.updateProjectionMatrix();
+            console.warn(
+              "No usable lights in hero_lighting.glb."
+            );
+
+            return;
+          }
+
+
+          const directionalLights = lights
+
+            .filter(light =>
+              light.isDirectionalLight
+            )
+
+            .sort((a, b) =>
+              b.intensity - a.intensity
+            );
+
+
+          /*
+            Ưu tiên đèn được đặt tên Key/Main/Sun.
+          */
+
+          const importedKey =
+
+            directionalLights.find(light =>
+              /key|main|sun/i.test(light.name)
+            ) ||
+
+            directionalLights[0];
+
+
+          if (importedKey) {
+
+            const position =
+              importedKey.getWorldPosition(
+                new THREE.Vector3()
+              );
+
+            const target =
+              importedKey.target.getWorldPosition(
+                new THREE.Vector3()
+              );
+
+            const direction = position.sub(target);
+
+            if (direction.lengthSq() > 1e-8) {
+
+              direction.normalize();
+
+              mainLight.target.position.set(
+                0,
+                LOGO.y,
+                0
+              );
+
+              mainLight.position
+                .copy(mainLight.target.position)
+                .addScaledVector(
+                  direction,
+                  SHADOW.lightDistance
+                );
+
             }
-          } else {
-            fallbackKey.intensity = .65;
-            scene.add(fallbackKey, fallbackKey.target);
+
+            /*
+              Giữ màu của key từ Blender.
+            */
+
+            mainLight.color.copy(
+              importedKey.color
+            );
+
+            /*
+              Giảm và giới hạn cường độ.
+            */
+
+            mainLight.intensity = Math.min(
+
+              importedKey.intensity *
+                LOOK.importedKeyMultiplier,
+
+              LOOK.importedKeyMaximum
+
+            );
+
+            /*
+              Tránh cộng dồn fill và rim
+              của fallback với lighting import.
+            */
+
+            fillLight.visible = false;
+
+            rimLight.visible = false;
+
+          }
+
+
+          /*
+            Tạo group mới chứa bản sao các đèn
+            với world transform đã được xử lý.
+
+            Không đưa geometry của lighting rig
+            vào scene render.
+          */
+
+          const auxiliaryRig =
+            new THREE.Group();
+
+          auxiliaryRig.name =
+            "Imported_Auxiliary_Lighting";
+
+          const auxiliaryDirectionals = [];
+
+          const auxiliaryLocals = [];
+
+
+          for (const source of lights) {
+
+            if (source === importedKey) continue;
+
+            /*
+              Tắt hoàn toàn các loại đèn
+              làm sáng đều toàn bộ mô hình.
+            */
+
+            if (
+              source.isAmbientLight ||
+              source.isHemisphereLight
+            ) {
+              continue;
+            }
+
+            if (
+              !source.isDirectionalLight &&
+              !source.isPointLight &&
+              !source.isSpotLight
+            ) {
+              continue;
+            }
+
+            const light = source.clone(false);
+
+            light.castShadow = false;
+
+            light.position.copy(
+              source.getWorldPosition(
+                new THREE.Vector3()
+              )
+            );
+
+            light.quaternion.copy(
+              source.getWorldQuaternion(
+                new THREE.Quaternion()
+              )
+            );
+
+
+            if (
+              source.isDirectionalLight ||
+              source.isSpotLight
+            ) {
+
+              light.target = new THREE.Object3D();
+
+              light.target.position.copy(
+
+                source.target.getWorldPosition(
+                  new THREE.Vector3()
+                )
+
+              );
+
+              auxiliaryRig.add(light.target);
+            }
+
+
+            if (source.isDirectionalLight) {
+
+              light.intensity =
+                source.intensity *
+                LOOK.importedFillMultiplier;
+
+              auxiliaryDirectionals.push(light);
+
+            } else {
+
+              /*
+                Point/Spot intensity được xử lý
+                riêng vì có inverse-square falloff.
+              */
+
+              light.intensity = Math.min(
+
+                source.intensity *
+                  LOOK.importedLocalLightMultiplier,
+
+                LOOK.importedLocalLightMaximum
+
+              );
+
+              auxiliaryLocals.push(light);
+            }
+
+            auxiliaryRig.add(light);
+          }
+
+
+          /*
+            Giới hạn tổng directional fill.
+          */
+
+          const totalDirectional =
+            auxiliaryDirectionals.reduce(
+
+              (sum, light) =>
+                sum + light.intensity,
+
+              0
+
+            );
+
+          if (
+            totalDirectional >
+            LOOK.importedFillMaximum
+          ) {
+
+            const multiplier =
+              LOOK.importedFillMaximum /
+              totalDirectional;
+
+            for (const light of auxiliaryDirectionals) {
+
+              light.intensity *= multiplier;
+
+            }
+          }
+
+
+          /*
+            Giới hạn tổng intensity của local lights.
+
+            Đây là giới hạn LookDev, không phải
+            quy đổi công suất vật lý Blender.
+          */
+
+          const totalLocal =
+            auxiliaryLocals.reduce(
+
+              (sum, light) =>
+                sum + light.intensity,
+
+              0
+
+            );
+
+          if (
+            totalLocal >
+            LOOK.importedLocalLightMaximum
+          ) {
+
+            const multiplier =
+              LOOK.importedLocalLightMaximum /
+              totalLocal;
+
+            for (const light of auxiliaryLocals) {
+
+              light.intensity *= multiplier;
+
+            }
+          }
+
+
+          scene.add(auxiliaryRig);
+
+          /*
+            Main light luôn là directional
+            có self-shadow.
+          */
+
+          configureShadow(mainLight);
+
+          updateShadowProjection();
+
+
+          if (LOOK.debug) {
+
+            console.group(
+              "PHATARIAN — Lighting Rig"
+            );
+
+            console.log(
+              "Imported lights:",
+              lights.length
+            );
+
+            console.log(
+              "Directional key:",
+              importedKey?.name || "Fallback key"
+            );
+
+            console.log(
+              "Final key intensity:",
+              mainLight.intensity
+            );
+
+            console.log(
+              "Auxiliary directional lights:",
+              auxiliaryDirectionals.length
+            );
+
+            console.log(
+              "Auxiliary local lights:",
+              auxiliaryLocals.length
+            );
+
+            console.groupEnd();
           }
 
           invalidate();
+
         } catch (error) {
-          console.warn("Using fallback hero lighting.", error);
+
+          console.warn(
+            "Using controlled studio fallback lighting.",
+            error
+          );
+
+          invalidate();
         }
       }
+
+
+      /* =========================================
+         26. LOAD HDR ENVIRONMENT
+      ========================================= */
 
       async function loadEnvironment() {
+
         try {
-          const hdr = await new RGBELoader().loadAsync(ASSETS.hdr);
-          // RGBELoader supplies linear HDR data. Never tag it as sRGB.
-          hdr.mapping = THREE.EquirectangularReflectionMapping;
-          scene.environment = hdr;
-          scene.environmentIntensity = LOOK.environmentIntensity;
+
+          const texture =
+            await new RGBELoader().loadAsync(
+              ASSETS.hdr
+            );
+
+          /*
+            HDR là dữ liệu ánh sáng tuyến tính.
+            Tuyệt đối không đổi thành sRGB.
+          */
+
+          texture.mapping =
+            THREE.EquirectangularReflectionMapping;
+
+          texture.colorSpace =
+            THREE.LinearSRGBColorSpace;
+
+          scene.environment = texture;
+
+          /*
+            Environment chỉ còn 40%.
+          */
+
+          scene.environmentIntensity =
+            LOOK.environmentIntensity;
+
+          scene.environmentRotation.set(
+
+            0,
+
+            THREE.MathUtils.degToRad(
+              LOOK.environmentRotationY
+            ),
+
+            0
+
+          );
+
+          /*
+            Không hiển thị HDRI làm background.
+            Giữ nguyên nền sao CSS.
+          */
+
+          scene.background = null;
+
+
+          if (LOOK.debug) {
+
+            console.log(
+              "HDR environment loaded:",
+              ASSETS.hdr
+            );
+
+            console.log(
+              "Environment intensity:",
+              scene.environmentIntensity
+            );
+          }
+
           invalidate();
+
         } catch (error) {
-          console.warn("Couldn't load the HDR environment; continuing without it.", error);
+
+          console.warn(
+            "HDR environment unavailable. " +
+            "Metal reflections may appear darker.",
+            error
+          );
         }
       }
+
+
+      /* =========================================
+         27. LOAD MAIN LOGO
+      ========================================= */
 
       async function loadMainLogo() {
-        try {
-          const { scene: model } = await loader.loadAsync(ASSETS.logo);
-          // Keep GLTFLoader's color-space assignments: color textures are
-          // sRGB; normal, roughness, metalness and AO data are not.
-          registerModelMeshes(model);
-          const fitted = fitModel(model, 3.08);
-          logo.remove(placeholder);
-          placeholderMesh.geometry.dispose();
-          placeholderMesh.material.dispose();
-          logo.add(fitted);
-          invalidate();
-        } catch (error) {
-          console.warn("Using fallback hero geometry.", error);
+
+        const {
+          scene: model
+        } = await loader.loadAsync(
+          ASSETS.logo
+        );
+
+        /*
+          Bật self-shadow cho từng mảnh GLB.
+        */
+
+        const meshes =
+          registerModelMeshes(model, true);
+
+        if (!meshes.length) {
+
+          throw new Error(
+            "LogoModel.glb contains no renderable meshes."
+          );
         }
+
+        /*
+          Chuẩn hóa kích thước logo.
+        */
+
+        const fitted = fitModel(
+          model,
+          LOGO.size
+        );
+
+        /*
+          Tính bounding radius trước khi
+          đưa vào group có animation.
+        */
+
+        logoRadius = getLogoRadius(fitted);
+
+        logo.add(fitted);
+
+        /*
+          Shadow camera được thu hẹp
+          theo kích thước logo thực tế.
+        */
+
+        updateShadowProjection();
+
+
+        if (LOOK.debug) {
+
+          console.group(
+            "PHATARIAN — Main Logo"
+          );
+
+          console.log(
+            "Meshes:",
+            meshes.length
+          );
+
+          console.log(
+            "Logo radius:",
+            logoRadius
+          );
+
+          console.log(
+            "Self-shadow enabled:",
+            meshes.every(({ node }) =>
+              node.castShadow &&
+              node.receiveShadow
+            )
+          );
+
+          console.groupEnd();
+        }
+
+        return fitted;
       }
 
+
+      /* =========================================
+         28. LOAD ORBITING LOGOS
+      ========================================= */
+
       async function loadSatellites() {
+
+        if (!LOOK.showSatellites) return;
+
         const files = await listSubModels();
+
+        if (!files.length) return;
+
         let next = 0;
 
         async function worker() {
+
           while (next < files.length) {
+
             const index = next++;
+
             const file = files[index];
+
             try {
-              const { scene: model } = await loader.loadAsync(file.url);
-              const meshes = registerModelMeshes(model);
+
+              const {
+                scene: model
+              } = await loader.loadAsync(file.url);
+
+              const meshes =
+                registerModelMeshes(model, false);
+
               if (!meshes.length) continue;
 
-              const densityScale = Math.min(1, Math.sqrt(8 / Math.max(8, files.length)));
-              const fitted = fitModel(model, (.84 + (index % 4) * .055) * densityScale);
+              const densityScale = Math.min(
+
+                1,
+
+                Math.sqrt(
+                  8 / Math.max(8, files.length)
+                )
+
+              );
+
+              const fitted = fitModel(
+
+                model,
+
+                (0.84 + (index % 4) * 0.055) *
+                  densityScale
+
+              );
+
               const spin = new THREE.Group();
+
+              spin.name = file.name;
+
               spin.add(fitted);
+
               satellites.add(spin);
 
               items.push({
-                spin, meshes,
-                shadowCasters: new Map(meshes.map(({ node }) => [node, node.castShadow])),
+
+                spin,
+
+                meshes,
+
                 mode: "default",
+
                 turnTotal: 0,
+
                 turnLimit: random(1.4, 2.6),
-                phase: index * TAU / files.length + .27,
-                spinRate: .17 + (index % 7) * .017,
-                widthScale: [.93, 1.08, .86, 1.02, 1.13, .96][index % 6],
-                depthScale: [1, .85, 1.1, .91, 1.08, .94][index % 6],
-                lift: [.17, -.16, .12, -.17, .14, -.15][index % 6]
+
+                phase:
+                  index * TAU /
+                  files.length + 0.27,
+
+                spinRate:
+                  0.17 +
+                  (index % 7) * 0.017,
+
+                widthScale: [
+                  0.93,
+                  1.08,
+                  0.86,
+                  1.02,
+                  1.13,
+                  0.96
+                ][index % 6],
+
+                depthScale: [
+                  1,
+                  0.85,
+                  1.1,
+                  0.91,
+                  1.08,
+                  0.94
+                ][index % 6],
+
+                lift: [
+                  0.17,
+                  -0.16,
+                  0.12,
+                  -0.17,
+                  0.14,
+                  -0.15
+                ][index % 6]
+
               });
+
               invalidate();
+
             } catch (error) {
-              console.warn(`Skipping sub-model ${file.name}.`, error);
+
+              console.warn(
+                `Skipping sub-model ${file.name}.`,
+                error
+              );
             }
           }
         }
 
-        await Promise.all(Array.from({ length: Math.min(3, files.length) }, worker));
+        await Promise.all(
+
+          Array.from(
+            {
+              length: Math.min(3, files.length)
+            },
+            worker
+          )
+
+        );
       }
 
+
+      /* =========================================
+         29. OPTIONAL LIVE LOOKDEV CONTROLS
+
+         Chỉ kích hoạt khi LOOK.debug = true.
+
+         Có thể tinh chỉnh trực tiếp bằng
+         Chrome DevTools Console.
+      ========================================= */
+
+      if (LOOK.debug) {
+
+        window.PHATARIAN = {
+
+          renderer,
+
+          scene,
+
+          camera,
+
+          mainLight,
+
+          fillLight,
+
+          rimLight,
+
+          logo,
+
+          satellites,
+
+          setExposure(value) {
+
+            if (!Number.isFinite(value)) return;
+
+            renderer.toneMappingExposure =
+              clamp(value, 0.1, 2);
+
+            invalidate();
+          },
+
+          setEnvironment(value) {
+
+            if (!Number.isFinite(value)) return;
+
+            scene.environmentIntensity =
+              clamp(value, 0, 3);
+
+            invalidate();
+          },
+
+          setHDRRotation(degrees) {
+
+            if (!Number.isFinite(degrees)) return;
+
+            scene.environmentRotation.y =
+              THREE.MathUtils.degToRad(degrees);
+
+            invalidate();
+          },
+
+          setKeyIntensity(value) {
+
+            if (!Number.isFinite(value)) return;
+
+            mainLight.intensity =
+              clamp(value, 0, 10);
+
+            invalidate();
+          },
+
+          setShadowBias(value) {
+
+            if (!Number.isFinite(value)) return;
+
+            mainLight.shadow.bias =
+              clamp(value, -0.01, 0.01);
+
+            mainLight.shadow.needsUpdate = true;
+
+            invalidate();
+          },
+
+          setNormalBias(value) {
+
+            if (!Number.isFinite(value)) return;
+
+            mainLight.shadow.normalBias =
+              clamp(value, 0, 0.2);
+
+            mainLight.shadow.needsUpdate = true;
+
+            invalidate();
+          },
+
+          frontView,
+
+          resetView,
+
+          invalidate
+
+        };
+
+        console.log(
+          "PHATARIAN LookDev controls enabled."
+        );
+      }
+
+
+      /* =========================================
+         30. STARTUP SEQUENCE
+
+         Chờ logo, HDRI và lighting hoàn tất
+         trước khi hiển thị canvas.
+
+         Tránh hiện tượng model trắng hoặc tối
+         trong lúc HDRI chưa được tải.
+      ========================================= */
+
       resize();
+
+      const results = await Promise.allSettled([
+
+        loadMainLogo(),
+
+        loadEnvironment(),
+
+        loadHeroLighting()
+
+      ]);
+
+      const logoResult = results[0];
+
+      if (logoResult.status === "rejected") {
+
+        failed = true;
+
+        draco.dispose();
+
+        renderer.dispose();
+
+        throw logoResult.reason;
+      }
+
+      logoReady = true;
+
       canvas.hidden = false;
+
       fallback.hidden = true;
+
+      elapsed = 0;
+
+      lastTime = 0;
+
+      resize();
+
+      updateShadowProjection();
+
       invalidate();
 
+
+      /*
+        Tải vệ tinh sau logo chính
+        để ưu tiên thời gian hiển thị.
+      */
+
       try {
-        await Promise.allSettled([
-          loadHeroLighting(), loadEnvironment(), loadMainLogo(), loadSatellites()
-        ]);
+
+        await loadSatellites();
+
       } finally {
+
         draco.dispose();
+
       }
     }
 
+
+    /* =========================================
+       31. ERROR FALLBACK
+    ========================================= */
+
     startHero().catch(error => {
-      document.getElementById("hero-canvas").hidden = true;
-      document.getElementById("heroFallback").hidden = false;
-      console.warn("Hero initialization failed; showing the static fallback.", error);
+
+      const canvas =
+        document.getElementById("hero-canvas");
+
+      const fallback =
+        document.getElementById("heroFallback");
+
+      canvas.hidden = true;
+
+      fallback.hidden = false;
+
+      console.error(
+        "Hero initialization failed. " +
+        "Showing static fallback.",
+        error
+      );
     });
+
   </script>
+
 </body>
 </html>
