@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
+  <meta name="description"
+    content="Phatarian — 3D artist specializing in vehicles, hard-surface modeling, asset creation and production tools.">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23090909'/%3E%3Ctext x='50%25' y='72%25' text-anchor='middle' font-family='Arial' font-size='72' font-weight='bold' fill='%23e9e6df'%3EP%3C/text%3E%3C/svg%3E">
   <title>PHATARIAN — 3D Artist</title>
 
   <style>
@@ -20,39 +24,74 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 105px; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 105px;
+    }
+
     body {
       margin: 0;
       color: var(--ink);
       background: var(--bg);
       font: 14px/1.65 Arial, Helvetica, sans-serif;
     }
+
     body.modal-open { overflow: hidden; }
+
     h1, h2, h3, p { margin: 0; }
-    a { color: inherit; text-decoration: none; transition: color .25s, text-shadow .25s; }
-    a:is(:hover, :focus-visible) { color: #fff; text-shadow: 0 0 13px #b8ccffb0; }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color .25s, text-shadow .25s;
+    }
+
+    a:is(:hover, :focus-visible) {
+      color: #fff;
+      text-shadow: 0 0 13px #b8ccffb0;
+    }
+
     button, input, textarea { font: inherit; }
     button { cursor: pointer; }
-    :focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+
+    :focus-visible {
+      outline: 2px solid var(--glow);
+      outline-offset: 4px;
+    }
+
     [hidden] { display: none !important; }
 
-    .site-sky, #site-stars {
+    .site-sky,
+    #site-stars {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
     }
+
     .site-sky {
       background:
         radial-gradient(ellipse at 22% 30%, #151b29 0%, transparent 52%),
         radial-gradient(ellipse at 78% 22%, #24201e 0%, transparent 48%),
         var(--bg);
     }
+
     #site-stars { z-index: 1; }
-    header, main, footer { position: relative; z-index: 2; }
-    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+
+    header, main, footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 48px));
+      margin-inline: auto;
+    }
+
     .content-section { padding-block: 92px; }
+
     .label {
       color: var(--muted);
       font-size: 10px;
@@ -68,6 +107,7 @@
       border-bottom: 1px solid var(--line);
       backdrop-filter: blur(16px);
     }
+
     .header-inner {
       min-height: var(--header);
       display: flex;
@@ -75,6 +115,7 @@
       justify-content: space-between;
       gap: 24px;
     }
+
     .brand {
       display: flex;
       align-items: center;
@@ -84,6 +125,7 @@
       font-weight: 800;
       letter-spacing: .12em;
     }
+
     .logo-stage {
       position: relative;
       display: grid;
@@ -94,23 +136,35 @@
       letter-spacing: -.06em;
       transition: filter .25s;
     }
+
     .logo-stage canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
     }
+
     .brand:is(:hover, :focus-visible) .logo-stage {
       filter: drop-shadow(0 0 7px #b8ccffa0);
     }
-    nav { display: flex; gap: clamp(12px, 2.4vw, 28px); }
-    nav a { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+    nav {
+      display: flex;
+      gap: clamp(12px, 2.4vw, 28px);
+    }
+
+    nav a {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
 
     .hero {
       position: relative;
       height: clamp(620px, calc(100svh - var(--header)), 1100px);
       isolation: isolate;
     }
+
     #hero-canvas {
       position: absolute;
       inset: 0;
@@ -123,7 +177,9 @@
       -webkit-mask-image: linear-gradient(#000 0 89%, transparent 100%);
       mask-image: linear-gradient(#000 0 89%, transparent 100%);
     }
+
     #hero-canvas.is-dragging { cursor: grabbing; }
+
     .hero-glow {
       position: absolute;
       inset: 0;
@@ -132,11 +188,14 @@
       opacity: 0;
       transition: opacity .35s;
     }
+
     #hero-canvas:is(:hover, :focus-visible) ~ .hero-glow { opacity: 1; }
+
     #hero-canvas:focus-visible ~ .hero-glow {
       outline: 2px solid var(--glow);
       outline-offset: -6px;
     }
+
     .hero-fallback {
       position: absolute;
       inset: 0;
@@ -148,6 +207,7 @@
       font-weight: 900;
       text-shadow: 0 0 65px #cedaff50;
     }
+
     .hero-heading {
       position: absolute;
       z-index: 2;
@@ -155,7 +215,9 @@
       text-align: center;
       pointer-events: none;
     }
+
     .hero-eyebrow { letter-spacing: .38em; }
+
     .hero-title {
       margin-top: 9px;
       padding-left: .09em;
@@ -166,7 +228,12 @@
       line-height: .96;
       text-shadow: 0 4px 24px #000a;
     }
-    .hero-subtitle { margin-top: 13px; letter-spacing: .24em; }
+
+    .hero-subtitle {
+      margin-top: 13px;
+      letter-spacing: .24em;
+    }
+
     .hero-social {
       position: absolute;
       z-index: 3;
@@ -177,7 +244,13 @@
       justify-items: center;
       gap: 9px;
     }
-    .social-row { display: flex; align-items: center; gap: 8px; }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .social {
       min-width: 40px;
       height: 40px;
@@ -187,9 +260,14 @@
       border-radius: 50%;
       background: #15151cd9;
       color: #e7e3da;
-      transition: transform .25s, color .25s, background .25s,
-                  box-shadow .25s, border-color .25s;
+      transition:
+        transform .25s,
+        color .25s,
+        background .25s,
+        box-shadow .25s,
+        border-color .25s;
     }
+
     .featured .social {
       min-width: 113px;
       border-radius: 11px;
@@ -200,59 +278,93 @@
       font-size: 11px;
       font-weight: 700;
     }
+
     .social :is(svg, img) {
       display: block;
       width: 16px;
       height: 16px;
       flex: none;
     }
+
     .social svg { fill: currentColor; }
+
     .social:is(:hover, :focus-visible) {
       transform: translateY(-3px);
       background: #202637;
       border-color: #b8ccff9c;
       box-shadow: 0 0 18px #9ebaff42, inset 0 0 10px #b8ccff1d;
     }
+
     .social:is(:hover, :focus-visible) :is(svg, img) {
       filter: drop-shadow(0 0 5px #b8ccffb8);
     }
 
     #skills { padding-top: clamp(30px, 5vw, 66px); }
-    .section-title, .contact h2 {
+
+    .section-title,
+    .contact h2 {
       color: var(--title);
       font-size: clamp(34px, 5vw, 56px);
       letter-spacing: -.055em;
       line-height: 1.05;
     }
+
     .section-title { margin-bottom: 34px; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
+
     .tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
     .card {
       padding: 27px;
       border: 1px solid var(--line);
       border-radius: 20px;
       background: #191817dd;
     }
-    .card, .project-slide, .button, .close, input, textarea {
-      transition: box-shadow .25s, border-color .25s, background .25s, color .25s;
+
+    .card,
+    .project-slide,
+    .button,
+    .close,
+    input,
+    textarea {
+      transition:
+        box-shadow .25s,
+        border-color .25s,
+        background .25s,
+        color .25s;
     }
-    .card:is(:hover, :focus-within), .project-slide:hover {
+
+    .card:is(:hover, :focus-within),
+    .project-slide:hover {
       border-color: #a1b6e982;
       box-shadow: 0 0 24px #9ebaff29, inset 0 0 20px #b8ccff0b;
     }
+
     .card h3 {
       margin-bottom: 12px;
       color: var(--title);
       font-size: 22px;
       letter-spacing: -.035em;
     }
-    .card ul { margin: 0; padding-left: 17px; }
+
+    .card ul {
+      margin: 0;
+      padding-left: 17px;
+    }
+
     .card li + li { margin-top: 6px; }
-    .card li, .card p { color: #c8c4bc; font-size: 13px; }
+
+    .card li,
+    .card p {
+      color: #c8c4bc;
+      font-size: 13px;
+    }
+
     .badge {
       display: inline-block;
       margin-top: 14px;
@@ -260,16 +372,38 @@
       border: 1px solid var(--line);
       border-radius: 99px;
     }
-    .tool-card { min-height: 215px; display: flex; flex-direction: column; }
+
+    .tool-card {
+      min-height: 215px;
+      display: flex;
+      flex-direction: column;
+    }
+
     .tool-card .label { margin-bottom: 12px; }
-    .tool-link { align-self: flex-start; margin-top: auto; padding-top: 20px; font-size: 12px; }
-    .tool-link:hover, .tools-footer a:hover { text-decoration: underline; }
-    .tools-footer, .nda-note {
+
+    .tool-link {
+      align-self: flex-start;
+      margin-top: auto;
+      padding-top: 20px;
+      font-size: 12px;
+    }
+
+    .tool-link:hover,
+    .tools-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .tools-footer,
+    .nda-note {
       margin-top: 24px;
       padding-top: 18px;
       border-top: 1px solid var(--line);
     }
-    .nda-note { color: #c8c4bc; font-size: 13px; }
+
+    .nda-note {
+      color: #c8c4bc;
+      font-size: 13px;
+    }
 
     .project-carousel {
       --edge: clamp(22px, 6vw, 92px);
@@ -279,20 +413,37 @@
       touch-action: pan-y;
       user-select: none;
       -webkit-mask-image: linear-gradient(
-        90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent
+        90deg,
+        transparent,
+        #000 var(--edge),
+        #000 calc(100% - var(--edge)),
+        transparent
       );
       mask-image: linear-gradient(
-        90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent
+        90deg,
+        transparent,
+        #000 var(--edge),
+        #000 calc(100% - var(--edge)),
+        transparent
       );
     }
+
     .carousel-shell:focus-within {
       outline: 2px solid var(--glow);
       outline-offset: 4px;
       border-radius: 12px;
     }
+
     .project-carousel.is-dragging { cursor: grabbing; }
-    .project-track { display: flex; gap: 16px; width: max-content; }
+
+    .project-track {
+      display: flex;
+      gap: 16px;
+      width: max-content;
+    }
+
     .project-track.is-animated { will-change: transform; }
+
     .project-slide {
       position: relative;
       flex: 0 0 clamp(310px, 57vw, 660px);
@@ -302,6 +453,7 @@
       border-radius: 18px;
       background: radial-gradient(ellipse at 76% 30%, #3b3736, #151413 76%);
     }
+
     .project-slide video {
       position: absolute;
       inset: 0;
@@ -311,14 +463,17 @@
       opacity: .65;
       pointer-events: none;
     }
+
     .project-slide::after {
       content: "";
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(90deg, #000c, transparent),
-                  linear-gradient(0deg, #0009, transparent 55%);
+      background:
+        linear-gradient(90deg, #000c, transparent),
+        linear-gradient(0deg, #0009, transparent 55%);
     }
+
     .project-content {
       position: absolute;
       inset: 0;
@@ -328,37 +483,53 @@
       justify-content: space-between;
       padding: 25px 30px;
     }
-    .project-top, .project-bottom {
+
+    .project-top,
+    .project-bottom {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
+
     .project-content h3 {
       font-size: clamp(25px, 4vw, 39px);
       line-height: 1.05;
       letter-spacing: -.05em;
     }
-    .project-bottom { color: #e0dbd1; font-size: 12px; }
+
+    .project-bottom {
+      color: #e0dbd1;
+      font-size: 12px;
+    }
 
     .contact { text-align: center; }
+
     .contact p {
       max-width: 510px;
       margin: 18px auto 24px;
       color: var(--muted);
     }
-    .button, .close {
+
+    .button,
+    .close {
       border: 1px solid #ffffff32;
       color: var(--ink);
       background: #2e2b28;
     }
-    .button { padding: 12px 20px; border-radius: 999px; }
+
+    .button {
+      padding: 12px 20px;
+      border-radius: 999px;
+    }
+
     :is(.button, .close):is(:hover, :focus-visible) {
       color: #fff;
       background: #242936;
       border-color: #b8ccff9c;
       box-shadow: 0 0 17px #9ebaff46;
     }
+
     dialog {
       width: min(560px, calc(100% - 24px));
       max-height: 90dvh;
@@ -368,9 +539,23 @@
       border: 1px solid var(--line);
       border-radius: 24px;
     }
-    dialog::backdrop { background: #000c; backdrop-filter: blur(8px); }
-    dialog h2 { font-size: clamp(30px, 6vw, 46px); letter-spacing: -.05em; }
-    dialog p { margin-bottom: 18px; color: var(--muted); font-size: 13px; }
+
+    dialog::backdrop {
+      background: #000c;
+      backdrop-filter: blur(8px);
+    }
+
+    dialog h2 {
+      font-size: clamp(30px, 6vw, 46px);
+      letter-spacing: -.05em;
+    }
+
+    dialog p {
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
     .close {
       position: absolute;
       right: 16px;
@@ -380,9 +565,17 @@
       border-radius: 50%;
       font-size: 20px;
     }
-    form, form label { display: grid; gap: 7px; }
+
+    form,
+    form label {
+      display: grid;
+      gap: 7px;
+    }
+
     form { gap: 13px; }
-    input, textarea {
+
+    input,
+    textarea {
       width: 100%;
       padding: 10px 12px;
       color: var(--ink);
@@ -390,15 +583,31 @@
       border: 1px solid #4a4540;
       border-radius: 10px;
     }
+
     :is(input, textarea):is(:hover, :focus) {
       border-color: #a3b9ec;
       box-shadow: 0 0 12px #9ebaff24;
     }
-    textarea { min-height: 110px; resize: vertical; }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
     .email-line { margin: 14px 0 0; }
-    .email-line a { text-decoration: underline; text-underline-offset: 3px; }
+
+    .email-line a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     #formNotice:empty { display: none; }
-    footer { border-top: 1px solid var(--line); padding: 24px 0; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 0;
+    }
+
     .footer-inner {
       display: flex;
       justify-content: space-between;
@@ -411,46 +620,88 @@
     @media (max-width: 850px) {
       .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+
     @media (max-width: 650px) {
       :root { --header: 82px; }
+
       .wrap { width: calc(100% - 32px); }
+
       .header-inner {
         display: grid;
         gap: 2px;
         align-content: center;
         padding: 4px 0;
       }
-      .logo-stage { width: 40px; height: 40px; }
+
+      .logo-stage {
+        width: 40px;
+        height: 40px;
+      }
+
       .brand { font-size: 14px; }
-      nav { overflow-x: auto; scrollbar-width: none; padding: 4px 0 6px; }
+
+      nav {
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 4px 0 6px;
+      }
+
       nav a { font-size: 10px; }
-      .hero { height: clamp(570px, calc(100svh - var(--header)), 850px); }
+
+      .hero {
+        height: clamp(570px, calc(100svh - var(--header)), 850px);
+      }
+
       .hero-heading { top: 10%; }
-      .hero-title { font-size: clamp(27px, 9.5vw, 65px); letter-spacing: .055em; }
+
+      .hero-title {
+        font-size: clamp(27px, 9.5vw, 65px);
+        letter-spacing: .055em;
+      }
+
       .hero-subtitle { font-size: 9px; }
+
       .content-section { padding-block: 65px; }
       .section-title { margin-bottom: 24px; }
-      .grid, .tool-grid { grid-template-columns: minmax(0, 1fr); }
+
+      .grid,
+      .tool-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
       .tool-card { min-height: 185px; }
-      .project-slide { flex-basis: clamp(235px, 80vw, 460px); height: 210px; }
+
+      .project-slide {
+        flex-basis: clamp(235px, 80vw, 460px);
+        height: 210px;
+      }
+
       .project-content { padding: 18px; }
+
       .footer-inner { flex-direction: column; }
     }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      *, *::before, *::after { transition: none !important; }
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+
       .social:is(:hover, :focus-visible) { transform: none; }
     }
   </style>
 
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
     }
+  }
   </script>
 </head>
 
@@ -461,9 +712,12 @@
   <header>
     <div class="wrap header-inner">
       <a href="#about" class="brand" aria-label="Phatarian home">
-        <span id="logoStage" class="logo-stage" aria-hidden="true"><span>P</span></span>
+        <span id="logoStage" class="logo-stage" aria-hidden="true">
+          <span>P</span>
+        </span>
         <span>PHATARIAN.</span>
       </a>
+
       <nav aria-label="Main navigation">
         <a href="#about">About</a>
         <a href="#skills">Capabilities</a>
@@ -476,8 +730,13 @@
 
   <main>
     <section class="hero" id="about" aria-labelledby="heroTitle">
-      <canvas id="hero-canvas" tabindex="0"
-        aria-label="Interactive 3D artwork. Use the arrow keys to rotate." hidden></canvas>
+      <canvas
+        id="hero-canvas"
+        tabindex="0"
+        aria-label="Interactive 3D artwork. Use the arrow keys to rotate."
+        hidden
+      ></canvas>
+
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-fallback" id="heroFallback" aria-hidden="true">P</div>
 
@@ -489,42 +748,93 @@
 
       <div class="hero-social" role="group" aria-label="Social links">
         <div class="social-row featured">
-          <a class="social" href="https://superhivemarket.com/creators/phatarian3d/"
-            target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" aria-hidden="true"
-              style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round">
+          <a
+            class="social"
+            href="https://superhivemarket.com/creators/phatarian3d/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round"
+            >
               <path d="M12 2 17 5v6l-5 3-5-3V5zM7 11l-5 3v5l5 3 5-3v-5m5-3 5 3v5l-5 3-5-3"/>
             </svg>
             <span>Superhive</span>
           </a>
-          <a class="social" href="https://phatarian.gumroad.com/"
-            target="_blank" rel="noopener noreferrer">
-            <img src="https://cdn.simpleicons.org/gumroad/E7E3DA" alt="" width="16" height="16">
+
+          <a
+            class="social"
+            href="https://phatarian.gumroad.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              src="https://cdn.simpleicons.org/gumroad/E7E3DA"
+              alt=""
+              width="16"
+              height="16"
+            >
             <span>Gumroad</span>
           </a>
         </div>
 
         <div class="social-row">
-          <a class="social" href="https://www.linkedin.com/" target="_blank"
-            rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+          <a
+            class="social"
+            href="https://www.linkedin.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            title="LinkedIn"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.45 20.45H16.9v-5.57c0-1.33-.03-3.04-1.86-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zm1.78 13.02H3.56V9h3.56zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z"/>
             </svg>
           </a>
-          <a class="social" href="https://www.facebook.com/" target="_blank"
-            rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+
+          <a
+            class="social"
+            href="https://www.facebook.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+            title="Facebook"
+          >
             <img src="https://cdn.simpleicons.org/facebook/E7E3DA" alt="" width="16" height="16">
           </a>
-          <a class="social" href="https://www.instagram.com/" target="_blank"
-            rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+
+          <a
+            class="social"
+            href="https://www.instagram.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            title="Instagram"
+          >
             <img src="https://cdn.simpleicons.org/instagram/E7E3DA" alt="" width="16" height="16">
           </a>
-          <a class="social" href="https://www.tiktok.com/" target="_blank"
-            rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+
+          <a
+            class="social"
+            href="https://www.tiktok.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+            title="TikTok"
+          >
             <img src="https://cdn.simpleicons.org/tiktok/E7E3DA" alt="" width="16" height="16">
           </a>
-          <a class="social" href="https://github.com/" target="_blank"
-            rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+
+          <a
+            class="social"
+            href="https://github.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            title="GitHub"
+          >
             <img src="https://cdn.simpleicons.org/github/E7E3DA" alt="" width="16" height="16">
           </a>
         </div>
@@ -534,6 +844,7 @@
     <section id="skills" class="content-section" aria-labelledby="skillsTitle">
       <div class="wrap">
         <h2 class="section-title" id="skillsTitle">Capabilities</h2>
+
         <div class="grid">
           <article class="card">
             <h3>Modeling &amp; UV</h3>
@@ -544,6 +855,7 @@
               <li>UV Unwrapping &amp; Layout</li>
             </ul>
           </article>
+
           <article class="card">
             <h3>Baking &amp; Texturing</h3>
             <ul>
@@ -552,6 +864,7 @@
               <li>Procedural Material Creation — Substance 3D Designer</li>
             </ul>
           </article>
+
           <article class="card">
             <h3>Vehicle Rigging</h3>
             <ul>
@@ -560,6 +873,7 @@
               <li>Vehicle Mesh Deformation</li>
             </ul>
           </article>
+
           <article class="card">
             <h3>Rendering &amp; Look Development</h3>
             <ul>
@@ -579,85 +893,128 @@
         <h2 class="section-title" id="workTitle">Project Experience</h2>
 
         <div class="carousel-shell">
-          <div class="project-carousel" id="projectCarousel" tabindex="0" role="region"
-            aria-label="Project carousel. Use Left and Right to browse, or Space to pause or resume motion.">
+          <div
+            class="project-carousel"
+            id="projectCarousel"
+            tabindex="0"
+            role="region"
+            aria-label="Project carousel. Use Left and Right to browse, or Space to pause or resume motion."
+          >
             <div class="project-track" id="projectTrack">
               <article class="project-slide">
                 <video muted loop playsinline preload="none"
-                  data-video="REPLACE_WITH_THE_CREW_MOTORFEST.webm" aria-hidden="true"></video>
+                  data-video="REPLACE_WITH_THE_CREW_MOTORFEST.webm"
+                  aria-hidden="true"></video>
                 <div class="project-content">
-                  <div class="project-top label"><span>Vehicle Asset</span><span>01 / 04</span></div>
+                  <div class="project-top label">
+                    <span>Vehicle Asset</span><span>01 / 04</span>
+                  </div>
                   <h3>The Crew Motorfest</h3>
-                  <div class="project-bottom"><span>Engine modeling · UV Mapping</span><span>Vehicle</span></div>
+                  <div class="project-bottom">
+                    <span>Engine modeling · UV Mapping</span><span>Vehicle</span>
+                  </div>
                 </div>
               </article>
 
               <article class="project-slide">
                 <video muted loop playsinline preload="none"
-                  data-video="REPLACE_WITH_CSR3.webm" aria-hidden="true"></video>
+                  data-video="REPLACE_WITH_CSR3.webm"
+                  aria-hidden="true"></video>
                 <div class="project-content">
-                  <div class="project-top label"><span>Automotive Interior</span><span>02 / 04</span></div>
+                  <div class="project-top label">
+                    <span>Automotive Interior</span><span>02 / 04</span>
+                  </div>
                   <h3>CSR3</h3>
-                  <div class="project-bottom"><span>Interior modeling · UV Mapping</span><span>Interior</span></div>
+                  <div class="project-bottom">
+                    <span>Interior modeling · UV Mapping</span><span>Interior</span>
+                  </div>
                 </div>
               </article>
 
               <article class="project-slide">
                 <video muted loop playsinline preload="none"
-                  data-video="REPLACE_WITH_REAL_RACING_3.webm" aria-hidden="true"></video>
+                  data-video="REPLACE_WITH_REAL_RACING_3.webm"
+                  aria-hidden="true"></video>
                 <div class="project-content">
-                  <div class="project-top label"><span>Automotive Interior</span><span>03 / 04</span></div>
+                  <div class="project-top label">
+                    <span>Automotive Interior</span><span>03 / 04</span>
+                  </div>
                   <h3>Real Racing 3</h3>
-                  <div class="project-bottom"><span>Interior modeling · UV Mapping</span><span>Interior</span></div>
+                  <div class="project-bottom">
+                    <span>Interior modeling · UV Mapping</span><span>Interior</span>
+                  </div>
                 </div>
               </article>
 
               <article class="project-slide">
                 <video muted loop playsinline preload="none"
-                  data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm" aria-hidden="true"></video>
+                  data-video="REPLACE_WITH_MAFIA_OLD_COUNTRY.webm"
+                  aria-hidden="true"></video>
                 <div class="project-content">
-                  <div class="project-top label"><span>Technical Asset Work</span><span>04 / 04</span></div>
+                  <div class="project-top label">
+                    <span>Technical Asset Work</span><span>04 / 04</span>
+                  </div>
                   <h3>Mafia: The Old Country</h3>
-                  <div class="project-bottom"><span>Vehicle rigging · Deformation</span><span>Vehicle</span></div>
+                  <div class="project-bottom">
+                    <span>Vehicle rigging · Deformation</span><span>Vehicle</span>
+                  </div>
                 </div>
               </article>
             </div>
           </div>
         </div>
 
-        <p class="nda-note">* Additional projects and production work are not displayed due to Non-Disclosure Agreements (NDA).</p>
+        <p class="nda-note">
+          * Additional projects and production work are not displayed due to
+          Non-Disclosure Agreements (NDA).
+        </p>
       </div>
     </section>
 
     <section id="tools" class="content-section" aria-labelledby="toolsTitle">
       <div class="wrap">
         <h2 class="section-title" id="toolsTitle">Tools &amp; Add-ons</h2>
+
         <div class="grid tool-grid">
           <article class="card tool-card">
             <span class="label">Blender · 3ds Max</span>
             <h3>Blend Object Transfer</h3>
-            <p>A workflow tool for transferring objects between Blender and 3ds Max through FBX exchange.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank"
-              rel="noopener noreferrer">Explore tool ↗</a>
+            <p>
+              A workflow tool for transferring objects between Blender and
+              3ds Max through FBX exchange.
+            </p>
+            <a class="tool-link" href="https://beacons.ai/phatarian3d"
+              target="_blank" rel="noopener noreferrer">Explore tool ↗</a>
           </article>
+
           <article class="card tool-card">
             <span class="label">Blender Add-on</span>
             <h3>Side Panel Browser</h3>
-            <p>Browse and manage Blender side panels directly in the 3D Viewport and UV Editor.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank"
-              rel="noopener noreferrer">Explore tool ↗</a>
+            <p>
+              Browse and manage Blender side panels directly in the 3D
+              Viewport and UV Editor.
+            </p>
+            <a class="tool-link" href="https://beacons.ai/phatarian3d"
+              target="_blank" rel="noopener noreferrer">Explore tool ↗</a>
           </article>
+
           <article class="card tool-card">
             <span class="label">Workflow Utilities</span>
             <h3>Phatarian Utilities</h3>
-            <p>A collection of custom utilities designed to streamline repetitive 3D production tasks.</p>
-            <a class="tool-link" href="https://beacons.ai/phatarian3d" target="_blank"
-              rel="noopener noreferrer">Explore tools ↗</a>
+            <p>
+              A collection of custom utilities designed to streamline
+              repetitive 3D production tasks.
+            </p>
+            <a class="tool-link" href="https://beacons.ai/phatarian3d"
+              target="_blank" rel="noopener noreferrer">Explore tools ↗</a>
           </article>
         </div>
+
         <div class="tools-footer">
-          <a href="https://beacons.ai/phatarian3d" target="_blank"
-            rel="noopener noreferrer">Discover more from Phatarian ↗</a>
+          <a href="https://beacons.ai/phatarian3d"
+            target="_blank" rel="noopener noreferrer">
+            Discover more from Phatarian ↗
+          </a>
         </div>
       </div>
     </section>
@@ -665,26 +1022,56 @@
     <section id="contact" class="content-section contact">
       <div class="wrap">
         <h2>Let's make<br>something great.</h2>
-        <p>Got an idea or an opportunity? Let me know — we might make something great together.</p>
-        <button class="button" id="openContact" type="button">Let's do it. ↗</button>
+        <p>
+          Got an idea or an opportunity? Let me know — we might make something
+          great together.
+        </p>
+        <button class="button" id="openContact" type="button">
+          Let's do it. ↗
+        </button>
       </div>
     </section>
   </main>
 
   <dialog id="contactDialog" aria-labelledby="modalTitle">
-    <button class="close" id="closeContact" type="button" aria-label="Close contact form">×</button>
+    <button
+      class="close"
+      id="closeContact"
+      type="button"
+      aria-label="Close contact form"
+    >×</button>
+
     <span class="label">PHATARIAN / CONTACT</span>
     <h2 id="modalTitle">Let's do it.</h2>
     <p>Have an idea, an opportunity, or just want to connect? Send me a message.</p>
+
     <form id="contactForm">
-      <label>Title / Subject <input name="subject" required maxlength="150" autofocus></label>
-      <label>Your Name <input name="name" required maxlength="100" autocomplete="name"></label>
-      <label>Your Email <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
-      <label>Message <textarea name="message" required maxlength="5000"></textarea></label>
+      <label>
+        Title / Subject
+        <input name="subject" required maxlength="150" autofocus>
+      </label>
+
+      <label>
+        Your Name
+        <input name="name" required maxlength="100" autocomplete="name">
+      </label>
+
+      <label>
+        Your Email
+        <input type="email" name="email" required maxlength="254" autocomplete="email">
+      </label>
+
+      <label>
+        Message
+        <textarea name="message" required maxlength="5000"></textarea>
+      </label>
+
       <button class="button" type="submit">Open Gmail Compose ↗</button>
       <p id="formNotice" role="status"></p>
     </form>
-    <p class="email-line">Or email me directly at
+
+    <p class="email-line">
+      Or email me directly at
       <a href="mailto:phatarian.3d@gmail.com">phatarian.3d@gmail.com</a>
     </p>
   </dialog>
@@ -701,6 +1088,7 @@
     (() => {
       const canvas = document.getElementById("site-stars");
       const ctx = canvas.getContext("2d");
+
       if (!ctx) return;
 
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -713,18 +1101,27 @@
 
         const pen = sprite.getContext("2d");
         const gradient = pen.createRadialGradient(16, 16, 0, 16, 16, 16);
+
         gradient.addColorStop(0, color);
         gradient.addColorStop(.22, color + "70");
         gradient.addColorStop(1, color + "00");
+
         pen.fillStyle = gradient;
         pen.fillRect(0, 0, 32, 32);
 
         return sprite;
       });
 
-      let w = 1, h = 1, raf = 0, stars = [];
-      let tx = 0, ty = 0, px = 0, py = 0;
-      let meteor = null, nextMeteor = Infinity;
+      let w = 1;
+      let h = 1;
+      let raf = 0;
+      let stars = [];
+      let tx = 0;
+      let ty = 0;
+      let px = 0;
+      let py = 0;
+      let meteor = null;
+      let nextMeteor = Infinity;
 
       function resize() {
         w = innerWidth;
@@ -763,12 +1160,14 @@
         py = still ? 0 : py + (ty - py) * .055;
 
         const scroll = still ? 0 : Math.min(1, scrollY / Math.max(1, h * 2));
+
         ctx.clearRect(0, 0, w, h);
 
         for (const star of stars) {
           const depth = star.layer === 2 ? 23 : star.layer === 1 ? 10 : 3;
           const x = star.u * w + px * depth;
           const y = star.v * h + (py - scroll * .75) * depth;
+
           const pulse = still
             ? .8
             : .71 + .29 * Math.sin(now * .001 * star.speed + star.phase);
@@ -776,7 +1175,13 @@
           if (star.layer) {
             const size = star.layer === 2 ? 12 : 6;
             ctx.globalAlpha = star.alpha * pulse * .58;
-            ctx.drawImage(halos[star.color], x - size / 2, y - size / 2, size, size);
+            ctx.drawImage(
+              halos[star.color],
+              x - size / 2,
+              y - size / 2,
+              size,
+              size
+            );
           }
 
           ctx.globalAlpha = star.alpha * pulse;
@@ -787,6 +1192,7 @@
         }
 
         ctx.globalAlpha = 1;
+
         if (still) return;
 
         if (!meteor && now >= nextMeteor) {
@@ -857,12 +1263,14 @@
 
       addEventListener("pointermove", event => {
         if (event.pointerType !== "mouse") return;
+
         tx = 2 * event.clientX / Math.max(1, w) - 1;
         ty = 2 * event.clientY / Math.max(1, h) - 1;
       }, { passive: true });
 
       document.documentElement.addEventListener("pointerleave", () => {
-        tx = ty = 0;
+        tx = 0;
+        ty = 0;
       });
 
       document.addEventListener("visibilitychange", sync);
@@ -876,6 +1284,9 @@
     (() => {
       const viewport = document.getElementById("projectCarousel");
       const track = document.getElementById("projectTrack");
+
+      if (!viewport || !track) return;
+
       const originals = [...track.children];
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -898,12 +1309,23 @@
         return true;
       });
 
-      let offset = 0, step = 0, cycle = 0;
-      let pointer = null, lastX = 0, dragging = false, inView = false;
-      let paused = false, frameId = 0, lastTime = 0, lastVideoCheck = 0;
+      let offset = 0;
+      let step = 0;
+      let cycle = 0;
+      let pointer = null;
+      let lastX = 0;
+      let dragging = false;
+      let inView = false;
+      let paused = false;
+      let frameId = 0;
+      let lastTime = 0;
+      let lastVideoCheck = 0;
 
       const wrap = value => cycle ? (value % cycle + cycle) % cycle : 0;
-      const canAnimate = () => inView && !paused && !motion.matches && !document.hidden;
+
+      const canAnimate = () =>
+        inView && !paused && !motion.matches && !document.hidden;
+
       const paint = () => {
         track.style.transform = `translate3d(${-offset}px,0,0)`;
       };
@@ -915,12 +1337,18 @@
 
         for (const video of videos) {
           const rect = video.getBoundingClientRect();
-          const visibleWidth =
-            Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left);
-          const play = canAnimate() && visibleWidth > 24;
 
-          if (play && video.paused) video.play().catch(() => {});
-          else if (!play && !video.paused) video.pause();
+          const visibleWidth =
+            Math.min(rect.right, bounds.right) -
+            Math.max(rect.left, bounds.left);
+
+          const shouldPlay = canAnimate() && visibleWidth > 24;
+
+          if (shouldPlay && video.paused) {
+            video.play().catch(() => {});
+          } else if (!shouldPlay && !video.paused) {
+            video.pause();
+          }
         }
       }
 
@@ -930,10 +1358,14 @@
       }
 
       function measure() {
+        if (!originals.length) return;
+
         const previousStep = step;
 
-        step = originals[0].getBoundingClientRect().width +
+        step =
+          originals[0].getBoundingClientRect().width +
           (parseFloat(getComputedStyle(track).gap) || 0);
+
         cycle = step * originals.length;
         offset = wrap(previousStep ? offset * step / previousStep : step * .04);
 
@@ -957,12 +1389,14 @@
 
       function sync() {
         cancelAnimationFrame(frameId);
-        frameId = lastTime = 0;
+        frameId = 0;
+        lastTime = 0;
 
         const animate = canAnimate();
         track.classList.toggle("is-animated", animate);
 
         if (animate) frameId = requestAnimationFrame(tick);
+
         syncVideos();
       }
 
@@ -1017,6 +1451,7 @@
           syncVideos();
         } else if (event.code === "Space") {
           event.preventDefault();
+
           if (event.repeat || motion.matches) return;
 
           paused = !paused;
@@ -1033,19 +1468,27 @@
 
       motion.addEventListener("change", sync);
       document.addEventListener("visibilitychange", sync);
+
       measure();
     })();
 
     // Contact form opens a Gmail draft; it does not send automatically.
     (() => {
       const dialog = document.getElementById("contactDialog");
+      const openButton = document.getElementById("openContact");
+      const closeButton = document.getElementById("closeContact");
+      const form = document.getElementById("contactForm");
+      const notice = document.getElementById("formNotice");
 
-      document.getElementById("openContact").onclick = () => {
+      if (!dialog || !openButton || !closeButton || !form) return;
+
+      openButton.addEventListener("click", () => {
         dialog.showModal();
         document.body.classList.add("modal-open");
-      };
+      });
 
-      document.getElementById("closeContact").onclick = () => dialog.close();
+      closeButton.addEventListener("click", () => dialog.close());
+
       dialog.addEventListener("close", () => {
         document.body.classList.remove("modal-open");
       });
@@ -1065,19 +1508,19 @@
         }
       });
 
-      document.getElementById("contactForm").addEventListener("submit", event => {
+      form.addEventListener("submit", event => {
         event.preventDefault();
 
-        const data = new FormData(event.currentTarget);
+        const data = new FormData(form);
         const query = new URLSearchParams({
           view: "cm",
           fs: "1",
           to: "phatarian.3d@gmail.com",
-          su: data.get("subject").trim(),
+          su: String(data.get("subject") || "").trim(),
           body:
-            `Hello Phatarian,\n\n${data.get("message").trim()}` +
-            `\n\nName: ${data.get("name").trim()}` +
-            `\nEmail: ${data.get("email").trim()}`
+            `Hello Phatarian,\n\n${String(data.get("message") || "").trim()}` +
+            `\n\nName: ${String(data.get("name") || "").trim()}` +
+            `\nEmail: ${String(data.get("email") || "").trim()}`
         });
 
         window.open(
@@ -1086,8 +1529,10 @@
           "noopener,noreferrer"
         );
 
-        document.getElementById("formNotice").textContent =
-          "Review your draft in Gmail and press Send. If no tab opens, use the email link below.";
+        if (notice) {
+          notice.textContent =
+            "Review your draft in Gmail and press Send. If no tab opens, use the email link below.";
+        }
       });
     })();
   </script>
@@ -1115,7 +1560,12 @@
       hdr: rawURL("asset/hdri/studio_wizja_02_2k.hdr")
     };
 
-    const ORBIT = { height: 1.79, rearDepth: 7.6, frontDepth: 1.85 };
+    const ORBIT = {
+      height: 1.79,
+      rearDepth: 7.6,
+      frontDepth: 1.85
+    };
+
     const MODES = ["default", "metallic", "normal", "wireframe"];
     const TAU = Math.PI * 2;
     const random = (a, b) => a + Math.random() * (b - a);
@@ -1123,6 +1573,7 @@
     async function listSubModels() {
       const endpoint =
         `https://api.github.com/repos/${REPO}/contents/${encodePath(SUB_FOLDER)}?ref=${encodeURIComponent(BRANCH)}`;
+
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 9000);
 
@@ -1146,9 +1597,8 @@
             name: entry.name,
             url: entry.download_url || rawURL(`${SUB_FOLDER}/${entry.name}`)
           }));
-      } catch (error) {
-        console.warn("Couldn't list the GLB directory; trying the known example.", error);
-
+      } catch {
+        // Use the known example model if the GitHub directory listing fails.
         return [{
           name: "Logo_3DsMax.glb",
           url: rawURL(`${SUB_FOLDER}/Logo_3DsMax.glb`)
@@ -1215,6 +1665,7 @@
       const draco = new DRACOLoader().setDecoderPath(
         "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/"
       );
+
       draco.setWorkerLimit(2);
 
       const loader = new GLTFLoader()
@@ -1223,25 +1674,26 @@
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 80);
+
       camera.position.z = 11.45;
 
-      // Use WebGPU. Renderer initialization must complete before rendering.
+      // Use WebGPU; renderer initialization must complete before rendering.
       const renderer = new THREE.WebGPURenderer({
         canvas,
         alpha: true,
-        antialias: true,
-        powerPreference: "high-performance"
+        antialias: true
       });
 
       await renderer.init();
       configureRenderer(renderer);
 
-      // This rig stays active unless hero_lighting.glb loads and contains lights.
+      // The fallback light rig stays active unless the GLB contains lights.
       const fallbackLights = createFallbackLights();
       scene.add(fallbackLights);
 
       const logo = new THREE.Group();
       const satellites = new THREE.Group();
+
       scene.add(logo, satellites);
 
       const placeholderMesh = new THREE.Mesh(
@@ -1323,7 +1775,10 @@
 
         model.traverse(node => {
           if (node.isMesh && node.material) {
-            meshes.push({ node, original: node.material });
+            meshes.push({
+              node,
+              original: node.material
+            });
           }
         });
 
@@ -1365,7 +1820,9 @@
         camera.aspect = width / height;
 
         const halfHeight =
-          Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+          Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) *
+          camera.position.z;
+
         const halfWidth = halfHeight * camera.aspect;
 
         portraitScale = THREE.MathUtils.clamp(halfWidth / 2.72, 0.4, 1);
@@ -1395,7 +1852,9 @@
 
           const oldYaw = shownYaw;
           const oldPitch = shownPitch;
-          const ease = still ? 1 : 1 - Math.exp(-15 * Math.max(dt, 0.01));
+          const ease = still
+            ? 1
+            : 1 - Math.exp(-15 * Math.max(dt, 0.01));
 
           shownYaw += (yaw - shownYaw) * ease;
           shownPitch += (pitch - shownPitch) * ease;
@@ -1413,7 +1872,9 @@
             const sin = Math.sin(phase);
             const cos = Math.cos(phase);
             const depth = Math.sin(phase + 0.55);
-            const radiusZ = depth < 0 ? ORBIT.rearDepth : ORBIT.frontDepth;
+            const radiusZ = depth < 0
+              ? ORBIT.rearDepth
+              : ORBIT.frontDepth;
 
             item.spin.position.set(
               cos * orbitWidth * item.widthScale,
@@ -1431,8 +1892,12 @@
               item.phase * 0.12 + elapsed * 0.08
             );
 
-            const turnX = autoDt * 0.12 + (shownPitch - oldPitch) * 0.8;
-            const turnY = autoDt * item.spinRate + (shownYaw - oldYaw) * 0.52;
+            const turnX =
+              autoDt * 0.12 + (shownPitch - oldPitch) * 0.8;
+
+            const turnY =
+              autoDt * item.spinRate + (shownYaw - oldYaw) * 0.52;
+
             const turnZ = autoDt * 0.08;
 
             item.turnTotal += Math.hypot(turnX, turnY, turnZ);
@@ -1529,20 +1994,14 @@
             if (node.isLight) lightCount++;
           });
 
-          if (!lightCount) {
-            throw new Error("hero_lighting.glb loaded but contains no lights");
-          }
+          // No lights in this GLB: keep the procedural fallback lights.
+          if (!lightCount) return;
 
           scene.add(gltf.scene);
           scene.remove(fallbackLights);
-          console.info(`Loaded hero_lighting.glb (${lightCount} lights).`);
           invalidate();
-        } catch (error) {
-          // The procedural light rig remains active as the fallback.
-          console.warn(
-            "Couldn't load hero_lighting.glb; using fallback lights.",
-            error
-          );
+        } catch {
+          // Keep fallbackLights if the lighting file cannot be loaded.
         }
       }
 
@@ -1590,12 +2049,12 @@
               const { scene: model } = await loader.loadAsync(file.url);
               const meshes = collectMeshes(model);
 
-              if (!meshes.length) {
-                throw new Error("No meshes in GLB");
-              }
+              // Silently skip GLB files with no mesh.
+              if (!meshes.length) continue;
 
               const densityScale =
                 Math.min(1, Math.sqrt(8 / Math.max(8, files.length)));
+
               const fitted = fitModel(
                 model,
                 (0.84 + (index % 4) * 0.055) * densityScale
