@@ -228,15 +228,15 @@ export const BLOOM = {
     "off"  — tắt hẳn (render trực tiếp như trước)
   */
 
-  mode: "auto",
+  mode: "on",
 
   /* Cường độ quầng sáng. */
 
-  strength: 0.7,
+  strength: 0.3,
 
   /* Độ lan của quầng sáng (0–1). */
 
-  radius: 0.45,
+  radius: 0.25,
 
   /* Ngưỡng độ chói trên kênh emissive. */
 
