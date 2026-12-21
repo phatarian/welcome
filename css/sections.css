@@ -1,0 +1,621 @@
+/* =========================================
+   PHATARIAN — sections.css
+   Hero, Capabilities, Project carousel,
+   Tools, Contact, dialog and form.
+========================================= */
+
+/* =========================================
+   HERO — WEBGPU
+========================================= */
+
+.hero {
+  position: relative;
+
+  height: clamp(
+    620px,
+    calc(100svh - var(--header)),
+    1100px
+  );
+
+  isolation: isolate;
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+
+  /*
+    Không sử dụng CSS brightness,
+    contrast hoặc saturate trên canvas.
+
+    Toàn bộ màu sắc được xử lý
+    trực tiếp bởi Three.js AgX.
+  */
+
+  -webkit-mask-image:
+    linear-gradient(#000 0 89%, transparent 100%);
+
+  mask-image:
+    linear-gradient(#000 0 89%, transparent 100%);
+}
+
+#hero-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+/*
+  Glow nằm phía sau canvas.
+  Không phủ màu trắng lên bề mặt kim loại.
+*/
+
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 49%,
+      #a9c2ff12,
+      transparent 57%
+    );
+
+  opacity: 0;
+
+  transition: opacity .35s;
+}
+
+#hero-canvas:is(:hover, :focus-visible) ~ .hero-glow {
+  opacity: 1;
+}
+
+#hero-canvas:focus-visible ~ .hero-glow {
+  outline: 2px solid var(--glow);
+  outline-offset: -6px;
+}
+
+.hero-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  display: grid;
+  place-items: center;
+
+  pointer-events: none;
+
+  color: #e2ded3;
+
+  font-size: clamp(110px, 22vw, 250px);
+  font-weight: 900;
+
+  text-shadow: 0 0 65px #cedaff50;
+}
+
+.hero-heading {
+  position: absolute;
+  z-index: 2;
+
+  inset: 8% 12px auto;
+
+  text-align: center;
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  letter-spacing: .38em;
+}
+
+.hero-title {
+  margin-top: 9px;
+  padding-left: .09em;
+
+  color: var(--title);
+
+  font-size: clamp(36px, 8vw, 100px);
+  font-weight: 800;
+
+  letter-spacing: .09em;
+  line-height: .96;
+
+  text-shadow: 0 4px 24px #000a;
+}
+
+.hero-subtitle {
+  margin-top: 13px;
+  letter-spacing: .24em;
+}
+
+.hero-social {
+  position: absolute;
+  z-index: 3;
+
+  bottom: clamp(22px, 6vh, 58px);
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: grid;
+  justify-items: center;
+
+  gap: 9px;
+}
+
+.social-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.social {
+  min-width: 40px;
+  height: 40px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid #ffffff38;
+  border-radius: 50%;
+
+  background: #15151cd9;
+  color: #e7e3da;
+
+  transition:
+    transform .25s,
+    color .25s,
+    background .25s,
+    box-shadow .25s,
+    border-color .25s;
+}
+
+.featured .social {
+  min-width: 113px;
+  border-radius: 11px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.social :is(svg, img) {
+  display: block;
+
+  width: 16px;
+  height: 16px;
+
+  flex: none;
+}
+
+.social svg {
+  fill: currentColor;
+}
+
+.social:is(:hover, :focus-visible) {
+  transform: translateY(-3px);
+
+  background: #202637;
+  border-color: #b8ccff9c;
+
+  box-shadow:
+    0 0 18px #9ebaff42,
+    inset 0 0 10px #b8ccff1d;
+}
+
+.social:is(:hover, :focus-visible) :is(svg, img) {
+  filter: drop-shadow(0 0 5px #b8ccffb8);
+}
+
+/* =========================================
+   CAPABILITIES AND TOOLS
+========================================= */
+
+#skills {
+  padding-top: clamp(30px, 5vw, 66px);
+}
+
+.section-title,
+.contact h2 {
+  color: var(--title);
+
+  font-size: clamp(34px, 5vw, 56px);
+  letter-spacing: -.055em;
+  line-height: 1.05;
+}
+
+.section-title {
+  margin-bottom: 34px;
+}
+
+.grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 16px;
+}
+
+.tool-grid {
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+}
+
+.card {
+  padding: 27px;
+
+  border: 1px solid var(--line);
+  border-radius: 20px;
+
+  background: #191817dd;
+}
+
+.card,
+.project-slide,
+.button,
+.close,
+input,
+textarea {
+  transition:
+    box-shadow .25s,
+    border-color .25s,
+    background .25s,
+    color .25s;
+}
+
+.card:is(:hover, :focus-within),
+.project-slide:hover {
+  border-color: #a1b6e982;
+
+  box-shadow:
+    0 0 24px #9ebaff29,
+    inset 0 0 20px #b8ccff0b;
+}
+
+.card h3 {
+  margin-bottom: 12px;
+
+  color: var(--title);
+
+  font-size: 22px;
+  letter-spacing: -.035em;
+}
+
+.card ul {
+  margin: 0;
+  padding-left: 17px;
+}
+
+.card li + li {
+  margin-top: 6px;
+}
+
+.card li,
+.card p,
+.nda-note {
+  color: #c8c4bc;
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-block;
+
+  margin-top: 14px;
+  padding: 4px 9px;
+
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+
+.tool-card {
+  min-height: 215px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.tool-card .label {
+  margin-bottom: 12px;
+}
+
+.tool-link {
+  align-self: flex-start;
+
+  margin-top: auto;
+  padding-top: 20px;
+
+  font-size: 12px;
+}
+
+.tool-link:hover,
+.tools-footer a:hover {
+  text-decoration: underline;
+}
+
+.tools-footer,
+.nda-note {
+  margin-top: 24px;
+  padding-top: 18px;
+
+  border-top: 1px solid var(--line);
+}
+
+/* =========================================
+   PROJECT CAROUSEL
+========================================= */
+
+.project-carousel {
+  --edge: clamp(22px, 6vw, 92px);
+
+  overflow: hidden;
+
+  padding-block: 14px;
+
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+
+  -webkit-mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--edge),
+      #000 calc(100% - var(--edge)),
+      transparent
+    );
+
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--edge),
+      #000 calc(100% - var(--edge)),
+      transparent
+    );
+}
+
+.carousel-shell:focus-within {
+  outline: 2px solid var(--glow);
+  outline-offset: 4px;
+
+  border-radius: 12px;
+}
+
+.project-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.project-track {
+  display: flex;
+  gap: 16px;
+
+  width: max-content;
+}
+
+.project-track.is-animated {
+  will-change: transform;
+}
+
+.project-slide {
+  position: relative;
+
+  flex: 0 0 clamp(310px, 57vw, 660px);
+
+  height: 250px;
+  overflow: hidden;
+
+  border: 1px solid var(--line);
+  border-radius: 18px;
+
+  background:
+    radial-gradient(
+      ellipse at 76% 30%,
+      #3b3736,
+      #151413 76%
+    );
+}
+
+.project-slide video {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  opacity: .65;
+  pointer-events: none;
+}
+
+.project-slide::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(90deg, #000c, transparent),
+    linear-gradient(0deg, #0009, transparent 55%);
+}
+
+.project-content {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 25px 30px;
+}
+
+.project-top,
+.project-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+}
+
+.project-content h3 {
+  font-size: clamp(25px, 4vw, 39px);
+
+  line-height: 1.05;
+  letter-spacing: -.05em;
+}
+
+.project-bottom {
+  color: #e0dbd1;
+  font-size: 12px;
+}
+
+/* =========================================
+   CONTACT
+========================================= */
+
+.contact {
+  text-align: center;
+}
+
+.contact p {
+  max-width: 510px;
+
+  margin: 18px auto 24px;
+
+  color: var(--muted);
+}
+
+.button,
+.close {
+  border: 1px solid #ffffff32;
+
+  color: var(--ink);
+  background: #2e2b28;
+}
+
+.button {
+  padding: 12px 20px;
+  border-radius: 999px;
+}
+
+:is(.button, .close):is(:hover, :focus-visible) {
+  color: #fff;
+  background: #242936;
+
+  border-color: #b8ccff9c;
+
+  box-shadow: 0 0 17px #9ebaff46;
+}
+
+dialog {
+  width: min(560px, calc(100% - 24px));
+  max-height: 90dvh;
+
+  padding: clamp(22px, 5vw, 40px);
+
+  color: var(--ink);
+  background: #141312;
+
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+
+dialog::backdrop {
+  background: #000c;
+  backdrop-filter: blur(8px);
+}
+
+dialog h2 {
+  font-size: clamp(30px, 6vw, 46px);
+  letter-spacing: -.05em;
+}
+
+dialog p {
+  margin-bottom: 18px;
+
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.close {
+  position: absolute;
+
+  right: 16px;
+  top: 16px;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 50%;
+
+  font-size: 20px;
+}
+
+form,
+form label {
+  display: grid;
+  gap: 7px;
+}
+
+form {
+  gap: 13px;
+}
+
+input,
+textarea {
+  width: 100%;
+
+  padding: 10px 12px;
+
+  color: var(--ink);
+  background: #1b1a19;
+
+  border: 1px solid #4a4540;
+  border-radius: 10px;
+}
+
+:is(input, textarea):is(:hover, :focus) {
+  border-color: #a3b9ec;
+
+  box-shadow: 0 0 12px #9ebaff24;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.email-line {
+  margin: 14px 0 0;
+}
+
+.email-line a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#formNotice:empty {
+  display: none;
+}

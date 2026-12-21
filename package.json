@@ -1,0 +1,19 @@
+{
+  "name": "phatarian-welcome",
+  "private": true,
+  "type": "module",
+  "description": "PHATARIAN website — dev tooling only (the site itself needs no build step).",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.mjs",
+    "test:exporter": "python3 tests/test_exporter.py && node --test tests/exporter_crosscheck.test.mjs",
+    "test:browser": "node tests/browser/run.mjs"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "gsap": "3.13.0",
+    "pngjs": "^7.0.0",
+    "puppeteer-core": "^26.3.0",
+    "three": "0.178.0"
+  }
+}

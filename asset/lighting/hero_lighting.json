@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "meta": {
+    "sample": true,
+    "note": "Bản mẫu quy đổi từ đèn Point duy nhất trong asset/lighting/hero_lighting.glb hiện tại (intensity 97832.54 cd ở chế độ glTF Standard = 1800 W). Ghi đè bằng file xuất thật từ Blender (scripts/blender/export_lighting.py).",
+    "generator": "hand-converted from hero_lighting.glb",
+    "blender_version": "5.2",
+    "coordinate_system": "Y_UP",
+    "quaternion_order": "xyzw",
+    "color_space": "linear (scene-linear, Rec.709 primaries)",
+    "energy_units": { "POINT": "W", "SPOT": "W", "AREA": "W", "SUN": "W/m2" },
+    "angle_units": "radian",
+    "length_units": "blender units (1 unit = 1 m)"
+  },
+  "lights": [
+    {
+      "name": "Point",
+      "type": "POINT",
+      "position": [-0.8548644185066223, 2.963341474533081, 1.7435827255249023],
+      "quaternion": [0, 0, 0, 1],
+      "direction": [0, 0, -1],
+      "color": [1, 1, 1],
+      "energy": 1800,
+      "energy_unit": "W",
+      "radius": 0.1,
+      "cast_shadow": true
+    }
+  ],
+  "colorManagement": {
+    "view_transform": "AgX",
+    "look": "None",
+    "exposure": 0,
+    "gamma": 1,
+    "display_device": "sRGB"
+  }
+}

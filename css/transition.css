@@ -1,0 +1,119 @@
+/* =========================================
+   PHATARIAN — transition.css
+
+   Giao diện của 3D Carousel Transition Engine.
+
+   TẤT CẢ quy tắc ở đây nằm dưới
+   html.is-3d-transition — class do engine bật.
+   Khi engine tắt (GSAP không tải được,
+   prefers-reduced-motion, viewport quá thấp)
+   file này không có tác dụng và trang giữ NGUYÊN
+   layout gốc (các Section xếp chồng dọc).
+
+   Load order: base → sections → responsive → transition
+========================================= */
+
+/* GSAP tự điều khiển vị trí cuộn; CSS smooth scroll sẽ
+   làm trễ/giật các lần cuộn lập trình của ScrollTrigger. */
+
+html.is-3d-transition {
+  scroll-behavior: auto;
+}
+
+/* ---------------------------------------
+   VIEWPORT STAGE
+
+   Cao bằng khung nhìn dưới header sticky
+   (100svh − header). Header giữ nguyên vị trí và
+   hình dạng; Hero vốn đã cao đúng bằng phần này.
+--------------------------------------- */
+
+html.is-3d-transition .stage {
+  position: relative;
+
+  height: calc(
+    100svh - var(--stage-offset, var(--header))
+  );
+
+  /* Perspective cho chiều sâu 3D của các Section con. */
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+
+  overflow: hidden;
+}
+
+/* ---------------------------------------
+   SECTION = mặt phẳng 3D độc lập
+--------------------------------------- */
+
+html.is-3d-transition .stage > section {
+  position: absolute;
+  inset: 0;
+
+  /* Ghi đè chiều cao riêng của Hero (clamp(...)):
+     trong Stage mọi Section cao đúng bằng Stage. */
+  height: auto;
+
+  transform-origin: 50% 50%;
+
+  /* Nội dung cao hơn Stage (màn hình thấp / mobile dọc)
+     vẫn cuộn được bên trong Section; hết nội dung thì
+     cử chỉ cuộn kế tiếp chuyển sang trang. */
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior-y: auto;
+
+  scrollbar-width: thin;
+}
+
+/* Hero giữ overflow riêng (mask canvas, hero-social). */
+
+html.is-3d-transition .stage > .hero {
+  overflow: hidden;
+}
+
+/* Section nội dung ngắn: canh giữa theo chiều dọc.
+   margin-block:auto canh giữa khi còn chỗ và dồn lên
+   đầu khi tràn (không cắt mất phần đầu như
+   justify-content:center). */
+
+html.is-3d-transition .stage > .content-section {
+  display: flex;
+  flex-direction: column;
+}
+
+html.is-3d-transition .stage > .content-section > .wrap {
+  margin-block: auto;
+}
+
+/* ---------------------------------------
+   TRẠNG THÁI (SectionManager)
+--------------------------------------- */
+
+/* Cách ≥ 1 Section: gỡ khỏi layout — dừng luôn
+   IntersectionObserver / render của nội dung. */
+
+html.is-3d-transition .stage > [data-state="hidden"] {
+  display: none;
+}
+
+/* Chỉ Section active nhận tương tác. */
+
+html.is-3d-transition .stage > [data-state="incoming"],
+html.is-3d-transition .stage > [data-state="outgoing"] {
+  pointer-events: none;
+
+  /* Chỉ giữ layer GPU trong lúc đang chuyển cảnh. */
+  will-change: transform, opacity, filter;
+}
+
+html.is-3d-transition .stage > [data-state="active"] {
+  pointer-events: auto;
+}
+
+/* Stage nằm trong <main>: giữ nguyên stacking của trang. */
+
+html.is-3d-transition .story {
+  position: relative;
+}

@@ -1,0 +1,121 @@
+/* =========================================
+   PHATARIAN — responsive.css
+   Must stay AFTER base.css and sections.css
+   (same cascade position as the original file).
+========================================= */
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 850px) {
+  .tool-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  :root {
+    --header: 82px;
+  }
+
+  .wrap {
+    width: calc(100% - 32px);
+  }
+
+  .header-inner {
+    display: grid;
+
+    gap: 2px;
+    align-content: center;
+
+    padding: 4px 0;
+  }
+
+  .logo-stage {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  nav {
+    overflow-x: auto;
+
+    scrollbar-width: none;
+    padding: 4px 0 6px;
+  }
+
+  nav a {
+    font-size: 10px;
+  }
+
+  .hero {
+    height: clamp(
+      570px,
+      calc(100svh - var(--header)),
+      850px
+    );
+  }
+
+  .hero-heading {
+    top: 10%;
+  }
+
+  .hero-title {
+    font-size: clamp(27px, 9.5vw, 65px);
+    letter-spacing: .055em;
+  }
+
+  .hero-subtitle {
+    font-size: 9px;
+  }
+
+  .content-section {
+    padding-block: 65px;
+  }
+
+  .section-title {
+    margin-bottom: 24px;
+  }
+
+  .grid,
+  .tool-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tool-card {
+    min-height: 185px;
+  }
+
+  .project-slide {
+    flex-basis: clamp(235px, 80vw, 460px);
+    height: 210px;
+  }
+
+  .project-content {
+    padding: 18px;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .social:is(:hover, :focus-visible) {
+    transform: none;
+  }
