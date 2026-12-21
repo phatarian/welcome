@@ -75,8 +75,20 @@ export const TRANSITION = Object.freeze({
     }
   },
 
-  /* Cùng một easing cho mọi thuộc tính → đồng bộ. */
-  ease: "power2.inOut"
+  /*
+    Cùng một easing cho mọi thuộc tính → đồng bộ.
+
+    Easing được áp ở LỚP CUỘN (tween cuộn của một bước wheel, của
+    điều hướng header và của snap — xem ScrollController), còn
+    timeline từng cặp Section chạy tuyến tính theo vị trí cuộn.
+    Nếu mỗi cặp tự có ease thì chuyển động về 0 ở MỖI ranh giới,
+    và bấm Section ở xa sẽ khựng lại ở từng Section trung gian.
+    Với một bước, hình dạng chuyển động vẫn là power2.inOut.
+  */
+  ease: "power2.inOut",
+
+  /* Easing bên trong timeline từng cặp: tuyến tính. */
+  pairEase: "none"
 
 });
 
@@ -225,10 +237,10 @@ export class TransitionEngine {
 
     const { gsap } = this;
 
-    const { exit, enter, ease } = TRANSITION;
+    const { exit, enter, pairEase } = TRANSITION;
 
     const tl = gsap.timeline({
-      defaults: { ease, duration: 1, force3D: true }
+      defaults: { ease: pairEase, duration: 1, force3D: true }
     });
 
     /* Exit: lùi vào sâu, thu nhỏ, mờ dần. */
@@ -549,7 +561,7 @@ export class TransitionEngine {
       header: this.header,
       timeline: this.timeline,
       count: this.sectionEls.length,
-      options: this.options,
+      options: { ...this.options, ease: TRANSITION.ease },
       onSync: () => this.manager?.sync(this.timeline?.time() ?? 0)
     }).create();
 

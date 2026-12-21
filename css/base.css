@@ -5,6 +5,42 @@
    Load order: base → sections → responsive → transition
 ========================================= */
 
+/* =========================================
+   CUSTOM FONTS  (asset/fonts/*.ttf, cục bộ)
+
+   hero.ttf   chữ chính PHATARIAN (Hero + wordmark ở Header)
+   title.ttf  mọi tiêu đề (h2, h3: tiêu đề Section, thẻ, dự án, hộp thoại)
+   text.ttf   toàn bộ nội dung còn lại (đoạn văn, nhãn, menu, form)
+
+   font-weight: 100 900 → mỗi file TTF đại diện cho mọi độ đậm,
+   trình duyệt không tự giả lập chữ đậm (faux bold) lên font tùy chỉnh.
+   Thiếu file → tự rơi về Arial / Helvetica, trang không vỡ layout.
+========================================= */
+
+@font-face {
+  font-family: "Phatarian Hero";
+  src: url("../asset/fonts/hero.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phatarian Title";
+  src: url("../asset/fonts/title.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Phatarian Text";
+  src: url("../asset/fonts/text.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
 
@@ -17,6 +53,18 @@
 
   --max: 1180px;
   --header: 76px;
+
+  --font-hero:
+    "Phatarian Hero", "Phatarian Title",
+    Arial, Helvetica, sans-serif;
+
+  --font-title:
+    "Phatarian Title",
+    Arial, Helvetica, sans-serif;
+
+  --font-text:
+    "Phatarian Text",
+    Arial, Helvetica, sans-serif;
 }
 
 * {
@@ -32,7 +80,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--bg);
-  font: 14px/1.65 Arial, Helvetica, sans-serif;
+  font: 14px/1.65 var(--font-text);
 }
 
 body.modal-open {
@@ -41,6 +89,17 @@ body.modal-open {
 
 h1, h2, h3, p {
   margin: 0;
+}
+
+h2, h3 {
+  font-family: var(--font-title);
+}
+
+/* Chữ chính PHATARIAN: Hero + wordmark ở Header. */
+
+.hero-title,
+.brand-name {
+  font-family: var(--font-hero);
 }
 
 a {
@@ -176,6 +235,17 @@ header {
   letter-spacing: -.06em;
 
   transition: filter .25s;
+}
+
+/* Logo là <video> WebM có alpha: nền trong suốt, giữ tỉ lệ, không bắt chuột. */
+
+.logo-video {
+  display: block;
+
+  object-fit: contain;
+  background: transparent;
+
+  pointer-events: none;
 }
 
 .brand:is(:hover, :focus-visible) .logo-stage {

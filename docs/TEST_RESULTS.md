@@ -85,3 +85,18 @@ Hero cao đúng bằng Stage; Footer và Contact còn tới được; carousel d
 5. `hero_lighting.json` đang là **bản mẫu** từ đèn duy nhất trong GLB cũ; cần ghi đè bằng file xuất thật.
 6. Mẹo môi trường test: raster CPU làm `filter: blur()` rất chậm nên test chờ theo điều kiện thay vì ngủ cố định;
    cơ chế "bỏ blur khi khung hình chậm" được thêm vào engine từ quan sát này.
+
+---
+
+## Bản cập nhật Dec 2026
+
+Test Node mới (không cần Three.js): `npm test` chạy thêm
+* `tests/paging.test.mjs` — logic thuần: bước wheel, đợt cuộn, snap, kẹp cảm ứng (27 test với lighting-mode);
+* `tests/lighting-mode.test.mjs` — 4 chế độ ánh sáng, báo cáo console, `HDRILoader` (thử nhiều URL, timeout);
+* `tests/scroll-controller.test.mjs` — mô phỏng `ScrollController` với window/gsap giả (15 test): 30 sự kiện
+  wheel → đúng 1 tween, đuôi quán tính không tạo bước thứ hai, nội dung cuộn được, footer, header = 1 tween,
+  kẹp ±1 Section trên cảm ứng.
+
+**Chưa kiểm thử được trong môi trường soạn** (cần trình duyệt thật + asset của bạn): cảm giác cuộn trên
+touchpad/điện thoại thật, phát `logo.webm` có alpha (Safari hỗ trợ WebM alpha hạn chế), nạp `hero_hdri.exr` trên
+WebGPU thật, và các test trình duyệt cũ (`npm run test:browser`) — chạy lại ở máy bạn.

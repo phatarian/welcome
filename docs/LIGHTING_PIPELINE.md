@@ -133,7 +133,7 @@ giống nhau 1:1. Để khớp nhất:
 2. Mở trang với `?lookdev`, so sánh cùng góc nhìn; chỉnh `PHATARIAN.setLightingScale(x)` và
    `PHATARIAN.setEnvironment(x)` đến khi khớp.
 3. Nếu `lightingScale` ≠ 1 ổn định, ghi giá trị đó vào `LOOK.lightingScale`.
-   (Lệch lớn thường do HDRI: Three.js cộng HDRI + đèn; kiểm tra `LOOK.environmentIntensity`.)
+   (Lệch lớn thường do HDRI: Three.js cộng HDRI + đèn; kiểm tra `HERO.hdriIntensity`.)
 
 ## 11. Xử lý sự cố
 
@@ -144,3 +144,34 @@ giống nhau 1:1. Để khớp nhất:
 | `No valid light entries — X: …` | thiếu trường bắt buộc / energy = 0 |
 | Quá sáng / quá tối | chưa hiệu chuẩn (mục 10); kiểm tra `meta.warnings` |
 | Đèn Area biến mất | xem log `RectAreaLight không khả dụng` |
+
+---
+
+## HDRI (EXR) + đèn JSON: chế độ kết hợp và dự phòng
+
+Hero tải **hai nguồn ánh sáng độc lập**, song song:
+
+| Nguồn | Loader | Đường dẫn |
+|---|---|---|
+| HDRI môi trường | `EXRLoader` (`js/lighting/HDRILoader.js`) | `asset/hdri/hero_hdri.exr` (thử cùng origin → GitHub raw) |
+| Đèn Blender | `LightingLoader` | `asset/lighting/hero_lighting.json` |
+
+| `hero_hdri.exr` | `hero_lighting.json` | Chế độ | Áp dụng |
+|---|---|---|---|
+| ✅ | ✅ | **COMBINED** | HDRI (môi trường + phản chiếu) **và** đèn từ JSON |
+| ✅ | ❌ | **HDRI ONLY** | chỉ HDRI (rig JS tắt, không có đèn đổ bóng) |
+| ❌ | ✅ | **JSON ONLY** | chỉ đèn JSON (không có môi trường) |
+| ❌ | ❌ | **FALLBACK** | rig JS key/fill/rim như phiên bản cũ + `studio_wizja_02_2k.hdr` (nếu còn) |
+
+`LOOK.useImportedLighting = false` vẫn buộc dùng rig JS: khi đó HDRI (nếu có) được giữ cùng rig JS.
+
+**Console luôn in** (không cần `?lookdev`), ví dụ:
+
+```
+[Lighting] hero_hdri.exr: ✅ loaded (http://…/asset/hdri/hero_hdri.exr)
+[Lighting] hero_lighting.json: ❌ failed — Cannot load lighting JSON — HTTP 404 …
+[Lighting] Active mode: HDRI ONLY — hero_hdri.exr environment (no JSON lights)
+```
+
+HDRI điều khiển bằng `HERO.hdriIntensity` (envMapIntensity toàn scene) và `HERO.hdriRotation`
+(xoay trục Y, độ) trong `js/hero/config.js`. HDRI không hiển thị làm nền.

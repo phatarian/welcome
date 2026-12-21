@@ -23,16 +23,17 @@ css/
   transition.css            Giao diện Transition Engine (chỉ có tác dụng khi engine bật)
 js/
   main.js                   Điểm vào; mỗi tính năng độc lập, lỗi một nơi không kéo theo nơi khác
-  features/                 stars.js · project-carousel.js · contact-form.js
-  transition/               TransitionEngine.js · SectionManager.js · ScrollController.js
+  features/                 stars.js · project-carousel.js · contact-form.js · brand.js (logo video + favicon)
+  transition/               TransitionEngine.js · SectionManager.js · ScrollController.js · paging.js (logic cuộn thuần)
   hero/
-    config.js               ★ LOOK, BLOOM, INERTIA, SHADOW, CAMERA, LOGO, ORBIT, ASSETS
+    config.js               ★ HERO (scale, quỹ đạo, tốc độ, HDRI), LOOK, BLOOM, INERTIA, SHADOW, CAMERA, LOGO, ORBIT, ASSETS
     hero.js                 Renderer, scene, vòng lặp, tương tác, vệ tinh, HDRI
     model-utils.js          fitModel, getLogoRadius, registerModelMeshes, listSubModels
     bloom.js                Bloom chọn lọc cho vật liệu Emissive
     inertia.js              Vật lý quán tính khi xoay logo (thuần, có test)
   lighting/                 LightingLoader · LightFactory · LightConverter ·
-                            LightingFallback · ColorManagement · ShadowManager
+                            LightingFallback · ColorManagement · ShadowManager ·
+                            HDRILoader (EXR) · LightingMode (chọn chế độ + log)
 scripts/blender/export_lighting.py   Exporter chạy trong Blender
 asset/lighting/hero_lighting.json    Bản mẫu (ghi đè bằng file xuất thật)
 docs/                       Hướng dẫn, changelog, kết quả test
@@ -45,9 +46,14 @@ Thứ tự CSS và thứ tự khởi tạo JS giữ **đúng** như file gốc (
 
 | Việc | Nơi sửa |
 |---|---|
+| Kích thước model chính / vệ tinh | `HERO.heroScale` / `HERO.submodelScale` (`js/hero/config.js`) |
+| Đường kính quỹ đạo, tốc độ vệ tinh | `HERO.orbitDiameter` / `HERO.submodelSpeed` |
 | Độ sáng tổng của đèn | `LOOK.lightingScale` (`js/hero/config.js`) |
 | Màu/độ sáng rig dự phòng (key/fill/rim) | `LOOK.keyIntensity` … |
-| Cường độ HDRI | `LOOK.environmentIntensity` |
+| Cường độ / góc xoay HDRI (Y, độ) | `HERO.hdriIntensity` / `HERO.hdriRotation` |
+| Font (hero / tiêu đề / nội dung) | `@font-face` ở `css/base.css` ← `asset/fonts/{hero,title,text}.ttf` |
+| Logo Header + favicon | `asset/images/logo.webm` (`<video id="logoVideo">`, `js/features/brand.js`) |
+| Cách cuộn từng Section (wheel / chạm) | `ScrollController.js`, hằng số `WHEEL` trong `paging.js` |
 | **Bloom Emissive** | `BLOOM` (`mode`, `strength`, `radius`, `threshold`) |
 | **Độ "nặng" khi kéo logo** | `INERTIA` (`stiffness`, `damping`, `friction`, `releaseGain`, `maxSpin`) |
 | Chất lượng bóng | `SHADOW` |
@@ -63,7 +69,7 @@ Thêm `?debug` để có `window.__transitionEngine`.
 
 * `docs/LIGHTING_PIPELINE.md` — export/update ánh sáng, schema, công thức quy đổi, hiệu chuẩn (D06)
 * `docs/TRANSITION_ENGINE.md` — kiến trúc và hành vi chuyển cảnh
-* `docs/CHANGELOG.md` — thay đổi so với source gốc (D07)
+* `docs/CHANGELOG.md` — thay đổi so với source gốc (D07) + bản cập nhật Dec 2026 (Initiatives Lab, logo/font, HDRI EXR…)
 * `docs/TEST_RESULTS.md` — kết quả kiểm thử (D08–D10) và những gì **chưa** kiểm thử được
 
 ## 4. Kiểm thử

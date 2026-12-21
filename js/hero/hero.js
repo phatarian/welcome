@@ -26,7 +26,14 @@ import {
 } from "three/addons/loaders/RGBELoader.js";
 
 import {
+  EXRLoader
+} from "three/addons/loaders/EXRLoader.js";
+
+import {
   ASSETS,
+  HERO,
+  positive,
+  nonNegative,
   LOOK,
   SHADOW,
   CAMERA,
@@ -63,6 +70,15 @@ import { ShadowManager } from "../lighting/ShadowManager.js";
 import { LightingFallback } from "../lighting/LightingFallback.js";
 
 import { LightingLoader } from "../lighting/LightingLoader.js";
+
+import { loadHDRI } from "../lighting/HDRILoader.js";
+
+import {
+  LIGHTING_MODE,
+  resolveLightingMode,
+  buildLightingReport,
+  printLightingReport
+} from "../lighting/LightingMode.js";
 
 
 /* =========================================
@@ -199,16 +215,19 @@ export async function startHero() {
   scene.background = null;
 
   /*
-    GIẢM CƯỜNG ĐỘ HDRI
+    Cường độ + góc xoay HDRI: HERO.hdriIntensity / HERO.hdriRotation
+    (js/hero/config.js). Chỉ có tác dụng khi scene.environment có HDRI.
   */
 
   scene.environmentIntensity =
-    LOOK.environmentIntensity;
+    nonNegative(HERO.hdriIntensity, 0.4);
 
   scene.environmentRotation.set(
     0,
     THREE.MathUtils.degToRad(
-      LOOK.environmentRotationY
+      Number.isFinite(HERO.hdriRotation)
+        ? HERO.hdriRotation
+        : 0
     ),
     0
   );
@@ -315,6 +334,14 @@ export async function startHero() {
 
   let elapsed = 0;
 
+  /*
+    Đồng hồ riêng của vệ tinh = elapsed × HERO.submodelSpeed
+    (tích phân theo từng khung hình nên đổi tốc độ khi đang chạy
+    không làm vệ tinh nhảy vị trí).
+  */
+
+  let satTime = 0;
+
   let pointer = null;
 
   let lastX = 0;
@@ -386,6 +413,10 @@ export async function startHero() {
   ========================================= */
 
   function updateShadowProjection() {
+
+    /* Chế độ HDRI only: không có đèn nào đổ bóng. */
+
+    if (!shadowLight) return;
 
     shadowManager.fit(
       shadowLight,
@@ -704,8 +735,13 @@ export async function startHero() {
 
     lastTime = now;
 
+    const satSpeed = nonNegative(HERO.submodelSpeed, 1);
+
+    const satDt = autoDt * satSpeed;
+
     if (logoReady) {
       elapsed += autoDt;
+      satTime += satDt;
     }
 
     const oldYaw = shownYaw;
@@ -773,13 +809,19 @@ export async function startHero() {
 
     if (satellites.visible) {
 
+      /* Hệ số nhân từ HERO (js/hero/config.js). */
+
+      const orbitScale = positive(HERO.orbitDiameter, 1);
+
+      const submodelScale = positive(HERO.submodelScale, 1);
+
       for (const item of items) {
 
         const phase =
 
           item.phase +
 
-          elapsed * ORBIT.speed +
+          satTime * ORBIT.speed +
 
           shownYaw * 0.73;
 
@@ -798,24 +840,27 @@ export async function startHero() {
 
           cos *
             orbitWidth *
-            item.widthScale,
+            item.widthScale *
+            orbitScale,
 
           sin *
             ORBIT.height *
-            (0.76 + 0.24 * portraitScale) +
+            (0.76 + 0.24 * portraitScale) *
+            orbitScale +
 
             LOGO.y +
 
             item.lift +
 
             Math.sin(
-              elapsed * 0.55 +
+              satTime * 0.55 +
               item.phase
             ) * 0.095,
 
           depth *
             radiusZ *
-            item.depthScale +
+            item.depthScale *
+            orbitScale +
 
             cos *
             shownPitch *
@@ -825,22 +870,23 @@ export async function startHero() {
 
         item.spin.scale.setScalar(
 
-          0.62 + 0.38 * portraitScale
+          (0.62 + 0.38 * portraitScale) *
+            submodelScale
 
         );
 
         item.spin.rotation.set(
 
           item.phase * 0.23 +
-            elapsed * 0.12 +
+            satTime * 0.12 +
             shownPitch * 0.8,
 
           item.phase +
-            elapsed * item.spinRate +
+            satTime * item.spinRate +
             shownYaw * 0.52,
 
           item.phase * 0.12 +
-            elapsed * 0.08
+            satTime * 0.08
 
         );
 
@@ -848,13 +894,13 @@ export async function startHero() {
 
           item.turnTotal += Math.hypot(
 
-            autoDt * 0.12 +
+            satDt * 0.12 +
               (shownPitch - oldPitch) * 0.8,
 
-            autoDt * item.spinRate +
+            satDt * item.spinRate +
               (shownYaw - oldYaw) * 0.52,
 
-            autoDt * 0.08
+            satDt * 0.08
 
           );
 
@@ -1017,6 +1063,9 @@ export async function startHero() {
 
     elapsed = 0;
 
+
+    satTime = 0;
+
     yaw = 0;
     pitch = 0;
 
@@ -1036,6 +1085,9 @@ export async function startHero() {
     paused = false;
 
     elapsed = 0;
+
+
+    satTime = 0;
 
     yaw = 0;
     pitch = 0;
@@ -1339,6 +1391,17 @@ export async function startHero() {
 
     const result = await lighting.load();
 
+    sources.json = result.source === "json"
+      ? {
+          ok: true,
+          url: result.url,
+          lights: result.entries?.length
+        }
+      : {
+          ok: false,
+          reason: result.reason ?? "unknown"
+        };
+
     rig = result.rig;
 
     shadowLight = result.shadowLight;
@@ -1354,81 +1417,209 @@ export async function startHero() {
 
 
   /* =========================================
-     26. LOAD HDR ENVIRONMENT
+     26. HDRI ENVIRONMENT + CHẾ ĐỘ ÁNH SÁNG
+
+     Hai nguồn độc lập, tải song song:
+       hero_hdri.exr        (EXRLoader)  → scene.environment
+       hero_lighting.json   (LightingLoader) → rig đèn
+
+     Chế độ cuối cùng (LightingMode.js):
+       cả hai OK      → COMBINED   HDRI + đèn JSON
+       chỉ một OK     → dùng nguồn tải được
+       cả hai lỗi     → FALLBACK   rig JS mặc định (như bản cũ)
+
+     Trạng thái từng file và chế độ đang chạy LUÔN được
+     in ra console.
   ========================================= */
+
+  /* Kết quả tải gần nhất của từng nguồn. */
+
+  const sources = {
+    hdri: { ok: false, reason: "not loaded" },
+    json: { ok: false, reason: "not loaded" }
+  };
+
+  let legacyReport = null;
+
+  /* Áp texture HDRI lên scene (dùng cho EXR và HDR cũ). */
+
+  function applyEnvironment(texture) {
+
+    /*
+      HDRI là dữ liệu ánh sáng tuyến tính.
+      Tuyệt đối không đổi thành sRGB.
+    */
+
+    texture.mapping =
+      THREE.EquirectangularReflectionMapping;
+
+    texture.colorSpace =
+      THREE.LinearSRGBColorSpace;
+
+    scene.environment = texture;
+
+    scene.environmentIntensity =
+      nonNegative(HERO.hdriIntensity, 0.4);
+
+    scene.environmentRotation.set(
+
+      0,
+
+      THREE.MathUtils.degToRad(
+        Number.isFinite(HERO.hdriRotation)
+          ? HERO.hdriRotation
+          : 0
+      ),
+
+      0
+
+    );
+
+    /*
+      Không hiển thị HDRI làm background.
+      Giữ nguyên nền sao CSS.
+    */
+
+    scene.background = null;
+  }
+
+  /* Không bao giờ ném lỗi: trả về trạng thái để chọn chế độ. */
 
   async function loadEnvironment() {
 
     try {
 
-      const texture =
-        await new RGBELoader().loadAsync(
-          ASSETS.hdr
-        );
+      const { texture, url } = await loadHDRI(
 
-      /*
-        HDR là dữ liệu ánh sáng tuyến tính.
-        Tuyệt đối không đổi thành sRGB.
-      */
+        ASSETS.hdri,
 
-      texture.mapping =
-        THREE.EquirectangularReflectionMapping;
-
-      texture.colorSpace =
-        THREE.LinearSRGBColorSpace;
-
-      scene.environment = texture;
-
-      /*
-        Environment chỉ còn 40%.
-      */
-
-      scene.environmentIntensity =
-        LOOK.environmentIntensity;
-
-      scene.environmentRotation.set(
-
-        0,
-
-        THREE.MathUtils.degToRad(
-          LOOK.environmentRotationY
-        ),
-
-        0
+        { createLoader: () => new EXRLoader() }
 
       );
 
-      /*
-        Không hiển thị HDRI làm background.
-        Giữ nguyên nền sao CSS.
-      */
+      applyEnvironment(texture);
 
-      scene.background = null;
-
-
-      if (LOOK.debug) {
-
-        console.log(
-          "HDR environment loaded:",
-          ASSETS.hdr
-        );
-
-        console.log(
-          "Environment intensity:",
-          scene.environmentIntensity
-        );
-      }
+      sources.hdri = { ok: true, url };
 
       invalidate();
 
     } catch (error) {
 
-      console.warn(
-        "HDR environment unavailable. " +
-        "Metal reflections may appear darker.",
-        error
-      );
+      scene.environment = null;
+
+      sources.hdri = {
+        ok: false,
+        reason: error?.message || String(error)
+      };
     }
+
+    return sources.hdri;
+  }
+
+  /*
+    HDR của phiên bản cũ — chỉ khi cả hai nguồn mới đều lỗi,
+    để chế độ dự phòng giống phiên bản trước.
+  */
+
+  async function loadLegacyEnvironment() {
+
+    const name = "studio_wizja_02_2k.hdr";
+
+    try {
+
+      const { texture, url } = await loadHDRI(
+
+        ASSETS.hdriLegacy,
+
+        { createLoader: () => new RGBELoader() }
+
+      );
+
+      applyEnvironment(texture);
+
+      invalidate();
+
+      return { ok: true, name, url };
+
+    } catch (error) {
+
+      return {
+        ok: false,
+        name,
+        reason: error?.message || String(error)
+      };
+    }
+  }
+
+  /*
+    Chốt chế độ ánh sáng sau khi cả hai nguồn đã có kết quả
+    (gọi lại sau reloadLighting()).
+  */
+
+  async function resolveLighting() {
+
+    const mode = resolveLightingMode(sources);
+
+    legacyReport = null;
+
+    if (mode === LIGHTING_MODE.HDRI_ONLY) {
+
+      if (LOOK.useImportedLighting) {
+
+        /*
+          Không có đèn JSON: chỉ HDRI. LightingLoader đã bật lại
+          rig JS dự phòng khi JSON lỗi → tắt đi để đúng "chỉ HDRI".
+        */
+
+        fallbackRig.deactivate();
+
+        rig = null;
+
+        shadowLight = null;
+
+        lighting.dispose();
+
+      } else {
+
+        /* Người dùng chủ động tắt đèn JSON (LOOK.useImportedLighting
+           = false) để dùng rig JS: giữ rig JS cùng HDRI. */
+
+        console.info(
+          "[Lighting] LOOK.useImportedLighting = false → " +
+          "JS key/fill/rim rig kept together with HDRI."
+        );
+      }
+
+    } else if (mode === LIGHTING_MODE.FALLBACK) {
+
+      /* Rig JS đã được LightingLoader bật; thêm HDR của bản cũ. */
+
+      legacyReport = await loadLegacyEnvironment();
+
+    } else if (mode === LIGHTING_MODE.JSON_ONLY) {
+
+      /* Đèn JSON, không có HDRI. */
+
+      scene.environment = null;
+    }
+
+    printLightingReport(
+
+      buildLightingReport({
+        hdri: sources.hdri,
+        json: sources.json,
+        mode,
+        legacy: legacyReport
+      })
+    );
+
+    updateLightingRig();
+
+    updateShadowProjection();
+
+    invalidate();
+
+    return mode;
   }
 
 
@@ -1462,9 +1653,15 @@ export async function startHero() {
       Chuẩn hóa kích thước logo.
     */
 
-            const fitted = fitModel(
+    /*
+      HERO.heroScale nhân vào LOGO.size. Làm ở bước chuẩn hóa này
+      (không scale group) để phép căn giữa + scale gửi cho lighting
+      rig đã gồm heroScale: đèn đi theo model, độ rọi được bù đúng.
+    */
+
+    const fitted = fitModel(
       model,
-      LOGO.size
+      LOGO.size * positive(HERO.heroScale, 1)
     );
 
     /*
@@ -1682,6 +1879,11 @@ export async function startHero() {
 
       shadowManager,
 
+      /* Tham số 3D tập trung (js/hero/config.js). heroScale chỉ
+         có hiệu lực lúc nạp model; còn lại đổi tức thì. */
+
+      HERO,
+
       /* Rig JS dự phòng */
 
       mainLight: fallbackRig.key,
@@ -1722,8 +1924,9 @@ export async function startHero() {
 
         if (!Number.isFinite(value)) return;
 
-        scene.environmentIntensity =
-          clamp(value, 0, 3);
+        HERO.hdriIntensity = clamp(value, 0, 3);
+
+        scene.environmentIntensity = HERO.hdriIntensity;
 
         invalidate();
       },
@@ -1731,6 +1934,8 @@ export async function startHero() {
       setHDRRotation(degrees) {
 
         if (!Number.isFinite(degrees)) return;
+
+        HERO.hdriRotation = degrees;
 
         scene.environmentRotation.y =
           THREE.MathUtils.degToRad(degrees);
@@ -1799,6 +2004,8 @@ export async function startHero() {
 
         const result = await loadHeroLighting();
 
+        await resolveLighting();
+
         return result.source;
       },
 
@@ -1848,6 +2055,20 @@ export async function startHero() {
 
   ]);
 
+  /*
+    Cả hai nguồn ánh sáng đã có kết quả: chốt chế độ
+    (COMBINED / HDRI only / JSON only / FALLBACK) và in báo cáo.
+  */
+
+  try {
+
+    await resolveLighting();
+
+  } catch (error) {
+
+    console.warn("[Lighting] mode resolution failed.", error);
+  }
+
   const logoResult = results[0];
 
   if (logoResult.status === "rejected") {
@@ -1870,6 +2091,9 @@ export async function startHero() {
   fallback.hidden = true;
 
   elapsed = 0;
+
+
+  satTime = 0;
 
   lastTime = 0;
 

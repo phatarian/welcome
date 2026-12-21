@@ -9,7 +9,14 @@ Cấu trúc mà code đang đọc (xem `js/hero/config.js` → `ASSETS`, `rawURL
 asset/
 ├── lighting/
 │   └── hero_lighting.json        ← xuất từ Blender (scripts/blender/export_lighting.py)
-├── hdri/studio_wizja_02_2k.hdr   ← HDRI giữ nguyên
+├── hdri/
+│   ├── hero_hdri.exr             ← HDRI môi trường của Hero (EXRLoader)
+│   └── studio_wizja_02_2k.hdr    ← HDRI cũ: chỉ dùng khi cả EXR và JSON đều lỗi
+├── images/logo.webm              ← logo Header (WebM có alpha); frame đầu → favicon
+├── fonts/
+│   ├── hero.ttf                  ← chữ chính PHATARIAN
+│   ├── title.ttf                 ← mọi tiêu đề (h2, h3)
+│   └── text.ttf                  ← nội dung (đoạn văn, nhãn, menu, form)
 ├── models/
 │   ├── LogoModel.glb
 │   └── logo/*.glb                ← vệ tinh (liệt kê qua GitHub API)

@@ -43,6 +43,9 @@ const MIME = {
   ".json": "application/json",
   ".glb": "model/gltf-binary",
   ".hdr": "application/octet-stream",
+  ".exr": "application/octet-stream",
+  ".webm": "video/webm",
+  ".ttf": "font/ttf",
   ".png": "image/png",
   ".wasm": "application/wasm"
 };

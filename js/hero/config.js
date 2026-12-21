@@ -1,7 +1,7 @@
 /* =========================================
    PHATARIAN — hero/config.js
    Hằng số cấu hình của Hero (WebGPU):
-   assets, LOOK, SHADOW, CAMERA, LOGO, ORBIT.
+   assets, HERO, LOOK, SHADOW, CAMERA, LOGO, ORBIT.
 
    Đây là khu vực chính để chỉnh chất lượng
    hình ảnh và ánh sáng.
@@ -61,11 +61,113 @@ export const ASSETS = {
 
   ],
 
-  hdr: rawURL(
+  /*
+    HDRI môi trường (EXR) — tải bằng EXRLoader.
+    Thứ tự thử: cục bộ cùng origin, rồi GitHub raw.
+  */
+
+  hdri: [
+
+    new URL(
+      "asset/hdri/hero_hdri.exr",
+      document.baseURI
+    ).href,
+
+    rawURL(
+      "asset/hdri/hero_hdri.exr"
+    )
+
+  ],
+
+  /*
+    HDRI của phiên bản cũ. CHỈ được thử khi cả hero_hdri.exr
+    và hero_lighting.json đều lỗi, để chế độ dự phòng giống
+    phiên bản trước (rig JS + studio HDR).
+  */
+
+  hdriLegacy: rawURL(
     "asset/hdri/studio_wizja_02_2k.hdr"
   )
 
 };
+
+
+/* =========================================
+   02a. HERO — THAM SỐ 3D TẬP TRUNG
+
+   Chỉnh nhanh mô hình Hero, vệ tinh và HDRI tại MỘT chỗ.
+   Giá trị mặc định giữ nguyên diện mạo của phiên bản trước
+   (các hệ số nhân = 1).
+
+   Thêm ?lookdev vào URL để có window.PHATARIAN.HERO và
+   chỉnh trực tiếp: heroScale chỉ có hiệu lực lúc nạp model
+   (cần tải lại trang), các tham số còn lại đổi tức thì.
+========================================= */
+
+export const HERO = {
+
+  /*
+    heroScale — tỷ lệ kích thước mô hình chính (LogoModel.glb).
+    Nhân vào LOGO.size (3.08) lúc chuẩn hóa model: 1 = như cũ,
+    1.2 = lớn hơn 20%.
+
+    Đèn từ hero_lighting.json đi theo model (vị trí + bù độ rọi
+    theo scale), nên độ sáng trên model không đổi khi đổi tỷ lệ.
+  */
+
+  heroScale: 1,
+
+  /*
+    submodelScale — tỷ lệ kích thước các mô hình phụ (vệ tinh
+    trong asset/models/logo/*.glb). Hệ số nhân: 1 = như cũ.
+  */
+
+  submodelScale: 1,
+
+  /*
+    orbitDiameter — đường kính quỹ đạo xoay của submodel.
+    Hệ số nhân áp đều lên cả ba bán kính của quỹ đạo (ngang,
+    đứng, chiều sâu): 1 = như cũ, 1.3 = quỹ đạo rộng hơn 30%,
+    0.8 = thu hẹp 20%.
+  */
+
+  orbitDiameter: 1,
+
+  /*
+    submodelSpeed — tốc độ di chuyển (quay quanh quỹ đạo) và tự
+    xoay của submodel. Hệ số nhân lên ORBIT.speed và tốc độ tự
+    xoay: 1 = như cũ, 0 = đứng yên, 2 = nhanh gấp đôi.
+  */
+
+  submodelSpeed: 1,
+
+  /*
+    hdriIntensity — cường độ sáng của môi trường HDRI
+    (scene.environmentIntensity, tức envMapIntensity toàn
+    scene). HDRI chỉ đóng vai trò ánh sáng môi trường và phản
+    chiếu, không hiển thị làm nền.
+  */
+
+  hdriIntensity: 0.4,
+
+  /*
+    hdriRotation — góc xoay HDRI quanh trục Y, đơn vị độ
+    (scene.environmentRotation.y). Dùng để chỉnh hướng phản chiếu.
+  */
+
+  hdriRotation: 0
+
+};
+
+/* Số hữu hạn > 0 (tỷ lệ), nếu không thì dùng giá trị mặc định. */
+
+export const positive = (value, fallback = 1) =>
+  Number.isFinite(value) && value > 0 ? value : fallback;
+
+/* Số hữu hạn ≥ 0 (tốc độ, cho phép 0 = đứng yên). */
+
+export const nonNegative = (value, fallback = 1) =>
+  Number.isFinite(value) && value >= 0 ? value : fallback;
 
 
 /* =========================================
@@ -95,19 +197,9 @@ export const LOOK = {
   exposure: 1.0,
 
   /*
-    Cường độ HDRI.
-    HDRI chỉ đóng vai trò ánh sáng
-    môi trường và phản chiếu.
+    Cường độ + góc xoay HDRI nằm ở HERO.hdriIntensity /
+    HERO.hdriRotation (mục 02a bên dưới).
   */
-
-  environmentIntensity: 0.4,
-
-  /*
-    Xoay HDRI theo trục Y, đơn vị độ.
-    Dùng để kiểm soát hướng phản chiếu.
-  */
-
-  environmentRotationY: 0,
 
   /*
     Sử dụng lighting rig từ
@@ -228,15 +320,15 @@ export const BLOOM = {
     "off"  — tắt hẳn (render trực tiếp như trước)
   */
 
-  mode: "on",
+  mode: "auto",
 
   /* Cường độ quầng sáng. */
 
-  strength: 0.3,
+  strength: 0.7,
 
   /* Độ lan của quầng sáng (0–1). */
 
-  radius: 0.25,
+  radius: 0.45,
 
   /* Ngưỡng độ chói trên kênh emissive. */
 

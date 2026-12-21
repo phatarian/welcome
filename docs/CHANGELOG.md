@@ -45,3 +45,45 @@ Xem `docs/TRANSITION_ENGINE.md`. Vá nhỏ ở `project-carousel.js`: `measure()
 ## Không đổi
 HTML/CSS của mọi Section, Header, Footer, Hero (nội dung + layout), Carousel, Form, tương tác logo bằng
 chuột/cảm ứng/bàn phím (ngoài quán tính), vệ tinh, HDRI, vật liệu, vòng lặp render theo nhu cầu.
+
+---
+
+# Bản cập nhật Dec 2026 (welcome-main-updated)
+
+## 1. Cuộn từng Section (UI/UX)
+* **Desktop**: một lần cuộn (wheel) = đúng một Section liền kề, chuyển mượt; sự kiện thừa của cùng đợt
+  cuộn (con lăn xoay nhanh, quán tính touchpad) bị bỏ qua. Nội dung cuộn được bên trong Section, cuộn
+  ngang, hộp thoại và footer vẫn cuộn tự nhiên. → `ScrollController.js`, `paging.js`.
+* **Mobile**: vị trí cuộn bị kẹp trong ±1 Section quanh nơi chạm (kể cả quán tính) → không vọt qua nhiều
+  Section khi vuốt mạnh. Cuộn nội dung bên trong Section giữ nguyên.
+* **Header**: bấm Section ở xa chạy MỘT tween liên tục tới đích. Nguyên nhân khựng cũ: mỗi cặp Section
+  trong timeline có `power2.inOut` riêng nên chuyển động về 0 ở mọi ranh giới. Nay timeline từng cặp tuyến
+  tính (`TRANSITION.pairEase = "none"`), easing nằm ở tween cuộn / snap; snap không chen vào khi tween chạy.
+* Snap trở thành hàm (directional, tôn trọng giới hạn cảm ứng) làm lưới an toàn cho thanh cuộn / bàn phím.
+
+## 2. Nội dung
+* "Tools & Add-ons" → **Initiatives Lab** (tiêu đề Section + menu Header). `id="tools"` giữ nguyên để link
+  `#tools` cũ vẫn hoạt động.
+
+## 3. Logo + Favicon
+* Logo Header là `<video src="asset/images/logo.webm" autoplay loop muted playsinline>` (nền trong suốt).
+  Không phát được → tự thay bằng chữ "P" như cũ; `prefers-reduced-motion` → dừng ở khung đầu.
+* Favicon: `js/features/brand.js` vẽ khung hình đầu có hình của `logo.webm` (video ẩn riêng, không tua logo
+  đang hiển thị) lên `<canvas>` → PNG (giữ alpha) → `<link id="siteIcon">`. Lỗi → giữ favicon SVG "P".
+
+## 4. Typography
+* `@font-face` cục bộ trong `css/base.css`: `hero.ttf` (h1 PHATARIAN + wordmark Header), `title.ttf` (h2, h3),
+  `text.ttf` (toàn bộ nội dung còn lại). `font-weight: 100 900` để không bị giả lập chữ đậm. Có `<link rel="preload">`.
+
+## 5. Ánh sáng Hero: HDRI EXR + JSON
+* `EXRLoader` nạp `asset/hdri/hero_hdri.exr` (cùng origin → GitHub raw). Bốn chế độ COMBINED / HDRI ONLY /
+  JSON ONLY / FALLBACK, log trạng thái từng file + chế độ đang chạy (luôn in). → `HDRILoader.js`,
+  `LightingMode.js`, `hero.js`. Chi tiết trong `LIGHTING_PIPELINE.md`.
+* Chế độ FALLBACK thử thêm `studio_wizja_02_2k.hdr` để giống phiên bản cũ.
+
+## 6. Config
+* `HERO` trong `js/hero/config.js`: `heroScale`, `submodelScale`, `orbitDiameter`, `submodelSpeed`,
+  `hdriIntensity`, `hdriRotation` (mặc định giữ nguyên diện mạo cũ). `LOOK.environmentIntensity` /
+  `LOOK.environmentRotationY` được thay bằng `HERO.hdriIntensity` / `HERO.hdriRotation` (một nơi chỉnh duy nhất).
+* Vệ tinh dùng đồng hồ riêng `satTime = elapsed × submodelSpeed` (tích phân từng khung hình, đổi tốc độ không
+  làm nhảy vị trí).
