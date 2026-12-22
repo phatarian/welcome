@@ -194,7 +194,7 @@ export const HERO = {
     0.8 = thu hẹp 20%.
   */
 
-  orbitDiameter: 1,
+  orbitDiameter: 1.2,
 
   /*
     submodelSpeed — tốc độ di chuyển (quay quanh quỹ đạo) và tự
@@ -202,7 +202,7 @@ export const HERO = {
     xoay: 1 = như cũ, 0 = đứng yên, 2 = nhanh gấp đôi.
   */
 
-  submodelSpeed: 1,
+  submodelSpeed: 1.2,
 
   /*
     hdriIntensity — cường độ sáng của môi trường HDRI
@@ -549,7 +549,7 @@ export const BLOOM = {
 
   /* Độ lan của quầng sáng (0–1). */
 
-  radius: 0.45,
+  radius: 0.2,
 
   /* Ngưỡng độ chói trên kênh emissive. */
 
@@ -560,7 +560,7 @@ export const BLOOM = {
     strength (bloom rẻ hơn khi nhìn nhỏ).
   */
 
-  mobileStrength: 0.8
+  mobileStrength: 0.6
 
 };
 
