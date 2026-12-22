@@ -93,7 +93,3 @@ export async function loadHDRI(
     `Cannot load ${label} — ${failures.join(" | ")}`
   );
 }
-
-/* Cùng cơ chế "thử lần lượt các URL" dùng cho texture, JSON… */
-
-export { loadHDRI as loadFirstAvailable };

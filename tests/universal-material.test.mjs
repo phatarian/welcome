@@ -340,3 +340,32 @@ test("setEmissiveIntensity: không có texture Emissive thì material không b�
   assert.equal(material.emissiveIntensity, undefined);
   assert.equal(material.needsUpdate, false);
 });
+
+/* ---------- load-first (độc lập, không phụ thuộc HDRILoader) ---------- */
+
+import { loadFirstAvailable, LoadError } from "../js/hero/load-first.js";
+
+test("loadFirstAvailable: URL đầu lỗi → URL kế; tất cả lỗi → LoadError nêu từng URL", async () => {
+  const loader = fail => () => ({
+    loadAsync: async url => { if (fail(url)) throw new Error(`HTTP 404`); return { url }; }
+  });
+
+  const ok = await loadFirstAvailable(["a", "b"], { createLoader: loader(u => u === "a") });
+  assert.equal(ok.url, "b");
+
+  await assert.rejects(
+    loadFirstAvailable(["a", "b"], { createLoader: loader(() => true), label: "orm texture" }),
+    err => err instanceof LoadError &&
+      /Cannot load orm texture/.test(err.message) &&
+      /HTTP 404 \(a\)/.test(err.message) && /HTTP 404 \(b\)/.test(err.message)
+  );
+  await assert.rejects(loadFirstAvailable([], { createLoader: loader(() => false) }), /no asset URL/);
+  await assert.rejects(loadFirstAvailable("a"), /createLoader/);
+});
+
+test("universal-material.js không import module nào ngoài ./load-first.js", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../js/hero/universal-material.js", import.meta.url), "utf8");
+  const imports = [...source.matchAll(/^import .*?from "([^"]+)"/gms)].map(m => m[1]);
+  assert.deepEqual(imports, ["./load-first.js"]);
+});

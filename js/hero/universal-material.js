@@ -24,7 +24,7 @@
    với bản giả.
 ========================================= */
 
-import { loadFirstAvailable } from "../lighting/HDRILoader.js";
+import { loadFirstAvailable } from "./load-first.js";
 
 export const UNIVERSAL_FLAG = "universalSubModel";
 
