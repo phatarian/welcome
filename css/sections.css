@@ -115,7 +115,17 @@
   pointer-events: none;
 }
 
+/*
+  Cỡ chữ Hero chỉnh trong js/hero/config.js (FONT) qua các biến --hero-*.
+  Giá trị sau dấu phẩy của var() là mặc định khi JS chưa chạy / lỗi.
+*/
+
 .hero-eyebrow {
+  font-size: calc(
+    var(--hero-eyebrow-size, 10px) *
+    var(--hero-font-scale, 1)
+  );
+
   letter-spacing: .38em;
 }
 
@@ -125,7 +135,10 @@
 
   color: var(--title);
 
-  font-size: clamp(36px, 8vw, 100px);
+  font-size: calc(
+    var(--hero-title-size, clamp(36px, 8vw, 100px)) *
+    var(--hero-font-scale, 1)
+  );
   font-weight: 800;
 
   letter-spacing: .09em;
@@ -136,6 +149,12 @@
 
 .hero-subtitle {
   margin-top: 13px;
+
+  font-size: calc(
+    var(--hero-subtitle-size, 10px) *
+    var(--hero-font-scale, 1)
+  );
+
   letter-spacing: .24em;
 }
 

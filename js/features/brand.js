@@ -1,35 +1,34 @@
 /* =========================================
    PHATARIAN — features/brand.js
 
-   Nhận diện thương hiệu từ MỘT nguồn: asset/images/logo.webm
+   Nhận diện thương hiệu từ MỘT nguồn: asset/images/logo.webp
+   (WebP động hoặc tĩnh, có kênh alpha).
 
-   1. Logo ở Header là <video> WebM có kênh alpha.
-      • Đảm bảo autoplay (muted + playsinline) và thử phát lại
-        khi trình duyệt chặn lần đầu.
-      • prefers-reduced-motion: giữ nguyên khung hình đầu.
-      • Video không giải mã được (trình duyệt không hỗ trợ
-        WebM/alpha, file thiếu) → thay bằng chữ "P" như bản cũ.
+   1. Logo Header là <img id="logoImage">. WebP động tự phát và
+      tự lặp, không cần script.
+      • Không tải được → thay bằng chữ "P" như bản cũ.
+      • prefers-reduced-motion → hiển thị KHUNG HÌNH ĐẦU (tĩnh),
+        trở lại ảnh động khi người dùng tắt chế độ này.
 
-   2. Favicon (tab trình duyệt).
-      Không trình duyệt nào nhận .webm cho <link rel="icon">,
-      nên khung hình đầu của chính logo.webm được vẽ lên
-      <canvas> và xuất ra PNG (giữ nguyên alpha), rồi gán vào
-      <link id="siteIcon">.
-
-      Dùng một <video> ẩn riêng để lấy khung hình, không tua
-      video đang hiển thị ở Header (logo không bị giật).
-
-      Mọi lỗi → giữ favicon SVG "P" có sẵn trong index.html.
+   2. Favicon <link id="siteIcon"> trỏ thẳng tới logo.webp
+      (khai báo trong index.html).
+      • logo.webp không tải được → dùng SVG chữ "P"
+        (data-fallback của thẻ link).
+      • BRAND.staticFavicon = true → thay bằng PNG tĩnh của khung
+        hình đầu (vẽ qua <canvas>, giữ alpha), hữu ích khi không
+        muốn icon tab chuyển động.
 ========================================= */
 
 export const BRAND = Object.freeze({
 
-  /* Cạnh của favicon PNG (px). 64 đủ nét cho tab + màn hình HiDPI. */
-  iconSize: 64,
+  /*
+    false: favicon dùng thẳng logo.webp (mặc định).
+    true : favicon là PNG tĩnh của khung hình đầu.
+  */
+  staticFavicon: false,
 
-  /* Khung hình đầu có thể trong suốt hoàn toàn (logo hiện dần).
-     Thử lần lượt các mốc thời gian (giây) cho tới khi có hình. */
-  sampleTimes: [0, 0.12, 0.35, 0.8, 1.5],
+  /* Cạnh của favicon / khung hình tĩnh (px). 64 đủ nét cho HiDPI. */
+  iconSize: 64,
 
   /* Số pixel có alpha > ngưỡng tối thiểu để coi là "có hình". */
   minVisiblePixels: 24,
@@ -45,10 +44,10 @@ export const BRAND = Object.freeze({
 --------------------------------------- */
 
 /*
-  Vẽ khung hình hiện tại của video vào canvas vuông, giữ tỉ lệ
-  (contain) và nền trong suốt. Trả về canvas.
+  Vẽ ảnh vào canvas vuông, giữ tỉ lệ (contain), nền trong suốt.
+  Trả về canvas.
 */
-export function drawFrame(video, size = BRAND.iconSize) {
+export function drawFrame(image, size = BRAND.iconSize) {
 
   const canvas = document.createElement("canvas");
 
@@ -60,9 +59,9 @@ export function drawFrame(video, size = BRAND.iconSize) {
     willReadFrequently: true
   });
 
-  const width = video.videoWidth || size;
+  const width = image.naturalWidth || image.width || size;
 
-  const height = video.videoHeight || size;
+  const height = image.naturalHeight || image.height || size;
 
   const scale = Math.min(size / width, size / height);
 
@@ -73,7 +72,7 @@ export function drawFrame(video, size = BRAND.iconSize) {
   context.clearRect(0, 0, size, size);
 
   context.drawImage(
-    video,
+    image,
     (size - w) / 2,
     (size - h) / 2,
     w,
@@ -113,131 +112,131 @@ export function hasVisiblePixels(
 
 
 /* ---------------------------------------
-   Favicon
+   Khung hình đầu → PNG tĩnh
 --------------------------------------- */
 
-function once(target, type, timeoutMs) {
-
-  return new Promise((resolve, reject) => {
-
-    const timer = setTimeout(() => {
-
-      cleanup();
-
-      reject(new Error(`timeout waiting for "${type}"`));
-
-    }, timeoutMs);
-
-    const onType = () => {
-
-      cleanup();
-
-      resolve();
-    };
-
-    const onError = () => {
-
-      cleanup();
-
-      reject(new Error("video error"));
-    };
-
-    function cleanup() {
-
-      clearTimeout(timer);
-
-      target.removeEventListener(type, onType);
-
-      target.removeEventListener("error", onError);
-    }
-
-    target.addEventListener(type, onType, { once: true });
-
-    target.addEventListener("error", onError, { once: true });
-  });
-}
-
 /*
-  Trích khung hình đầu có hình của `url` → data URL image/png.
-  Ném lỗi nếu video không tải / không giải mã / canvas bị chặn.
+  Tải `url` vào một <img> RIÊNG (không gắn vào DOM nên WebP động
+  đứng ở khung đầu) và xuất PNG giữ alpha.
+  Ném lỗi nếu không tải được / khung trống / canvas bị chặn.
 */
-export async function extractFavicon(url, options = {}) {
+export async function extractFirstFrame(url, options = {}) {
 
   const config = { ...BRAND, ...options };
 
-  const video = document.createElement("video");
+  const image = new Image();
 
-  video.muted = true;
+  image.decoding = "async";
 
-  video.playsInline = true;
+  image.src = url;
 
-  video.preload = "auto";
+  await Promise.race([
 
-  video.crossOrigin = "anonymous";
+    image.decode(),
 
-  video.src = url;
+    new Promise((_, reject) => setTimeout(
+      () => reject(new Error("timeout decoding image")),
+      config.timeoutMs
+    ))
+  ]);
 
-  try {
+  const canvas = drawFrame(image, config.iconSize);
 
-    if (video.readyState < 2) {
+  if (!hasVisiblePixels(canvas, config)) {
 
-      await once(video, "loadeddata", config.timeoutMs);
-    }
-
-    let canvas = null;
-
-    for (const time of config.sampleTimes) {
-
-      if (time > 0) {
-
-        const limit = Number.isFinite(video.duration)
-          ? Math.max(0, video.duration - 0.05)
-          : time;
-
-        video.currentTime = Math.min(time, limit);
-
-        await once(video, "seeked", config.timeoutMs);
-      }
-
-      canvas = drawFrame(video, config.iconSize);
-
-      if (hasVisiblePixels(canvas, config)) break;
-    }
-
-    if (!canvas || !hasVisiblePixels(canvas, config)) {
-
-      throw new Error("no visible frame in video");
-    }
-
-    return canvas.toDataURL("image/png");
-
-  } finally {
-
-    video.removeAttribute("src");
-
-    video.load();
+    throw new Error("first frame is empty");
   }
+
+  return canvas.toDataURL("image/png");
 }
 
-function setFavicon(dataUrl) {
 
-  const link = document.getElementById("siteIcon");
+/* ---------------------------------------
+   Favicon
+--------------------------------------- */
 
-  if (!link) return false;
+function replaceIcon(link, { href, type, sizes }) {
 
-  link.type = "image/png";
+  link.type = type;
 
-  link.setAttribute("sizes", `${BRAND.iconSize}x${BRAND.iconSize}`);
+  if (sizes) link.setAttribute("sizes", sizes);
 
-  link.href = dataUrl;
+  else link.removeAttribute("sizes");
+
+  link.href = href;
 
   /* Một số trình duyệt chỉ đọc lại icon khi thẻ được gắn lại. */
 
   link.remove();
 
   document.head.appendChild(link);
+}
 
-  return true;
+/* logo.webp lỗi → SVG chữ "P" khai báo sẵn trong index.html. */
+
+function useFallbackIcon(link) {
+
+  const fallback = link?.dataset?.fallback;
+
+  if (!fallback) return;
+
+  replaceIcon(link, { href: fallback, type: "image/svg+xml" });
+}
+
+/*
+  Kiểm tra logo.webp có tải được không; nếu có và
+  staticFavicon = true thì thay bằng PNG tĩnh.
+*/
+async function initFavicon(url) {
+
+  const link = document.getElementById("siteIcon");
+
+  if (!link) return;
+
+  try {
+
+    const dataUrl = await extractFirstFrame(url);
+
+    if (BRAND.staticFavicon) {
+
+      replaceIcon(link, {
+        href: dataUrl,
+        type: "image/png",
+        sizes: `${BRAND.iconSize}x${BRAND.iconSize}`
+      });
+
+      console.info("Brand: favicon = static first frame of logo.webp.");
+
+    } else {
+
+      console.info("Brand: favicon = logo.webp.");
+    }
+
+  } catch (error) {
+
+    /*
+      Không đọc được logo.webp (thiếu file, không giải mã được).
+      Khung đầu trống vẫn là ảnh hợp lệ, chỉ không dùng làm PNG.
+    */
+
+    const empty = /empty/.test(error?.message ?? "");
+
+    if (empty) {
+
+      console.info(
+        "Brand: first frame is empty → favicon keeps logo.webp."
+      );
+
+      return;
+    }
+
+    useFallbackIcon(link);
+
+    console.info(
+      `Brand: logo.webp unavailable (${error?.message || error}) ` +
+      "→ favicon uses the SVG fallback."
+    );
+  }
 }
 
 
@@ -245,7 +244,7 @@ function setFavicon(dataUrl) {
    Logo Header
 --------------------------------------- */
 
-function replaceWithLetter(video) {
+function replaceWithLetter(image) {
 
   const letter = document.createElement("span");
 
@@ -255,63 +254,54 @@ function replaceWithLetter(video) {
 
   letter.textContent = "P";
 
-  video.replaceWith(letter);
+  image.replaceWith(letter);
 }
 
-function initLogoVideo(video) {
+function initLogoImage(image, url) {
 
-  video.muted = true;
+  image.addEventListener("error", () => {
 
-  video.defaultMuted = true;
+    console.warn(
+      "Brand: logo.webp cannot be loaded → static \"P\" logo."
+    );
 
-  video.loop = true;
+    replaceWithLetter(image);
 
-  video.playsInline = true;
+  }, { once: true });
+
+  /*
+    prefers-reduced-motion: WebP động không thể tạm dừng, nên đổi
+    sang khung hình đầu (PNG tĩnh), và trả lại ảnh động khi tắt.
+  */
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const play = () => {
+  let still = null;
 
-    if (reduced.matches) {
+  const apply = async () => {
 
-      video.pause();
+    if (!reduced.matches) {
+
+      if (image.getAttribute("src") !== url) image.src = url;
 
       return;
     }
 
-    video.play?.().catch(() => {
+    try {
 
-      /* Bị chặn autoplay: thử lại ở cử chỉ đầu tiên. */
+      still ??= await extractFirstFrame(url, { iconSize: 128 });
 
-      const retry = () => {
+      if (reduced.matches) image.src = still;
 
-        if (!reduced.matches) video.play?.().catch(() => {});
-      };
+    } catch {
 
-      addEventListener("pointerdown", retry, { once: true });
-
-      addEventListener("keydown", retry, { once: true });
-    });
+      /* Giữ ảnh gốc. */
+    }
   };
 
-  video.addEventListener("error", () => {
+  reduced.addEventListener?.("change", apply);
 
-    console.warn(
-      "Brand: logo.webm cannot be played → static \"P\" logo."
-    );
-
-    replaceWithLetter(video);
-
-  }, { once: true });
-
-  reduced.addEventListener?.("change", play);
-
-  document.addEventListener("visibilitychange", () => {
-
-    if (!document.hidden) play();
-  });
-
-  play();
+  apply();
 }
 
 
@@ -321,32 +311,15 @@ function initLogoVideo(video) {
 
 export function initBrand() {
 
-  const logo = document.getElementById("logoVideo");
+  const logo = document.getElementById("logoImage");
 
   if (!logo) return null;
 
-  initLogoVideo(logo);
+  const url = logo.getAttribute("src");
 
-  const url = logo.currentSrc || logo.getAttribute("src");
+  initLogoImage(logo, url);
 
-  extractFavicon(url)
-
-    .then(dataUrl => {
-
-      setFavicon(dataUrl);
-
-      console.info(
-        "Brand: favicon generated from first visible frame of logo.webm."
-      );
-    })
-
-    .catch(error => {
-
-      console.info(
-        "Brand: favicon kept as static fallback " +
-        `(${error?.message || error}).`
-      );
-    });
+  initFavicon(url);
 
   return logo;
 }

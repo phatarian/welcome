@@ -66,10 +66,8 @@ chuột/cảm ứng/bàn phím (ngoài quán tính), vệ tinh, HDRI, vật li�
   `#tools` cũ vẫn hoạt động.
 
 ## 3. Logo + Favicon
-* Logo Header là `<video src="asset/images/logo.webm" autoplay loop muted playsinline>` (nền trong suốt).
-  Không phát được → tự thay bằng chữ "P" như cũ; `prefers-reduced-motion` → dừng ở khung đầu.
-* Favicon: `js/features/brand.js` vẽ khung hình đầu có hình của `logo.webm` (video ẩn riêng, không tua logo
-  đang hiển thị) lên `<canvas>` → PNG (giữ alpha) → `<link id="siteIcon">`. Lỗi → giữ favicon SVG "P".
+* ~~`logo.webm`~~ → **`asset/images/logo.webp`** (xem mục "Đợt 3" bên dưới).
+* Favicon: xem "Đợt 3" bên dưới.
 
 ## 4. Typography
 * `@font-face` cục bộ trong `css/base.css`: `hero.ttf` (h1 PHATARIAN + wordmark Header), `title.ttf` (h2, h3),
@@ -87,3 +85,72 @@ chuột/cảm ứng/bàn phím (ngoài quán tính), vệ tinh, HDRI, vật li�
   `LOOK.environmentRotationY` được thay bằng `HERO.hdriIntensity` / `HERO.hdriRotation` (một nơi chỉnh duy nhất).
 * Vệ tinh dùng đồng hồ riêng `satTime = elapsed × submodelSpeed` (tích phân từng khung hình, đổi tốc độ không
   làm nhảy vị trí).
+
+---
+
+# Bản cập nhật Dec 2026 (đợt 2): Universal Texture · Font size · FPS · Default hiệu năng
+
+## A. Universal Texture cho sub-model
+* Mọi sub-model (`asset/models/logo/*.glb`) dùng **chung một `MeshStandardMaterial`** + ba texture trong
+  `asset/textures/`: `software_logo_master_BC.webp` (RGB Base Color · A Alpha), `_ORM.webp` (R AO · G Roughness ·
+  B Metallic), `_E.webp` (RGB Emissive). ORM là **một** texture gắn vào `aoMap` + `roughnessMap` + `metalnessMap`
+  (đúng quy ước glTF) nên chỉ tốn bộ nhớ cho một ảnh. → `js/hero/universal-material.js`, `config.js` (`SUBMODEL_MATERIAL`).
+* **Tự gán khi import GLB** (trước `registerModelMeshes`). Chỉ đổi tham chiếu material: geometry, UV, hierarchy,
+  transform giữ nguyên. Mesh thiếu UV giữ material gốc. Material + texture gốc của GLB được giải phóng.
+* Texture tải **một lần** (song song với việc liệt kê GLB), thử cục bộ → GitHub raw. Color space: BC/E = sRGB,
+  ORM = tuyến tính; `flipY = false` (UV glTF). Console in từng texture và tổng kết
+  `N meshes in M sub-models → 1 shared material (was K), 3 shared textures; freed …`.
+* Alpha của BC: `"cutout"` (mặc định, rẻ nhất, bóng đổ đúng hình) | `"blend"` | `"opaque"`.
+* `side: "auto"` theo từng GLB gốc → thường đúng 1 material (thêm 1 nếu GLB trộn mặt đơn / mặt đôi).
+* Xoay vòng chế độ material của vệ tinh (`LOOK.cycleSatelliteMaterials`) vẫn hoạt động; biến thể cache theo
+  material nguồn nên chỉ có **3 biến thể cho tất cả sub-model**. Riêng chế độ `normal` bị bỏ qua cho material có
+  alpha (MeshNormalMaterial không cắt được theo alpha).
+* Thiếu `BC` → tắt hẳn, sub-model giữ material gốc như cũ. Thiếu `ORM` → roughness/metalness mặc định
+  (`fallbackRoughness/Metalness`). Thiếu `E` → không phát sáng.
+* Material có Emissive → `bloom.refresh()` tự bật bloom cho sub-model (BLOOM.mode = "auto").
+* Draw calls: số draw call vẫn bằng số mesh (giữ nguyên geometry/hierarchy); phần giảm được là số material,
+  texture memory, bind group / đổi pipeline. Giảm thêm draw call cần gộp mesh (BatchedMesh) — chưa làm.
+
+## B. Font size trong config
+* `FONT` trong `js/hero/config.js`: `scale`, `titleSize`, `eyebrowSize`, `subtitleSize` (+ nhóm `*Mobile`, ≤ 650px).
+  Số = px, chuỗi = CSS (`"clamp(…)"`, `"6vw"`), `null` = mặc định CSS. Mặc định = đúng cỡ CSS cũ.
+  Áp dụng bằng biến `--hero-*` (CSS có sẵn mặc định nên JS lỗi vẫn đúng). → `typography.js`.
+
+## C. FPS trong console
+* Mỗi `PERF.fpsInterval` (1 s) in: `[Hero] FPS 60.0 · avg 16.7 ms · worst 18.2 ms · 1920×1080px @1.50x`;
+  dưới 90% `PERF.fpsTarget` → `console.warn` + `below target`. Khoảng nghỉ dài (tab ẩn, cảnh tĩnh) không tính là
+  khung chậm. Tắt/bật nhanh bằng URL `?fps=off` / `?fps=on`. → `fps.js`.
+
+## D. Default tối ưu cho FPS ổn định (`config.js`)
+| Tham số | Trước | Nay | Lý do |
+|---|---|---|---|
+| `PERF.maxPixelRatio` (cũ `CAMERA.maxPixelRatio`) | 2 | **1.5** | còn ~56% số pixel so với DPR 2 |
+| `PERF.mobileMaxPixelRatio` | — (2) | **1.25** | mobile / cảm ứng |
+| `SHADOW.mapSize` | 2048 | **1024** | frustum bó sát logo, PCFSoft đủ nét |
+| `SHADOW.mobileMapSize` | 1024 | **512** | mobile |
+| `PERF.antialias` | true (cố định) | true | tách thành tham số |
+
+Các giá trị này **chưa được đo trên phần cứng thật** — dùng log FPS để kiểm chứng; thấy răng cưa hoặc bóng thô thì
+tăng `maxPixelRatio` / `SHADOW.mapSize`.
+
+---
+
+# Bản cập nhật Dec 2026 (đợt 3): logo + favicon WebP · Emissive Intensity sub-model
+
+## Logo Header và favicon dùng WebP (thay WebM)
+* Header: `<img id="logoImage" src="asset/images/logo.webp">` (WebP động tự phát + lặp, nền trong suốt).
+  Không tải được → chữ "P" như bản cũ. `prefers-reduced-motion` → hiển thị khung hình đầu (tĩnh), trả lại ảnh
+  động khi tắt chế độ này.
+* Favicon: `<link id="siteIcon" type="image/webp" href="asset/images/logo.webp">` — dùng thẳng file WebP, không cần
+  script. `logo.webp` lỗi → SVG chữ "P" (`data-fallback`). Tùy chọn `BRAND.staticFavicon = true`
+  (`js/features/brand.js`) thay bằng PNG tĩnh của khung hình đầu nếu không muốn icon tab chuyển động.
+* Không còn `<video>`, không còn tham chiếu `logo.webm`.
+
+## Emissive Intensity cho sub-model
+* `HERO.submodelEmissiveIntensity` (`js/hero/config.js`, mặc định 1): hệ số nhân lên texture
+  `software_logo_master_E.webp` cho material dùng chung của mọi sub-model. 0 = tắt phát sáng, >1 = sáng hơn.
+  Cũng quyết định độ chói của bloom quanh sub-model.
+* Áp dụng tức thì (đồng bộ mỗi khung hình, chỉ làm việc khi giá trị đổi); bloom chỉ được xét lại khi phát sáng
+  bật ↔ tắt. Chỉnh trực tiếp bằng `window.PHATARIAN.setSubmodelEmissive(v)` khi có `?lookdev`.
+* Thay cho `SUBMODEL_MATERIAL.emissiveIntensity` (đã gỡ để chỉ có một nơi chỉnh).
+

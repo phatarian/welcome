@@ -387,7 +387,16 @@ export function registerModelMeshes(
           }
         }
 
-        material.needsUpdate = true;
+        /*
+          Material dùng chung của sub-model được dùng lại cho nhiều
+          model: không đánh dấu needsUpdate lặp lại (tránh biên dịch
+          lại pipeline mỗi lần một GLB được import).
+        */
+
+        if (!material.userData?.universalSubModel) {
+
+          material.needsUpdate = true;
+        }
 
       } else if (
         isMainLogo &&

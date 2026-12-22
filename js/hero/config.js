@@ -1,7 +1,7 @@
 /* =========================================
    PHATARIAN — hero/config.js
    Hằng số cấu hình của Hero (WebGPU):
-   assets, HERO, LOOK, SHADOW, CAMERA, LOGO, ORBIT.
+   assets, HERO, FONT, PERF, SUBMODEL_MATERIAL, LOOK, SHADOW, CAMERA, LOGO, ORBIT.
 
    Đây là khu vực chính để chỉnh chất lượng
    hình ảnh và ánh sáng.
@@ -87,7 +87,58 @@ export const ASSETS = {
 
   hdriLegacy: rawURL(
     "asset/hdri/studio_wizja_02_2k.hdr"
-  )
+  ),
+
+  /*
+    UNIVERSAL TEXTURE của toàn bộ sub-model (asset/textures/).
+    Mỗi texture thử: cục bộ cùng origin → GitHub raw.
+
+      baseColor   RGB: Base Color · A: Alpha
+      orm         R: AO · G: Roughness · B: Metallic
+      emissive    RGB: Emissive
+  */
+
+  textures: {
+
+    baseColor: [
+
+      new URL(
+        "asset/textures/software_logo_master_BC.webp",
+        document.baseURI
+      ).href,
+
+      rawURL(
+        "asset/textures/software_logo_master_BC.webp"
+      )
+
+    ],
+
+    orm: [
+
+      new URL(
+        "asset/textures/software_logo_master_ORM.webp",
+        document.baseURI
+      ).href,
+
+      rawURL(
+        "asset/textures/software_logo_master_ORM.webp"
+      )
+
+    ],
+
+    emissive: [
+
+      new URL(
+        "asset/textures/software_logo_master_E.webp",
+        document.baseURI
+      ).href,
+
+      rawURL(
+        "asset/textures/software_logo_master_E.webp"
+      )
+
+    ]
+  }
 
 };
 
@@ -123,6 +174,18 @@ export const HERO = {
   */
 
   submodelScale: 1,
+
+  /*
+    submodelEmissiveIntensity — độ sáng Emissive của sub-model
+    (hệ số nhân lên texture software_logo_master_E.webp).
+    1 = như texture, 0 = tắt phát sáng, 2 = sáng gấp đôi.
+
+    Cường độ này cũng quyết định độ chói của bloom quanh sub-model
+    (bloom đọc kênh emissive). Đổi tức thì khi chỉnh bằng
+    window.PHATARIAN.setSubmodelEmissive(v) (?lookdev).
+  */
+
+  submodelEmissiveIntensity: 1,
 
   /*
     orbitDiameter — đường kính quỹ đạo xoay của submodel.
@@ -168,6 +231,164 @@ export const positive = (value, fallback = 1) =>
 
 export const nonNegative = (value, fallback = 1) =>
   Number.isFinite(value) && value >= 0 ? value : fallback;
+
+
+/* =========================================
+   02-font. FONT SIZE CỦA HERO
+
+   Cỡ chữ của khối chữ trong Hero. Mặc định = đúng giá
+   trị CSS cũ (không đổi diện mạo); chỉ cần sửa số ở đây.
+
+   Giá trị:
+     số      → px           (vd. 96)
+     chuỗi   → CSS length   (vd. "clamp(36px, 8vw, 100px)", "6vw")
+     null    → dùng giá trị CSS mặc định
+
+   Màn hình hẹp (≤ 650px) dùng nhóm *Mobile.
+   scale nhân đều lên TẤT CẢ cỡ chữ Hero (1 = giữ nguyên).
+
+   Áp dụng bằng CSS custom properties (--hero-*) khi Hero khởi
+   động; JS lỗi thì CSS vẫn hiển thị đúng cỡ mặc định.
+========================================= */
+
+export const FONT = {
+
+  scale: 1,
+
+  /* Chữ chính PHATARIAN (h1). */
+
+  titleSize: "clamp(36px, 8vw, 100px)",
+
+  titleSizeMobile: "clamp(27px, 9.5vw, 65px)",
+
+  /* Dòng trên tiêu đề ("3D Artist"). */
+
+  eyebrowSize: 10,
+
+  eyebrowSizeMobile: 10,
+
+  /* Dòng dưới tiêu đề ("Vehicle · Hard Surface · Tools"). */
+
+  subtitleSize: 10,
+
+  subtitleSizeMobile: 9
+
+};
+
+
+/* =========================================
+   02-perf. HIỆU NĂNG + FPS
+
+   Giá trị mặc định ưu tiên FPS ỔN ĐỊNH: chi phí GPU của Hero
+   chủ yếu tỉ lệ với số pixel render, nên đây là núm vặn
+   hiệu quả nhất.
+
+   • DPR 2 → 1.5 : còn ~56% số pixel (retina 2× giảm ~44% tải
+     fragment + bloom) mà logo vẫn nét. Mobile: 1.25.
+   • Shadow map (mục 03): 2048 → 1024 (mobile 512).
+   • Anisotropy / MSAA giữ ở mức vừa đủ.
+
+   Cần nét hơn (màn hình lớn, GPU mạnh) → tăng
+   maxPixelRatio lên 2, SHADOW.mapSize lên 2048.
+========================================= */
+
+export const PERF = {
+
+  /* Giới hạn pixel ratio khi render (nhân với devicePixelRatio). */
+
+  maxPixelRatio: 1.5,
+
+  /* Màn hình hẹp / cảm ứng. */
+
+  mobileMaxPixelRatio: 1.25,
+
+  /* MSAA của WebGPURenderer. Với DPR ≤ 1.5 vẫn nên bật. */
+
+  antialias: true,
+
+  /* In FPS ra console. Tắt nhanh bằng ?fps=off, bật bằng ?fps=on. */
+
+  logFps: true,
+
+  /* Chu kỳ báo cáo (ms). */
+
+  fpsInterval: 1000,
+
+  /* FPS mục tiêu: thấp hơn ~90% mục tiêu → báo bằng console.warn. */
+
+  fpsTarget: 60
+
+};
+
+
+/* =========================================
+   02-submodel. UNIVERSAL TEXTURE CHO SUB-MODEL
+
+   Mọi sub-model (asset/models/logo/*.glb) dùng CHUNG một
+   MeshStandardMaterial + ba texture trong asset/textures/
+   (xem ASSETS.textures). UV đã chuẩn bị sẵn trong GLB.
+   Hero Model KHÔNG bị ảnh hưởng.
+
+   Material gốc của GLB bị thay (và giải phóng cùng texture
+   của chúng) → ít material, ít texture memory, ít đổi trạng
+   thái GPU. Geometry, UV, hierarchy, transform giữ nguyên.
+========================================= */
+
+export const SUBMODEL_MATERIAL = {
+
+  /* false → giữ nguyên material gốc trong GLB như trước. */
+
+  enabled: true,
+
+  /*
+    Cách dùng kênh Alpha của Base Color:
+      "cutout"  alpha test (mặc định, rẻ nhất: không phải sắp
+                xếp trong, bóng đổ đúng hình)
+      "blend"   trong suốt mềm (đắt hơn, có thể sai thứ tự)
+      "opaque"  bỏ qua alpha
+  */
+
+  alphaMode: "cutout",
+
+  /* Ngưỡng alpha test khi alphaMode = "cutout". */
+
+  alphaCutoff: 0.5,
+
+  /*
+    Hệ số nhân lên kênh G (Roughness) và B (Metallic) của ORM:
+    1 = dùng đúng giá trị đã vẽ trong texture.
+  */
+
+  roughness: 1,
+
+  metalness: 1,
+
+  /* Độ mạnh AO (kênh R của ORM). */
+
+  aoIntensity: 1,
+
+  /* Độ sáng Emissive: HERO.submodelEmissiveIntensity (mục 02a). */
+
+  /* Anisotropic filtering (bị giới hạn bởi GPU). 4 = cân bằng. */
+
+  anisotropy: 4,
+
+  /*
+    Mặt hiển thị:
+      "auto"    theo từng GLB gốc (thường chỉ 1 material; thêm 1 nếu
+                GLB trộn lẫn một mặt / hai mặt)
+      "front" / "double"  ép một giá trị
+  */
+
+  side: "auto",
+
+  /* Giá trị khi THIẾU texture ORM. */
+
+  fallbackRoughness: 0.5,
+
+  fallbackMetalness: 0
+
+};
 
 
 /* =========================================
@@ -423,18 +644,20 @@ export const SHADOW = {
   enabled: true,
 
   /*
-    2048: cân bằng chất lượng và hiệu suất.
-    4096: dùng để kiểm tra desktop.
+    1024: mặc định ưu tiên FPS ổn định (bóng chỉ đổ từ logo
+    chính, frustum bó sát logo nên 1024 vẫn đủ nét với PCFSoft).
+    Thấy răng cưa trong bóng → tăng lên 2048.
+    4096: chỉ dùng để kiểm tra desktop.
   */
 
-  mapSize: 2048,
+  mapSize: 1024,
 
   /*
-    Màn hình hẹp / cảm ứng: giảm shadow map
+    Màn hình hẹp / cảm ứng: shadow map nhỏ hơn
     để ưu tiên hiệu năng mobile.
   */
 
-  mobileMapSize: 1024,
+  mobileMapSize: 512,
 
   /*
     Chế độ PCFSoft có kernel riêng.
@@ -490,9 +713,9 @@ export const CAMERA = {
 
   far: 80,
 
-  distance: 11.45,
+  distance: 11.45
 
-  maxPixelRatio: 2
+  /* Pixel ratio: xem PERF.maxPixelRatio / PERF.mobileMaxPixelRatio. */
 
 };
 

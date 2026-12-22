@@ -46,7 +46,7 @@ safe("Project carousel", initProjectCarousel);
 
 safe("Contact form", initContactForm);
 
-/* Logo video (alpha) + favicon lấy từ asset/images/logo.webm. */
+/* Logo + favicon từ asset/images/logo.webp. */
 safe("Brand", initBrand);
 
 safe("Transition engine", () =>

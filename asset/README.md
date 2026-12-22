@@ -12,7 +12,11 @@ asset/
 ├── hdri/
 │   ├── hero_hdri.exr             ← HDRI môi trường của Hero (EXRLoader)
 │   └── studio_wizja_02_2k.hdr    ← HDRI cũ: chỉ dùng khi cả EXR và JSON đều lỗi
-├── images/logo.webm              ← logo Header (WebM có alpha); frame đầu → favicon
+├── images/logo.webp              ← logo Header + favicon (WebP, có alpha; động hoặc tĩnh đều được)
+├── textures/                     ← UNIVERSAL TEXTURE của mọi sub-model (dùng chung)
+│   ├── software_logo_master_BC.webp    RGB: Base Color · A: Alpha
+│   ├── software_logo_master_ORM.webp   R: AO · G: Roughness · B: Metallic
+│   └── software_logo_master_E.webp     RGB: Emissive
 ├── fonts/
 │   ├── hero.ttf                  ← chữ chính PHATARIAN
 │   ├── title.ttf                 ← mọi tiêu đề (h2, h3)

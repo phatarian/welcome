@@ -28,13 +28,14 @@ const describe = error =>
 
 /*
   urls          chuỗi URL hoặc mảng URL, thử theo thứ tự
+  label         tên hiển thị trong thông báo lỗi ("HDRI", "texture"…)
   createLoader  () => loader có loadAsync(url)
                   (EXRLoader cho .exr, RGBELoader cho .hdr)
   timeoutMs     file EXR có thể nặng; quá hạn coi là lỗi
 */
 export async function loadHDRI(
   urls,
-  { createLoader, timeoutMs = 60000 } = {}
+  { createLoader, timeoutMs = 60000, label = "HDRI" } = {}
 ) {
 
   const list = (Array.isArray(urls) ? urls : [urls])
@@ -47,7 +48,7 @@ export async function loadHDRI(
 
   if (!list.length) {
 
-    throw new HDRIError("no HDRI URL configured");
+    throw new HDRIError(`no ${label} URL configured`);
   }
 
   const failures = [];
@@ -89,6 +90,10 @@ export async function loadHDRI(
   }
 
   throw new HDRIError(
-    `Cannot load HDRI — ${failures.join(" | ")}`
+    `Cannot load ${label} — ${failures.join(" | ")}`
   );
 }
+
+/* Cùng cơ chế "thử lần lượt các URL" dùng cho texture, JSON… */
+
+export { loadHDRI as loadFirstAvailable };

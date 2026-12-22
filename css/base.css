@@ -237,9 +237,9 @@ header {
   transition: filter .25s;
 }
 
-/* Logo là <video> WebM có alpha: nền trong suốt, giữ tỉ lệ, không bắt chuột. */
+/* Logo là <img> WebP có alpha: nền trong suốt, giữ tỉ lệ, không bắt chuột. */
 
-.logo-video {
+.logo-image {
   display: block;
 
   object-fit: contain;

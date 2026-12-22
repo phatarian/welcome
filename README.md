@@ -26,7 +26,8 @@ js/
   features/                 stars.js · project-carousel.js · contact-form.js · brand.js (logo video + favicon)
   transition/               TransitionEngine.js · SectionManager.js · ScrollController.js · paging.js (logic cuộn thuần)
   hero/
-    config.js               ★ HERO (scale, quỹ đạo, tốc độ, HDRI), LOOK, BLOOM, INERTIA, SHADOW, CAMERA, LOGO, ORBIT, ASSETS
+    config.js               ★ HERO (scale, quỹ đạo, tốc độ, HDRI), FONT, PERF, SUBMODEL_MATERIAL, LOOK, BLOOM, INERTIA, SHADOW, CAMERA, LOGO, ORBIT, ASSETS
+    typography.js · fps.js · universal-material.js   cỡ chữ Hero · đo FPS · material dùng chung của sub-model
     hero.js                 Renderer, scene, vòng lặp, tương tác, vệ tinh, HDRI
     model-utils.js          fitModel, getLogoRadius, registerModelMeshes, listSubModels
     bloom.js                Bloom chọn lọc cho vật liệu Emissive
@@ -48,11 +49,15 @@ Thứ tự CSS và thứ tự khởi tạo JS giữ **đúng** như file gốc (
 |---|---|
 | Kích thước model chính / vệ tinh | `HERO.heroScale` / `HERO.submodelScale` (`js/hero/config.js`) |
 | Đường kính quỹ đạo, tốc độ vệ tinh | `HERO.orbitDiameter` / `HERO.submodelSpeed` |
+| Độ sáng Emissive của sub-model | `HERO.submodelEmissiveIntensity` |
 | Độ sáng tổng của đèn | `LOOK.lightingScale` (`js/hero/config.js`) |
 | Màu/độ sáng rig dự phòng (key/fill/rim) | `LOOK.keyIntensity` … |
 | Cường độ / góc xoay HDRI (Y, độ) | `HERO.hdriIntensity` / `HERO.hdriRotation` |
+| Cỡ chữ Hero (tiêu đề, dòng trên/dưới, mobile, hệ số chung) | `FONT` (`js/hero/config.js`) |
+| FPS trong console, pixel ratio, MSAA | `PERF` (`js/hero/config.js`); URL `?fps=off` / `?fps=on` |
+| Material + texture dùng chung của sub-model | `SUBMODEL_MATERIAL` + `ASSETS.textures` (`asset/textures/*.webp`) |
 | Font (hero / tiêu đề / nội dung) | `@font-face` ở `css/base.css` ← `asset/fonts/{hero,title,text}.ttf` |
-| Logo Header + favicon | `asset/images/logo.webm` (`<video id="logoVideo">`, `js/features/brand.js`) |
+| Logo Header + favicon | `asset/images/logo.webp` (`<img id="logoImage">` + `<link id="siteIcon">`, `js/features/brand.js`) |
 | Cách cuộn từng Section (wheel / chạm) | `ScrollController.js`, hằng số `WHEEL` trong `paging.js` |
 | **Bloom Emissive** | `BLOOM` (`mode`, `strength`, `radius`, `threshold`) |
 | **Độ "nặng" khi kéo logo** | `INERTIA` (`stiffness`, `damping`, `friction`, `releaseGain`, `maxSpin`) |

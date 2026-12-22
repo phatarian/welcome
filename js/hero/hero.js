@@ -32,6 +32,9 @@ import {
 import {
   ASSETS,
   HERO,
+  FONT,
+  PERF,
+  SUBMODEL_MATERIAL,
   positive,
   nonNegative,
   LOOK,
@@ -55,6 +58,20 @@ import {
 } from "./model-utils.js";
 
 import { EmissiveBloom } from "./bloom.js";
+
+import { applyHeroTypography } from "./typography.js";
+
+import {
+  FpsMeter,
+  formatFps,
+  fpsLogEnabled
+} from "./fps.js";
+
+import {
+  UniversalMaterial,
+  isUniversal,
+  usesAlpha
+} from "./universal-material.js";
 
 import {
   advanceInertia,
@@ -87,16 +104,34 @@ import {
    SRGB + SOFT SHADOW (tone mapping: ColorManagement.js)
 ========================================= */
 
+/*
+  Pixel ratio dùng để render: devicePixelRatio bị chặn trên
+  bởi PERF (màn hình hẹp / cảm ứng dùng mức thấp hơn).
+  Chi phí GPU của Hero tỉ lệ với số pixel nên đây là núm vặn
+  hiệu quả nhất cho FPS ổn định.
+*/
+
+function renderPixelRatio() {
+
+  const narrow = matchMedia(
+    "(max-width: 650px), (pointer: coarse)"
+  ).matches;
+
+  const cap = positive(
+    narrow
+      ? PERF.mobileMaxPixelRatio
+      : PERF.maxPixelRatio,
+    1.5
+  );
+
+  return Math.min(window.devicePixelRatio || 1, cap);
+}
+
 function configureRenderer(renderer) {
 
   renderer.setClearColor(0x000000, 0);
 
-  renderer.setPixelRatio(
-    Math.min(
-      window.devicePixelRatio || 1,
-      CAMERA.maxPixelRatio
-    )
-  );
+  renderer.setPixelRatio(renderPixelRatio());
 
   /*
     Display output.
@@ -146,6 +181,13 @@ export async function startHero() {
   const fallback =
     document.getElementById("heroFallback");
 
+  /*
+    Cỡ chữ Hero từ config.js (FONT). Áp dụng đầu tiên, trước mọi
+    bước có thể lỗi (WebGPU, model…) để chữ luôn đúng cỡ.
+  */
+
+  applyHeroTypography(hero, FONT);
+
   const motion = matchMedia(
     "(prefers-reduced-motion: reduce)"
   );
@@ -161,7 +203,7 @@ export async function startHero() {
 
       alpha: true,
 
-      antialias: true,
+      antialias: PERF.antialias !== false,
 
       powerPreference: "high-performance"
 
@@ -342,6 +384,57 @@ export async function startHero() {
 
   let satTime = 0;
 
+  /* Material + texture dùng chung của sub-model (universal-material.js). */
+
+  let universalMaterial = null;
+
+  /*
+    Đồng bộ HERO.submodelEmissiveIntensity → material dùng chung.
+    Gọi mỗi khung hình nhưng chỉ làm việc khi giá trị đổi. Bloom chỉ
+    được xét lại khi phát sáng bật ↔ tắt (qua 0).
+  */
+
+  function syncSubmodelEmissive() {
+
+    if (!universalMaterial?.ready) return;
+
+    const before = universalMaterial.emissiveIntensity;
+
+    const next = nonNegative(HERO.submodelEmissiveIntensity, 1);
+
+    if (!universalMaterial.setEmissiveIntensity(next)) return;
+
+    if ((before > 0) !== (next > 0)) bloom.refresh();
+
+    invalidate();
+  }
+
+  /* Đo FPS thực của các khung hình đã render (PERF.logFps). */
+
+  const fpsMeter = fpsLogEnabled(PERF.logFps, location.search)
+    ? new FpsMeter({ intervalMs: PERF.fpsInterval })
+    : null;
+
+  function logFps(now) {
+
+    const report = fpsMeter.tick(now);
+
+    if (!report) return;
+
+    const dpr = renderer.getPixelRatio();
+
+    const { x, y } = renderer.getSize(new THREE.Vector2());
+
+    const line = formatFps(report, {
+      target: PERF.fpsTarget,
+      extra:
+        `${Math.round(x * dpr)}×${Math.round(y * dpr)}px ` +
+        `@${dpr.toFixed(2)}x`
+    });
+
+    console[line.level](line.text);
+  }
+
   let pointer = null;
 
   let lastX = 0;
@@ -497,7 +590,7 @@ export async function startHero() {
           ...alpha,
 
           map:
-            source.alphaTest > 0
+            usesAlpha(source)
               ? source.map || null
               : null,
 
@@ -543,7 +636,7 @@ export async function startHero() {
           ...alpha,
 
           map:
-            source.alphaTest > 0
+            usesAlpha(source)
               ? source.map || null
               : null,
 
@@ -577,11 +670,26 @@ export async function startHero() {
         if (
           !material ||
           item.mode === "default" ||
-          material.transparent ||
-          material.alphaTest > 0 ||
           material.transmission > 0
         ) {
           return material;
+        }
+
+        /*
+          Material cutout / trong suốt vẫn được giữ nguyên như cũ,
+          TRỪ material dùng chung của sub-model: nó cần xoay vòng
+          chế độ như các material GLB trước đây. Biến thể cache
+          theo material nguồn → chỉ có 3 biến thể cho TẤT CẢ
+          sub-model (thay vì 3 biến thể mỗi sub-model).
+        */
+
+        if (usesAlpha(material)) {
+
+          if (!isUniversal(material)) return material;
+
+          /* MeshNormalMaterial không cắt được theo alpha. */
+
+          if (item.mode === "normal") return material;
         }
 
         return alternateMaterial(
@@ -668,10 +776,7 @@ export async function startHero() {
 
     camera.updateProjectionMatrix();
 
-    const dpr = Math.min(
-      window.devicePixelRatio || 1,
-      CAMERA.maxPixelRatio
-    );
+    const dpr = renderPixelRatio();
 
     if (renderer.getPixelRatio() !== dpr) {
 
@@ -717,6 +822,8 @@ export async function startHero() {
       return;
     }
 
+    if (fpsMeter) logFps(now);
+
     const still =
       motion.matches ||
       paused ||
@@ -734,6 +841,8 @@ export async function startHero() {
     const autoDt = still ? 0 : dt;
 
     lastTime = now;
+
+    syncSubmodelEmissive();
 
     const satSpeed = nonNegative(HERO.submodelSpeed, 1);
 
@@ -1726,9 +1835,37 @@ export async function startHero() {
 
     if (!LOOK.showSatellites) return;
 
+    /*
+      UNIVERSAL TEXTURE: ba texture bắt đầu tải ngay, song song với
+      việc liệt kê file GLB; chỉ tải MỘT lần cho mọi sub-model.
+    */
+
+    const universal = SUBMODEL_MATERIAL.enabled
+      ? new UniversalMaterial({
+          THREE,
+          urls: ASSETS.textures,
+          config: {
+            ...SUBMODEL_MATERIAL,
+            emissiveIntensity:
+              nonNegative(HERO.submodelEmissiveIntensity, 1)
+          },
+          maxAnisotropy:
+            renderer.getMaxAnisotropy?.() ?? 1
+        })
+      : null;
+
+    const texturesReady = universal?.load() ?? null;
+
     const files = await listSubModels();
 
-    if (!files.length) return;
+    if (!files.length) {
+
+      universal?.dispose();
+
+      return;
+    }
+
+    universalMaterial = universal;
 
     let next = 0;
 
@@ -1745,6 +1882,20 @@ export async function startHero() {
           const {
             scene: model
           } = await loader.loadAsync(file.url);
+
+          /*
+            Tự gán material dùng chung ngay khi import GLB, TRƯỚC
+            registerModelMeshes để danh sách mesh (và vòng xoay chế
+            độ material) tham chiếu material dùng chung.
+            Chỉ sub-model; logo chính không đi qua đây.
+          */
+
+          if (universal) {
+
+            await texturesReady;
+
+            universal.apply(model);
+          }
 
           const meshes =
             registerModelMeshes(model, false);
@@ -1849,6 +2000,14 @@ export async function startHero() {
       )
 
     );
+
+    if (universal) {
+
+      for (const { level, text } of universal.report()) {
+
+        console[level](text);
+      }
+    }
   }
 
 
@@ -1883,6 +2042,23 @@ export async function startHero() {
          có hiệu lực lúc nạp model; còn lại đổi tức thì. */
 
       HERO,
+
+      /* Material + texture dùng chung của sub-model. */
+
+      getUniversalMaterial: () => universalMaterial,
+
+      /* Emissive Intensity của sub-model (HERO.submodelEmissiveIntensity). */
+
+      setSubmodelEmissive(value) {
+
+        if (!Number.isFinite(value)) return;
+
+        HERO.submodelEmissiveIntensity = clamp(value, 0, 20);
+
+        syncSubmodelEmissive();
+
+        invalidate();
+      },
 
       /* Rig JS dự phòng */
 

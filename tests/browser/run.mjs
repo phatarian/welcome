@@ -44,6 +44,7 @@ const MIME = {
   ".glb": "model/gltf-binary",
   ".hdr": "application/octet-stream",
   ".exr": "application/octet-stream",
+  ".webp": "image/webp",
   ".webm": "video/webm",
   ".ttf": "font/ttf",
   ".png": "image/png",

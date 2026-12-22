@@ -65,13 +65,26 @@
     top: 10%;
   }
 
+  .hero-eyebrow {
+    font-size: calc(
+      var(--hero-eyebrow-size-mobile, var(--hero-eyebrow-size, 10px)) *
+      var(--hero-font-scale, 1)
+    );
+  }
+
   .hero-title {
-    font-size: clamp(27px, 9.5vw, 65px);
+    font-size: calc(
+      var(--hero-title-size-mobile, clamp(27px, 9.5vw, 65px)) *
+      var(--hero-font-scale, 1)
+    );
     letter-spacing: .055em;
   }
 
   .hero-subtitle {
-    font-size: 9px;
+    font-size: calc(
+      var(--hero-subtitle-size-mobile, 9px) *
+      var(--hero-font-scale, 1)
+    );
   }
 
   .content-section {

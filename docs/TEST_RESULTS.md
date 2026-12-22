@@ -98,5 +98,20 @@ Test Node mới (không cần Three.js): `npm test` chạy thêm
   kẹp ±1 Section trên cảm ứng.
 
 **Chưa kiểm thử được trong môi trường soạn** (cần trình duyệt thật + asset của bạn): cảm giác cuộn trên
-touchpad/điện thoại thật, phát `logo.webm` có alpha (Safari hỗ trợ WebM alpha hạn chế), nạp `hero_hdri.exr` trên
+touchpad/điện thoại thật, hiển thị `logo.webp` động có alpha và favicon WebP trên Safari / Firefox, nạp `hero_hdri.exr` trên
 WebGPU thật, và các test trình duyệt cũ (`npm run test:browser`) — chạy lại ở máy bạn.
+
+Đợt 2 (Universal Texture, font, FPS): thêm
+* `tests/universal-material.test.mjs` — THREE giả: color space / flipY / anisotropy, ORM một texture cho 3 map,
+  40 mesh → 1 material, geometry/tên giữ nguyên, giải phóng material + texture gốc đúng một lần, mesh thiếu UV,
+  `side` auto/front/double, alpha cutout/blend/opaque, thiếu BC / ORM / E, báo cáo;
+* `tests/hero-support.test.mjs` — `toCssSize` (chặn giá trị lạ), `applyHeroTypography`, `FpsMeter` (60 fps,
+  khung chậm nhất, khoảng nghỉ không tạo FPS giả), `formatFps`, `?fps=`.
+Tổng test Node chạy được trong môi trường soạn: 83 pass (3 file dùng `three/webgpu` cần `npm i` đầy đủ ở máy bạn).
+Chưa kiểm thử trên trình duyệt thật: lên texture WebP trên WebGPU (kiểm tra hướng UV / flipY), độ sáng emissive,
+FPS thực tế sau khi đổi default.
+
+Đợt 3: `tests/universal-material.test.mjs` thêm 5 test Emissive Intensity (giá trị khởi tạo, đổi tức thì cho mọi
+material dùng chung, không đổi → không đụng, 0 / âm / NaN, thiếu texture Emissive). Tổng test Node chạy được: 88 pass.
+Chưa kiểm thử trên trình duyệt thật: WebP động làm logo / favicon, độ chói bloom khi đổi Emissive Intensity.
+
