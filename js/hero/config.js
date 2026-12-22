@@ -545,7 +545,7 @@ export const BLOOM = {
 
   /* Cường độ quầng sáng. */
 
-  strength: 0.7,
+  strength: 0.2,
 
   /* Độ lan của quầng sáng (0–1). */
 
