@@ -6,7 +6,7 @@
    Texture (asset/textures/, tải MỘT lần, dùng chung):
      baseColor  software_logo_master_BC.webp    RGB Base Color · A Alpha
      orm        software_logo_master_ORM.webp   R AO · G Roughness · B Metallic
-     emissive   software_logo_master_E.webp     RGB Emissive
+     emissive   dùng chung software_logo_master_BC.webp (RGB)
 
    Material: một MeshStandardMaterial dùng chung (thêm tối đa
    một bản khác `side` khi cấu hình "auto" và GLB trộn lẫn mặt
@@ -161,9 +161,7 @@ export class UniversalMaterial {
 
       /* ORM là dữ liệu tuyến tính, không phải màu. */
 
-      ["orm", THREE.NoColorSpace],
-
-      ["emissive", THREE.SRGBColorSpace]
+      ["orm", THREE.NoColorSpace]
     ];
 
     this.loading = Promise.all(
@@ -198,6 +196,14 @@ export class UniversalMaterial {
       })
 
     ).then(() => {
+
+      /* Emissive dùng chung texture Base Color: không tải lại,
+         không tốn thêm bộ nhớ GPU. */
+      this.maps.emissive = this.maps.baseColor;
+
+      const base = this.textureReport.find(r => r.key === "baseColor");
+
+      if (base) this.textureReport.push({ ...base, key: "emissive" });
 
       this.ready = Boolean(this.maps.baseColor);
 

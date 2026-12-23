@@ -1,7 +1,7 @@
 /* =========================================
    PHATARIAN — hero/model-utils.js
    Tiện ích model của Hero:
-   • listSubModels   danh sách GLB vệ tinh từ GitHub
+   • splitSubModels  tách software_logo.glb thành sub-model
    • fitModel        căn giữa + chuẩn hóa scale model
    • getLogoRadius   bán kính xoay ổn định của logo
    • registerModelMeshes  vật liệu / bóng / metadata mesh
@@ -10,11 +10,6 @@
 import * as THREE from "three/webgpu";
 
 import {
-  REPO,
-  BRANCH,
-  SUB_FOLDER,
-  rawURL,
-  encodePath,
   LOGO,
   LOOK,
   SHADOW
@@ -22,90 +17,44 @@ import {
 
 
 /* =========================================
-   05. LOAD SATELLITE FILE LIST
+   05. SPLIT SATELLITE GLB
 ========================================= */
 
-export async function listSubModels() {
+/* Tách software_logo.glb thành từng sub-model: mỗi object cấp cao
+   nhất là một sub-model (object con đi theo cha). Empty gốc bọc
+   toàn bộ được bỏ qua. Thứ tự: theo tên (số tự nhiên). */
+export function splitSubModels({ scene, parser }) {
 
-  const endpoint =
-    `https://api.github.com/repos/${REPO}/` +
-    `contents/${encodePath(SUB_FOLDER)}` +
-    `?ref=${encodeURIComponent(BRANCH)}`;
+  const hasMesh = node => {
+    let found = false;
+    node.traverse(child => { found ||= Boolean(child.isMesh); });
+    return found;
+  };
 
-  const controller = new AbortController();
+  /* Empty thật: không phải mesh, kể cả Group do mesh nhiều material. */
+  const isEmpty = node =>
+    !node.isMesh &&
+    parser?.associations?.get(node)?.meshes === undefined;
 
-  const timeout = setTimeout(
-    () => controller.abort(),
-    9000
-  );
+  scene.updateMatrixWorld(true);
 
-  try {
+  let nodes = scene.children.filter(hasMesh);
 
-    const response = await fetch(endpoint, {
-      signal: controller.signal
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `GitHub Contents API: HTTP ${response.status}`
-      );
-    }
-
-    const entries = await response.json();
-
-    if (!Array.isArray(entries)) {
-      throw new Error(
-        "Expected a GitHub directory listing"
-      );
-    }
-
-    return entries
-
-      .filter(entry =>
-        entry.type === "file" &&
-        /\.glb$/i.test(entry.name)
-      )
-
-      .sort((a, b) =>
-        a.name.localeCompare(
-          b.name,
-          "en",
-          { numeric: true }
-        )
-      )
-
-      .map(entry => ({
-
-        name: entry.name,
-
-        url:
-          entry.download_url ||
-          rawURL(`${SUB_FOLDER}/${entry.name}`)
-
-      }));
-
-  } catch (error) {
-
-    console.warn(
-      "Using fallback satellite list.",
-      error
-    );
-
-    return [{
-
-      name: "Logo_3DsMax.glb",
-
-      url: rawURL(
-        `${SUB_FOLDER}/Logo_3DsMax.glb`
-      )
-
-    }];
-
-  } finally {
-
-    clearTimeout(timeout);
-
+  while (nodes.length === 1 && isEmpty(nodes[0])) {
+    nodes = nodes[0].children.filter(hasMesh);
   }
+
+  const nameOf = node => node.userData?.name || node.name || "";
+
+  return [...nodes]
+    .sort((a, b) =>
+      nameOf(a).localeCompare(nameOf(b), "en", { numeric: true }))
+    .map((node, index) => {
+      /* attach giữ nguyên transform thế giới (kể cả của Empty gốc). */
+      const holder = new THREE.Group();
+      holder.attach(node);
+      return { name: nameOf(node) || `SubModel_${index + 1}`, scene: holder };
+    });
 }
 
 

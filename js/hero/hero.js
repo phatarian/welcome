@@ -9,6 +9,8 @@
 
 import * as THREE from "three/webgpu";
 
+import { loadFirstAvailable } from "./load-first.js";
+
 import {
   GLTFLoader
 } from "three/addons/loaders/GLTFLoader.js";
@@ -51,7 +53,7 @@ import {
 } from "./config.js";
 
 import {
-  listSubModels,
+  splitSubModels,
   fitModel,
   getLogoRadius,
   registerModelMeshes
@@ -155,7 +157,7 @@ function configureRenderer(renderer) {
     SHADOW.enabled;
 
   renderer.shadowMap.type =
-    THREE.PCFSoftShadowMap;
+    THREE.PCFShadowMap;
 
   /*
     Logo chuyển động nên shadow map
@@ -1856,7 +1858,26 @@ export async function startHero() {
 
     const texturesReady = universal?.load() ?? null;
 
-    const files = await listSubModels();
+    let files = [];
+
+    try {
+
+      const { texture: gltf } = await loadFirstAvailable(
+        ASSETS.submodels,
+        { label: "sub-model GLB", createLoader: () => loader }
+      );
+
+      files = splitSubModels(gltf);
+
+      console.info(
+        `Sub-models: ${files.length} object —`,
+        files.map(file => file.name).join(", ")
+      );
+
+    } catch (error) {
+
+      console.warn("Sub-model GLB failed to load.", error);
+    }
 
     if (!files.length) {
 
@@ -1867,35 +1888,24 @@ export async function startHero() {
 
     universalMaterial = universal;
 
-    let next = 0;
+    if (universal) await texturesReady;
 
-    async function worker() {
-
-      while (next < files.length) {
-
-        const index = next++;
+    for (let index = 0; index < files.length; index++) {
 
         const file = files[index];
 
         try {
 
-          const {
-            scene: model
-          } = await loader.loadAsync(file.url);
+          const model = file.scene;
 
           /*
-            Tự gán material dùng chung ngay khi import GLB, TRƯỚC
+            Tự gán material dùng chung TRƯỚC
             registerModelMeshes để danh sách mesh (và vòng xoay chế
             độ material) tham chiếu material dùng chung.
             Chỉ sub-model; logo chính không đi qua đây.
           */
 
-          if (universal) {
-
-            await texturesReady;
-
-            universal.apply(model);
-          }
+          universal?.apply(model);
 
           const meshes =
             registerModelMeshes(model, false);
@@ -1988,18 +1998,8 @@ export async function startHero() {
           );
         }
       }
-    }
 
-    await Promise.all(
-
-      Array.from(
-        {
-          length: Math.min(3, files.length)
-        },
-        worker
-      )
-
-    );
+    invalidate();
 
     if (universal) {
 

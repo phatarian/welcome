@@ -2,6 +2,16 @@
 
 Nguồn gốc: `welcome-main.zip` (index.html ~5.500 dòng, CSS + 4 script inline, `js/main.js` rỗng).
 
+## 2026-12-23
+
+- Sub-model: nạp một file `asset/models/logo/software_logo.glb`; mỗi object cấp cao nhất là một sub-model, số lượng tự nhận. Không còn gọi GitHub API.
+
+## 2026-12-22
+
+- Hero: bóng đổ chuyển sang `PCFShadowMap`, `SHADOW.radius` = 2.5.
+- Sub-model: Emissive dùng chung `software_logo_master_BC.webp`; không còn cần `_E.webp`.
+- Bỏ thư mục `tests/` khỏi gói giao.
+
 ## Cấu trúc
 * `index.html` chỉ còn markup. CSS → `css/` (4 file, giữ đúng thứ tự cascade). JS → `js/` (ES module).
 * Ba script inline (sao nền, carousel dự án, form liên hệ) → `js/features/*.js`, **nội dung giữ nguyên**

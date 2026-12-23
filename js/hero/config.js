@@ -18,7 +18,8 @@ export const REPO = "phatarian/welcome";
 
 export const BRANCH = "main";
 
-export const SUB_FOLDER = "asset/models/logo";
+export const SUB_MODEL =
+  "asset/models/logo/software_logo.glb";
 
 export const encodePath = path =>
   path
@@ -47,6 +48,12 @@ export const ASSETS = {
     sau đó bản trên GitHub raw.
     Cả hai đều lỗi → JS fallback rig.
   */
+
+  /* Một GLB chứa mọi sub-model: cục bộ trước, rồi GitHub raw. */
+  submodels: [
+    new URL(SUB_MODEL, document.baseURI).href,
+    rawURL(SUB_MODEL)
+  ],
 
   lighting: [
 
@@ -95,7 +102,7 @@ export const ASSETS = {
 
       baseColor   RGB: Base Color · A: Alpha
       orm         R: AO · G: Roughness · B: Metallic
-      emissive    RGB: Emissive
+      emissive    dùng chung map BC (RGB)
   */
 
   textures: {
@@ -122,19 +129,6 @@ export const ASSETS = {
 
       rawURL(
         "asset/textures/software_logo_master_ORM.webp"
-      )
-
-    ],
-
-    emissive: [
-
-      new URL(
-        "asset/textures/software_logo_master_E.webp",
-        document.baseURI
-      ).href,
-
-      rawURL(
-        "asset/textures/software_logo_master_E.webp"
       )
 
     ]
@@ -170,14 +164,14 @@ export const HERO = {
 
   /*
     submodelScale — tỷ lệ kích thước các mô hình phụ (vệ tinh
-    trong asset/models/logo/*.glb). Hệ số nhân: 1 = như cũ.
+    trong mỗi object trong software_logo.glb). Hệ số nhân: 1 = như cũ.
   */
 
   submodelScale: 1,
 
   /*
     submodelEmissiveIntensity — độ sáng Emissive của sub-model
-    (hệ số nhân lên texture software_logo_master_E.webp).
+    (hệ số nhân lên texture software_logo_master_BC.webp).
     1 = như texture, 0 = tắt phát sáng, 2 = sáng gấp đôi.
 
     Cường độ này cũng quyết định độ chói của bloom quanh sub-model
@@ -194,7 +188,7 @@ export const HERO = {
     0.8 = thu hẹp 20%.
   */
 
-  orbitDiameter: 1.2,
+  orbitDiameter: 1,
 
   /*
     submodelSpeed — tốc độ di chuyển (quay quanh quỹ đạo) và tự
@@ -202,7 +196,7 @@ export const HERO = {
     xoay: 1 = như cũ, 0 = đứng yên, 2 = nhanh gấp đôi.
   */
 
-  submodelSpeed: 1.2,
+  submodelSpeed: 1,
 
   /*
     hdriIntensity — cường độ sáng của môi trường HDRI
@@ -324,7 +318,7 @@ export const PERF = {
 /* =========================================
    02-submodel. UNIVERSAL TEXTURE CHO SUB-MODEL
 
-   Mọi sub-model (asset/models/logo/*.glb) dùng CHUNG một
+   Mọi sub-model (mỗi object trong software_logo.glb) dùng CHUNG một
    MeshStandardMaterial + ba texture trong asset/textures/
    (xem ASSETS.textures). UV đã chuẩn bị sẵn trong GLB.
    Hero Model KHÔNG bị ảnh hưởng.
@@ -545,11 +539,11 @@ export const BLOOM = {
 
   /* Cường độ quầng sáng. */
 
-  strength: 0.2,
+  strength: 0.7,
 
   /* Độ lan của quầng sáng (0–1). */
 
-  radius: 0.2,
+  radius: 0.45,
 
   /* Ngưỡng độ chói trên kênh emissive. */
 
@@ -560,7 +554,7 @@ export const BLOOM = {
     strength (bloom rẻ hơn khi nhìn nhỏ).
   */
 
-  mobileStrength: 0.6
+  mobileStrength: 0.8
 
 };
 
@@ -645,7 +639,7 @@ export const SHADOW = {
 
   /*
     1024: mặc định ưu tiên FPS ổn định (bóng chỉ đổ từ logo
-    chính, frustum bó sát logo nên 1024 vẫn đủ nét với PCFSoft).
+    chính, frustum bó sát logo nên 1024 vẫn đủ nét với PCF).
     Thấy răng cưa trong bóng → tăng lên 2048.
     4096: chỉ dùng để kiểm tra desktop.
   */
@@ -660,11 +654,11 @@ export const SHADOW = {
   mobileMapSize: 512,
 
   /*
-    Chế độ PCFSoft có kernel riêng.
-    Radius chủ yếu hữu ích khi dùng PCF.
+    Độ mềm viền bóng PCF.
+    Tăng = mềm hơn, giảm = sắc hơn.
   */
 
-  radius: 1.25,
+  radius: 2.5,
 
   bias: -0.0005,
 

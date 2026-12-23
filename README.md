@@ -29,7 +29,7 @@ js/
     config.js               ★ HERO (scale, quỹ đạo, tốc độ, HDRI), FONT, PERF, SUBMODEL_MATERIAL, LOOK, BLOOM, INERTIA, SHADOW, CAMERA, LOGO, ORBIT, ASSETS
     typography.js · fps.js · universal-material.js   cỡ chữ Hero · đo FPS · material dùng chung của sub-model
     hero.js                 Renderer, scene, vòng lặp, tương tác, vệ tinh, HDRI
-    model-utils.js          fitModel, getLogoRadius, registerModelMeshes, listSubModels
+    model-utils.js          fitModel, getLogoRadius, registerModelMeshes, splitSubModels
     bloom.js                Bloom chọn lọc cho vật liệu Emissive
     inertia.js              Vật lý quán tính khi xoay logo (thuần, có test)
   lighting/                 LightingLoader · LightFactory · LightConverter ·
@@ -38,7 +38,6 @@ js/
 scripts/blender/export_lighting.py   Exporter chạy trong Blender
 asset/lighting/hero_lighting.json    Bản mẫu (ghi đè bằng file xuất thật)
 docs/                       Hướng dẫn, changelog, kết quả test
-tests/                      Node (lighting, inertia, bloom), Python (exporter), trình duyệt
 ```
 
 Thứ tự CSS và thứ tự khởi tạo JS giữ **đúng** như file gốc (cascade không đổi).
@@ -80,9 +79,5 @@ Thêm `?debug` để có `window.__transitionEngine`.
 ## 4. Kiểm thử
 
 ```bash
-npm i                      # chỉ cho tooling test; site không cần
-npm test                   # lighting + inertia + bloom (Node)
-npm run test:exporter      # exporter Blender (shim mathutils) + đối chiếu chéo với JS
-PHATARIAN_ASSETS=/đường/dẫn/chứa/asset npm run test:browser
                            # Chromium headless: transition, lifecycle, mobile, lighting, bloom, inertia
 ```

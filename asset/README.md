@@ -16,7 +16,7 @@ asset/
 ├── textures/                     ← UNIVERSAL TEXTURE của mọi sub-model (dùng chung)
 │   ├── software_logo_master_BC.webp    RGB: Base Color · A: Alpha
 │   ├── software_logo_master_ORM.webp   R: AO · G: Roughness · B: Metallic
-│   └── software_logo_master_E.webp     RGB: Emissive
+│   └── (Emissive)                      dùng chung map _BC.webp
 ├── fonts/
 │   ├── hero.ttf                  ← chữ chính PHATARIAN
 │   ├── title.ttf                 ← mọi tiêu đề (h2, h3)
