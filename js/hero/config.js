@@ -251,7 +251,7 @@ export const FONT = {
 
   /* Chữ chính PHATARIAN (h1). */
 
-  titleSize: "clamp(36px, 8vw, 100px)",
+  titleSize: "clamp(36px, 10vw, 100px)",
 
   titleSizeMobile: "clamp(27px, 9.5vw, 65px)",
 
