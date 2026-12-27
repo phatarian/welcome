@@ -1,752 +1,417 @@
 /* =========================================
    PHATARIAN — hero/config.js
-   Hằng số cấu hình của Hero (WebGPU):
-   assets, HERO, FONT, PERF, SUBMODEL_MATERIAL, LOOK, SHADOW, CAMERA, LOGO, ORBIT.
+   Toàn bộ thông số chỉnh được của Hero (WebGPU).
 
-   Đây là khu vực chính để chỉnh chất lượng
-   hình ảnh và ánh sáng.
+   MỤC LỤC
+     01  ASSETS             đường dẫn file (model, đèn, HDRI, texture)
+     02  HERO               kích thước, quỹ đạo, tốc độ, emissive, HDRI
+     03  FONT               cỡ chữ Hero
+     04  PERF               pixel ratio, khử răng cưa, FPS
+     05  SUBMODEL_MATERIAL  material dùng chung của sub-model
+     06  LOOK               exposure, đèn, xoay logo, lookdev
+     07  BLOOM              quầng sáng của Emissive
+     08  INERTIA            quán tính khi kéo logo
+     09  SHADOW             bóng đổ
+     10  CAMERA, LOGO, ORBIT, MODES
+     11  Hàm tiện ích (không cần chỉnh)
+
+   CÁCH DÙNG
+   • Sửa số ở đây rồi tải lại trang (Ctrl/Cmd + Shift + R).
+   • Thêm ?lookdev vào URL để có window.PHATARIAN trong DevTools
+     và chỉnh trực tiếp một số thông số.
+   • "Hệ số nhân": 1 = giữ nguyên, 1.2 = +20%, 0.8 = −20%.
+   • Ảnh hưởng hiệu năng được ghi rõ ở dòng "FPS:" / "Tải:".
 ========================================= */
 
 import * as THREE from "three/webgpu";
 
 
 /* =========================================
-   01. GITHUB ASSETS
+   01. ASSETS
+   Mỗi mảng là danh sách URL thử theo thứ tự: URL đầu lỗi
+   thì thử URL sau. Cục bộ (cùng máy chủ với trang) đứng
+   trước vì nhanh hơn; GitHub raw chỉ là dự phòng.
 ========================================= */
 
+/* Repo GitHub dùng cho URL dự phòng ("tên-user/tên-repo"). */
 export const REPO = "phatarian/welcome";
 
+/* Nhánh của repo. */
 export const BRANCH = "main";
 
-export const SUB_MODEL =
-  "asset/models/logo/software_logo.glb";
+/* Một GLB chứa mọi sub-model; mỗi object cấp cao nhất là một
+   sub-model, thêm/bớt object không cần sửa code. */
+export const SUB_MODEL = "asset/models/logo/software_logo.glb";
 
+/* Mã hoá từng đoạn đường dẫn (tên file có dấu cách, ký tự lạ). */
 export const encodePath = path =>
-  path
-    .split("/")
-    .map(encodeURIComponent)
-    .join("/");
+  path.split("/").map(encodeURIComponent).join("/");
 
+/* URL GitHub raw của một file trong repo. */
 export const rawURL = path =>
-  `https://raw.githubusercontent.com/` +
-  `${REPO}/` +
-  `${encodeURIComponent(BRANCH)}/` +
-  `${encodePath(path)}`;
+  `https://raw.githubusercontent.com/${REPO}/` +
+  `${encodeURIComponent(BRANCH)}/${encodePath(path)}`;
+
+/* [cục bộ, GitHub raw] */
+const sources = path => [
+  new URL(path, document.baseURI).href,
+  rawURL(path)
+];
 
 export const ASSETS = {
 
-  logo: rawURL(
-    "asset/models/LogoModel.glb"
-  ),
+  /* Logo chính. Đổi tên/đường dẫn thì sửa cả thẻ
+     <link rel="preload"> trong index.html để không tải hai lần. */
+  logo: sources("asset/models/LogoModel.glb"),
 
-  /*
-    Lighting JSON (xuất từ Blender bằng
-    scripts/blender/export_lighting.py).
+  /* Sub-model quay quanh logo. */
+  submodels: sources(SUB_MODEL),
 
-    Thứ tự thử: file cục bộ cùng origin trước
-    (tiện cho test local / GitHub Pages),
-    sau đó bản trên GitHub raw.
-    Cả hai đều lỗi → JS fallback rig.
-  */
+  /* Đèn xuất từ Blender (scripts/blender/export_lighting.py).
+     Lỗi cả hai URL → dùng rig JS key/fill/rim (mục 06). */
+  lighting: sources("asset/lighting/hero_lighting.json"),
 
-  /* Một GLB chứa mọi sub-model: cục bộ trước, rồi GitHub raw. */
-  submodels: [
-    new URL(SUB_MODEL, document.baseURI).href,
-    rawURL(SUB_MODEL)
-  ],
+  /* HDRI môi trường (EXR): ánh sáng nền + phản chiếu, không
+     hiển thị làm nền. Được tải song song, KHÔNG chặn Hero hiện
+     ra (trừ khi đèn JSON lỗi).
+     Tải: file nặng nhất của Hero, nên giữ ở 1K (1024×512) và
+     nén càng nhỏ càng tốt. */
+  hdri: sources("asset/hdri/hero_hdri.exr"),
 
-  lighting: [
-
-    new URL(
-      "asset/lighting/hero_lighting.json",
-      document.baseURI
-    ).href,
-
-    rawURL(
-      "asset/lighting/hero_lighting.json"
-    )
-
-  ],
-
-  /*
-    HDRI môi trường (EXR) — tải bằng EXRLoader.
-    Thứ tự thử: cục bộ cùng origin, rồi GitHub raw.
-  */
-
-  hdri: [
-
-    new URL(
-      "asset/hdri/hero_hdri.exr",
-      document.baseURI
-    ).href,
-
-    rawURL(
-      "asset/hdri/hero_hdri.exr"
-    )
-
-  ],
-
-  /*
-    HDRI của phiên bản cũ. CHỈ được thử khi cả hero_hdri.exr
-    và hero_lighting.json đều lỗi, để chế độ dự phòng giống
-    phiên bản trước (rig JS + studio HDR).
-  */
-
-  hdriLegacy: rawURL(
-    "asset/hdri/studio_wizja_02_2k.hdr"
-  ),
-
-  /*
-    UNIVERSAL TEXTURE của toàn bộ sub-model (asset/textures/).
-    Mỗi texture thử: cục bộ cùng origin → GitHub raw.
-
-      baseColor   RGB: Base Color · A: Alpha
-      orm         R: AO · G: Roughness · B: Metallic
-      emissive    dùng chung map BC (RGB)
-  */
-
+  /* Texture dùng chung của mọi sub-model (xem mục 05).
+       baseColor  RGB: Base Color (cũng là màu Emissive) · A: Alpha
+       orm        R: AO · G: Roughness · B: Metallic
+     Thiếu baseColor → sub-model giữ material trong GLB. */
   textures: {
-
-    baseColor: [
-
-      new URL(
-        "asset/textures/software_logo_master_BC.webp",
-        document.baseURI
-      ).href,
-
-      rawURL(
-        "asset/textures/software_logo_master_BC.webp"
-      )
-
-    ],
-
-    orm: [
-
-      new URL(
-        "asset/textures/software_logo_master_ORM.webp",
-        document.baseURI
-      ).href,
-
-      rawURL(
-        "asset/textures/software_logo_master_ORM.webp"
-      )
-
-    ]
+    baseColor: sources("asset/textures/software_logo_master_BC.webp"),
+    orm: sources("asset/textures/software_logo_master_ORM.webp")
   }
-
 };
 
 
 /* =========================================
-   02a. HERO — THAM SỐ 3D TẬP TRUNG
-
-   Chỉnh nhanh mô hình Hero, vệ tinh và HDRI tại MỘT chỗ.
-   Giá trị mặc định giữ nguyên diện mạo của phiên bản trước
-   (các hệ số nhân = 1).
-
-   Thêm ?lookdev vào URL để có window.PHATARIAN.HERO và
-   chỉnh trực tiếp: heroScale chỉ có hiệu lực lúc nạp model
-   (cần tải lại trang), các tham số còn lại đổi tức thì.
+   02. HERO — THAM SỐ 3D CHÍNH
 ========================================= */
 
 export const HERO = {
 
-  /*
-    heroScale — tỷ lệ kích thước mô hình chính (LogoModel.glb).
-    Nhân vào LOGO.size (3.08) lúc chuẩn hóa model: 1 = như cũ,
-    1.2 = lớn hơn 20%.
-
-    Đèn từ hero_lighting.json đi theo model (vị trí + bù độ rọi
-    theo scale), nên độ sáng trên model không đổi khi đổi tỷ lệ.
-  */
-
+  /* Kích thước logo chính (hệ số nhân lên LOGO.size). Đèn JSON đi
+     theo model nên độ sáng không đổi. Cần tải lại trang. */
   heroScale: 1,
 
-  /*
-    submodelScale — tỷ lệ kích thước các mô hình phụ (vệ tinh
-    trong mỗi object trong software_logo.glb). Hệ số nhân: 1 = như cũ.
-  */
-
+  /* Kích thước sub-model (hệ số nhân). */
   submodelScale: 1,
 
-  /*
-    submodelEmissiveIntensity — độ sáng Emissive của sub-model
-    (hệ số nhân lên texture software_logo_master_BC.webp).
-    1 = như texture, 0 = tắt phát sáng, 2 = sáng gấp đôi.
-
-    Cường độ này cũng quyết định độ chói của bloom quanh sub-model
-    (bloom đọc kênh emissive). Đổi tức thì khi chỉnh bằng
-    window.PHATARIAN.setSubmodelEmissive(v) (?lookdev).
-  */
-
+  /* Độ sáng ở chế độ "Default + Emissive" của sub-model.
+     0 = tắt, 1 = đúng màu texture, 2 = sáng gấp đôi.
+     Quyết định luôn độ chói của bloom quanh sub-model.
+     DevTools: PHATARIAN.setSubmodelEmissive(v) */
   submodelEmissiveIntensity: 1,
 
-  /*
-    orbitDiameter — đường kính quỹ đạo xoay của submodel.
-    Hệ số nhân áp đều lên cả ba bán kính của quỹ đạo (ngang,
-    đứng, chiều sâu): 1 = như cũ, 1.3 = quỹ đạo rộng hơn 30%,
-    0.8 = thu hẹp 20%.
-  */
-
+  /* Độ rộng quỹ đạo (hệ số nhân cho cả ngang, dọc, sâu). */
   orbitDiameter: 1,
 
-  /*
-    submodelSpeed — tốc độ di chuyển (quay quanh quỹ đạo) và tự
-    xoay của submodel. Hệ số nhân lên ORBIT.speed và tốc độ tự
-    xoay: 1 = như cũ, 0 = đứng yên, 2 = nhanh gấp đôi.
-  */
-
+  /* Tốc độ quay quanh quỹ đạo và tự xoay của sub-model
+     (hệ số nhân). 0 = đứng yên. */
   submodelSpeed: 1,
 
-  /*
-    hdriIntensity — cường độ sáng của môi trường HDRI
-    (scene.environmentIntensity, tức envMapIntensity toàn
-    scene). HDRI chỉ đóng vai trò ánh sáng môi trường và phản
-    chiếu, không hiển thị làm nền.
-  */
-
+  /* Cường độ HDRI (scene.environmentIntensity). 0 = tắt.
+     Khoảng hợp lý 0–3. DevTools: PHATARIAN.setEnvironment(v) */
   hdriIntensity: 0.4,
 
-  /*
-    hdriRotation — góc xoay HDRI quanh trục Y, đơn vị độ
-    (scene.environmentRotation.y). Dùng để chỉnh hướng phản chiếu.
-  */
-
+  /* Góc xoay HDRI quanh trục Y, đơn vị ĐỘ (đổi hướng phản chiếu).
+     DevTools: PHATARIAN.setHDRRotation(độ) */
   hdriRotation: 0
-
 };
-
-/* Số hữu hạn > 0 (tỷ lệ), nếu không thì dùng giá trị mặc định. */
-
-export const positive = (value, fallback = 1) =>
-  Number.isFinite(value) && value > 0 ? value : fallback;
-
-/* Số hữu hạn ≥ 0 (tốc độ, cho phép 0 = đứng yên). */
-
-export const nonNegative = (value, fallback = 1) =>
-  Number.isFinite(value) && value >= 0 ? value : fallback;
 
 
 /* =========================================
-   02-font. FONT SIZE CỦA HERO
-
-   Cỡ chữ của khối chữ trong Hero. Mặc định = đúng giá
-   trị CSS cũ (không đổi diện mạo); chỉ cần sửa số ở đây.
-
-   Giá trị:
-     số      → px           (vd. 96)
-     chuỗi   → CSS length   (vd. "clamp(36px, 8vw, 100px)", "6vw")
-     null    → dùng giá trị CSS mặc định
-
-   Màn hình hẹp (≤ 650px) dùng nhóm *Mobile.
-   scale nhân đều lên TẤT CẢ cỡ chữ Hero (1 = giữ nguyên).
-
-   Áp dụng bằng CSS custom properties (--hero-*) khi Hero khởi
-   động; JS lỗi thì CSS vẫn hiển thị đúng cỡ mặc định.
+   03. FONT — CỠ CHỮ HERO
+   Giá trị: số (px) · chuỗi CSS ("clamp(36px, 8vw, 100px)")
+   · null (dùng mặc định trong CSS).
+   Nhóm *Mobile áp dụng khi màn hình ≤ 650px.
 ========================================= */
 
 export const FONT = {
 
+  /* Hệ số nhân cho TẤT CẢ cỡ chữ Hero. */
   scale: 1,
 
-  /* Chữ chính PHATARIAN (h1). */
-
-  titleSize: "clamp(36px, 10vw, 100px)",
-
+  /* Tên PHATARIAN (h1). */
+  titleSize: "clamp(36px, 8vw, 100px)",
   titleSizeMobile: "clamp(27px, 9.5vw, 65px)",
 
-  /* Dòng trên tiêu đề ("3D Artist"). */
+  /* Tagline trên tên: "3D Artist". */
+  eyebrowSize: 14,
+  eyebrowSizeMobile: 12,
 
-  eyebrowSize: 10,
-
-  eyebrowSizeMobile: 10,
-
-  /* Dòng dưới tiêu đề ("Vehicle · Hard Surface · Tools"). */
-
-  subtitleSize: 10,
-
-  subtitleSizeMobile: 9
-
+  /* Tagline dưới tên: "Vehicle · Hard Surface · Tools". */
+  subtitleSize: 14,
+  subtitleSizeMobile: 12
 };
 
 
 /* =========================================
-   02-perf. HIỆU NĂNG + FPS
-
-   Giá trị mặc định ưu tiên FPS ỔN ĐỊNH: chi phí GPU của Hero
-   chủ yếu tỉ lệ với số pixel render, nên đây là núm vặn
-   hiệu quả nhất.
-
-   • DPR 2 → 1.5 : còn ~56% số pixel (retina 2× giảm ~44% tải
-     fragment + bloom) mà logo vẫn nét. Mobile: 1.25.
-   • Shadow map (mục 03): 2048 → 1024 (mobile 512).
-   • Anisotropy / MSAA giữ ở mức vừa đủ.
-
-   Cần nét hơn (màn hình lớn, GPU mạnh) → tăng
-   maxPixelRatio lên 2, SHADOW.mapSize lên 2048.
+   04. PERF — HIỆU NĂNG
+   Chi phí GPU chủ yếu tỉ lệ với số pixel render.
 ========================================= */
 
 export const PERF = {
 
-  /* Giới hạn pixel ratio khi render (nhân với devicePixelRatio). */
-
+  /* Trần devicePixelRatio trên desktop. FPS: tăng lên 2 nét hơn
+     nhưng tốn gần 1.8 lần số pixel so với 1.5. */
   maxPixelRatio: 1.5,
 
-  /* Màn hình hẹp / cảm ứng. */
-
+  /* Trần devicePixelRatio khi màn hình ≤ 650px hoặc cảm ứng. */
   mobileMaxPixelRatio: 1.25,
 
-  /* MSAA của WebGPURenderer. Với DPR ≤ 1.5 vẫn nên bật. */
-
+  /* Khử răng cưa (MSAA). FPS: false nhanh hơn, viền thô hơn. */
   antialias: true,
 
-  /* In FPS ra console. Tắt nhanh bằng ?fps=off, bật bằng ?fps=on. */
-
+  /* In FPS ra console. Ghi đè bằng ?fps=on / ?fps=off. */
   logFps: true,
 
-  /* Chu kỳ báo cáo (ms). */
-
+  /* Chu kỳ in FPS (mili giây). */
   fpsInterval: 1000,
 
-  /* FPS mục tiêu: thấp hơn ~90% mục tiêu → báo bằng console.warn. */
-
+  /* FPS mục tiêu; thấp hơn ~90% giá trị này thì console.warn. */
   fpsTarget: 60
-
 };
 
 
 /* =========================================
-   02-submodel. UNIVERSAL TEXTURE CHO SUB-MODEL
-
-   Mọi sub-model (mỗi object trong software_logo.glb) dùng CHUNG một
-   MeshStandardMaterial + ba texture trong asset/textures/
-   (xem ASSETS.textures). UV đã chuẩn bị sẵn trong GLB.
-   Hero Model KHÔNG bị ảnh hưởng.
-
-   Material gốc của GLB bị thay (và giải phóng cùng texture
-   của chúng) → ít material, ít texture memory, ít đổi trạng
-   thái GPU. Geometry, UV, hierarchy, transform giữ nguyên.
+   05. SUBMODEL_MATERIAL — MATERIAL DÙNG CHUNG
+   Mọi sub-model dùng một MeshStandardMaterial + texture ở
+   ASSETS.textures (UV nằm sẵn trong GLB). Logo chính không
+   bị ảnh hưởng.
+   Sub-model xoay vòng ba chế độ (MODES, mục 10):
+     default   material này, KHÔNG Emissive
+     metallic  kim loại
+     emissive  material này + Emissive lấy màu từ base color
 ========================================= */
 
 export const SUBMODEL_MATERIAL = {
 
-  /* false → giữ nguyên material gốc trong GLB như trước. */
-
+  /* false = luôn dùng material trong GLB. */
   enabled: true,
 
-  /*
-    Cách dùng kênh Alpha của Base Color:
-      "cutout"  alpha test (mặc định, rẻ nhất: không phải sắp
-                xếp trong, bóng đổ đúng hình)
-      "blend"   trong suốt mềm (đắt hơn, có thể sai thứ tự)
-      "opaque"  bỏ qua alpha
-  */
-
+  /* Cách dùng kênh Alpha của base color:
+       "cutout"  cắt theo ngưỡng (rẻ nhất, bóng đúng hình)
+       "blend"   trong suốt mềm (tốn hơn, có thể sai thứ tự vẽ)
+       "opaque"  bỏ qua alpha */
   alphaMode: "cutout",
 
-  /* Ngưỡng alpha test khi alphaMode = "cutout". */
-
+  /* Ngưỡng cắt khi alphaMode = "cutout" (0–1). */
   alphaCutoff: 0.5,
 
-  /*
-    Hệ số nhân lên kênh G (Roughness) và B (Metallic) của ORM:
-    1 = dùng đúng giá trị đã vẽ trong texture.
-  */
-
+  /* Hệ số nhân lên kênh G (roughness) và B (metallic) của ORM. */
   roughness: 1,
-
   metalness: 1,
 
-  /* Độ mạnh AO (kênh R của ORM). */
-
+  /* Độ mạnh AO, kênh R của ORM (0–1). */
   aoIntensity: 1,
 
-  /* Độ sáng Emissive: HERO.submodelEmissiveIntensity (mục 02a). */
-
-  /* Anisotropic filtering (bị giới hạn bởi GPU). 4 = cân bằng. */
-
+  /* Lọc bất đẳng hướng (texture nét khi nhìn nghiêng); bị giới
+     hạn bởi GPU. FPS: 1–8, 4 là cân bằng. */
   anisotropy: 4,
 
-  /*
-    Mặt hiển thị:
-      "auto"    theo từng GLB gốc (thường chỉ 1 material; thêm 1 nếu
-                GLB trộn lẫn một mặt / hai mặt)
-      "front" / "double"  ép một giá trị
-  */
-
+  /* Mặt hiển thị: "auto" (theo GLB) · "front" · "double". */
   side: "auto",
 
-  /* Giá trị khi THIẾU texture ORM. */
-
+  /* Dùng khi thiếu texture ORM (0–1). */
   fallbackRoughness: 0.5,
-
   fallbackMetalness: 0
-
 };
 
 
 /* =========================================
-   02. RENDER LOOK DEVELOPMENT
-
-   Đây là khu vực chính để chỉnh
-   chất lượng hình ảnh và ánh sáng.
+   06. LOOK — HÌNH ẢNH VÀ ÁNH SÁNG
 ========================================= */
 
 export const LOOK = {
 
-  /*
-    Color management của rig JS dự phòng:
-    AgX, Look None.
-
-    Exposure 1.0 tương đương Exposure 0
-    trong Blender (Exposure_three = 2^Exposure_blender).
-
-    Khi hero_lighting.json hợp lệ, ColorManagement.js
-    là nơi DUY NHẤT ghi renderer.toneMapping và
-    renderer.toneMappingExposure (lấy từ khối
-    "colorManagement" của JSON) — giá trị này chỉ
-    còn dùng cho chế độ fallback, tránh áp dụng
-    Exposure hai lần.
-  */
-
+  /* Exposure của rig dự phòng (tone mapping AgX). Khi đèn JSON
+     tải được, exposure lấy từ JSON và giá trị này bị bỏ qua. */
   exposure: 1.0,
 
-  /*
-    Cường độ + góc xoay HDRI nằm ở HERO.hdriIntensity /
-    HERO.hdriRotation (mục 02a bên dưới).
-  */
-
-  /*
-    Sử dụng lighting rig từ
-    asset/lighting/hero_lighting.json.
-    false = luôn dùng rig JS dự phòng.
-  */
-
+  /* true = dùng hero_lighting.json; false = luôn dùng rig JS. */
   useImportedLighting: true,
 
-  /*
-    Hệ số tổng DUY NHẤT cho độ sáng đèn.
-
-    Áp dụng SAU khi đã quy đổi đơn vị vật lý
-    (LightConverter.js), không thay thế công thức
-    quy đổi. 1 = đúng giá trị quy đổi từ Blender.
-    Áp dụng cho cả rig JSON và rig JS dự phòng.
-  */
-
+  /* Hệ số nhân DUY NHẤT cho độ sáng đèn (cả JSON và rig JS),
+     áp dụng sau khi quy đổi đơn vị từ Blender.
+     DevTools: PHATARIAN.setLightingScale(v) */
   lightingScale: 1,
 
-  /*
-    Đèn Point/Spot tuân theo định luật bình phương
-    nghịch đảo, nên khi logo được chuẩn hóa về
-    LOGO.size (scale s) cường độ candela phải nhân s²
-    để độ rọi trên logo giống hệt trong Blender.
-    Sun và Area (độ chói) không phụ thuộc khoảng cách.
-    Chỉ tắt khi đang hiệu chuẩn thủ công.
-  */
-
+  /* Bù cường độ đèn Point/Spot theo tỷ lệ model (luật bình
+     phương nghịch đảo). Chỉ tắt khi hiệu chuẩn thủ công. */
   compensateModelScale: true,
 
-  /*
-    Rig JS dự phòng (key / fill / rim).
-    Chỉ hoạt động khi hero_lighting.json
-    không tải được hoặc không có đèn hợp lệ.
-    Đây là giá trị art-direct của rig dự phòng,
-    không phải hệ số giảm sáng cho đèn Blender.
-  */
-
+  /* Rig JS dự phòng, chỉ chạy khi không có đèn JSON:
+     đèn chính / đèn phụ / đèn viền. */
   keyIntensity: 2.1,
-
   fillIntensity: 0.12,
-
   rimIntensity: 0.65,
 
-  /*
-    Không sử dụng AmbientLight hoặc
-    HemisphereLight để tránh phẳng khối.
-  */
-
-  ambientIntensity: 0,
-
-  hemisphereIntensity: 0,
-
-  /*
-    Giữ nguyên material từ Blender.
-  */
-
-  preserveOriginalMaterials: true,
-
-  /*
-    Chỉ có tác dụng khi
-    preserveOriginalMaterials = false.
-  */
-
-  overrideMetalness: 0.95,
-
-  overrideRoughness: 0.26,
-
-  /*
-    Không áp dụng material cycling
-    cho logo chính.
-  */
-
+  /* true = sub-model đổi ngẫu nhiên giữa ba chế độ material.
+     false = đứng yên ở "default" (không Emissive). */
   cycleSatelliteMaterials: true,
 
+  /* Hiện sub-model. false = không tải luôn. Phím S bật/tắt. */
   showSatellites: true,
 
-  /*
-    Vô hiệu hóa chuyển động tự động
-    nếu muốn dùng như một ảnh render tĩnh.
-  */
-
+  /* Logo tự xoay + nổi. false = đứng yên. Phím Space tạm dừng. */
   autoRotate: true,
 
+  /* Tốc độ tự xoay (radian/giây). */
   rotationSpeed: 0.135,
 
-  /*
-    Bật để xem thông số ở DevTools và tạo
-    window.PHATARIAN (LookDev controls).
-
-    Có thể bật nhanh bằng cách thêm ?lookdev vào URL.
-  */
-
+  /* Bật công cụ lookdev; không cần sửa, thêm ?lookdev vào URL. */
   debug: /[?&]lookdev\b/.test(location.search)
-
 };
 
 
 /* =========================================
-   02b. BLOOM (EMISSIVE)
-
-   Bloom CHỌN LỌC: chỉ vật liệu có Emissive phát
-   sáng. Bloom đọc kênh emissive (MRT) của scene
-   pass, nên vùng sáng do ánh sáng phản chiếu / HDRI
-   KHÔNG bị bloom.
-
-   Tone mapping + exposure vẫn do ColorManagement.js
-   quyết định (PostProcessing áp dụng ở bước cuối).
+   07. BLOOM — QUẦNG SÁNG EMISSIVE
+   Chỉ phần Emissive phát quầng; highlight và HDRI thì không.
 ========================================= */
 
 export const BLOOM = {
 
-  /*
-    "auto" — chỉ bật khi scene thực sự có vật liệu
-             emissive (không tốn GPU khi không cần)
-    "on"   — luôn bật
-    "off"  — tắt hẳn (render trực tiếp như trước)
-  */
-
+  /* "auto" (bật khi có Emissive) · "on" · "off".
+     FPS: "off" nhẹ GPU nhất. */
   mode: "auto",
 
   /* Cường độ quầng sáng. */
-
   strength: 0.7,
 
-  /* Độ lan của quầng sáng (0–1). */
-
+  /* Độ lan (0–1). */
   radius: 0.45,
 
-  /* Ngưỡng độ chói trên kênh emissive. */
-
+  /* Ngưỡng độ chói trên kênh Emissive; 0 = mọi vùng Emissive. */
   threshold: 0.0,
 
-  /*
-    Màn hình hẹp / cảm ứng: nhân hệ số này vào
-    strength (bloom rẻ hơn khi nhìn nhỏ).
-  */
-
+  /* Hệ số nhân strength trên mobile / cảm ứng. */
   mobileStrength: 0.8
-
 };
 
 
 /* =========================================
-   02c. INERTIA — QUÁN TÍNH KHI XOAY LOGO
-
-   Hai thành phần:
-
-   1. SPRING (độ "nặng" khi kéo)
-      Góc hiển thị đuổi theo góc mục tiêu bằng lò xo
-      có giảm chấn thay vì nội suy nhanh như trước:
-      logo chậm tăng tốc, chậm dừng, hơi vượt nhẹ.
-
-   2. MOMENTUM (đà quay sau khi thả)
-      Vận tốc kéo lúc thả được giữ lại và tắt dần theo
-      ma sát: vuốt nhanh → logo tiếp tục quay rồi
-      dừng từ từ. Chạm vào logo để chặn đà.
-
-   prefers-reduced-motion: tắt quán tính, quay đúng
-   theo tay như phiên bản cũ.
+   08. INERTIA — QUÁN TÍNH KHI KÉO LOGO
+   Góc hiển thị đuổi theo tay bằng lò xo; thả tay thì còn đà.
+   Tự tắt khi người dùng bật "giảm chuyển động".
 ========================================= */
 
 export const INERTIA = {
 
+  /* false = bám sát tay, không quán tính. */
   enabled: true,
 
-  /*
-    Độ cứng lò xo (ω², rad²/s²).
-    Nhỏ = nặng, chậm đuổi theo. Phiên bản cũ ≈ 15 (nội
-    suy mũ) tương đương phản hồi ~0.07 s; 26 ≈ 0.2 s.
-  */
-
+  /* Độ cứng lò xo. Nhỏ = cảm giác nặng, trễ hơn. */
   stiffness: 26,
 
-  /*
-    Hệ số giảm chấn ζ.
-    1 = tới đích nhanh nhất không vượt; < 1 hơi vượt
-    (cảm giác vật nặng); 0.72 → vượt ≈ 3%.
-  */
-
+  /* Giảm chấn. 1 = không vượt quá đích; < 1 = hơi vượt. */
   damping: 0.72,
 
-  /*
-    Ma sát của đà quay (1/s):
-    v ← v · e^(−friction·dt). 1.5 → nửa vận tốc sau ≈ 0.46 s.
-  */
-
+  /* Ma sát của đà quay (1/s). Lớn = dừng nhanh. */
   friction: 1.5,
 
-  /* Phần vận tốc lúc thả được giữ lại làm đà quay. */
-
+  /* Phần vận tốc lúc thả được giữ làm đà (0–1). */
   releaseGain: 0.85,
 
-  /* Giới hạn đà quay (rad/s) để vuốt mạnh không quay mất kiểm soát. */
-
+  /* Trần tốc độ đà quay (radian/giây). */
   maxSpin: 6,
 
-  /*
-    Thả tay sau khi đã dừng quá lâu (ms) thì không có đà
-    (người dùng chủ động giữ yên).
-  */
-
+  /* Giữ yên tay lâu hơn mức này (ms) rồi thả → không có đà. */
   holdMs: 90,
 
-  /* Dưới ngưỡng này coi là đã dừng (rad, rad/s). */
-
+  /* Ngưỡng coi là đã dừng (radian, radian/giây). */
   restAngle: 0.0004,
-
   restSpeed: 0.002
-
 };
 
 
 /* =========================================
-   03. SHADOW QUALITY
+   09. SHADOW — BÓNG ĐỔ
+   Chỉ một đèn đổ bóng; bóng tính từ logo chính.
 ========================================= */
 
 export const SHADOW = {
 
+  /* false = tắt bóng. FPS: tắt nhẹ hơn rõ rệt trên máy yếu. */
   enabled: true,
 
-  /*
-    1024: mặc định ưu tiên FPS ổn định (bóng chỉ đổ từ logo
-    chính, frustum bó sát logo nên 1024 vẫn đủ nét với PCF).
-    Thấy răng cưa trong bóng → tăng lên 2048.
-    4096: chỉ dùng để kiểm tra desktop.
-  */
-
+  /* Độ phân giải shadow map desktop / mobile.
+     FPS: 2048 nét hơn nhưng gấp 4 lần pixel so với 1024. */
   mapSize: 1024,
-
-  /*
-    Màn hình hẹp / cảm ứng: shadow map nhỏ hơn
-    để ưu tiên hiệu năng mobile.
-  */
-
   mobileMapSize: 512,
 
-  /*
-    Độ mềm viền bóng PCF.
-    Tăng = mềm hơn, giảm = sắc hơn.
-  */
-
+  /* Độ mềm viền bóng (PCF). */
   radius: 2.5,
 
+  /* Chống sọc bóng (shadow acne). Sọc → chỉnh nhẹ; bóng tách
+     khỏi vật → giảm độ lớn. */
   bias: -0.0005,
-
   normalBias: 0.02,
 
-  /*
-    Khoảng dư quanh logo.
-  */
-
+  /* Khoảng dư quanh logo trong vùng tính bóng. */
   padding: 0.12,
 
-  /*
-    Biên độ chuyển động theo chiều dọc.
-  */
-
+  /* Chừa chỗ cho chuyển động nổi lên xuống. */
   floatMargin: 0.055,
 
-  /*
-    Khoảng cách camera shadow
-    tới tâm của logo.
-  */
-
+  /* Khoảng cách camera bóng tới tâm logo. */
   lightDistance: 10,
 
-  /*
-    Vô hiệu hóa bóng ngoài ý muốn
-    từ các vệ tinh lên logo chính.
-  */
-
+  /* Sub-model đổ / nhận bóng. FPS: để false là nhẹ nhất. */
   satelliteCastShadow: false,
-
   satelliteReceiveShadow: false
-
 };
 
 
 /* =========================================
-   04. CAMERA AND ORBIT
+   10. CAMERA, LOGO, ORBIT, MODES
 ========================================= */
 
 export const CAMERA = {
-
-  fov: 39,
-
-  near: 0.1,
-
-  far: 80,
-
-  distance: 11.45
-
-  /* Pixel ratio: xem PERF.maxPixelRatio / PERF.mobileMaxPixelRatio. */
-
+  fov: 39,          /* góc nhìn dọc (độ) */
+  near: 0.1,        /* mặt cắt gần */
+  far: 80,          /* mặt cắt xa */
+  distance: 11.45   /* khoảng cách tới tâm; lớn = vật nhỏ hơn */
 };
 
 export const LOGO = {
-
-  size: 3.08,
-
-  y: 0.13,
-
-  floatAmount: 0.045,
-
-  floatSpeed: 0.68
-
+  size: 3.08,         /* cạnh lớn nhất sau chuẩn hoá (đơn vị scene) */
+  y: 0.13,            /* vị trí theo chiều dọc */
+  floatAmount: 0.045, /* biên độ nổi lên xuống */
+  floatSpeed: 0.68    /* tốc độ nổi */
 };
 
 export const ORBIT = {
-
-  height: 1.79,
-
-  rearDepth: 7.6,
-
-  frontDepth: 1.85,
-
-  speed: 0.112
-
+  height: 1.79,     /* bán kính quỹ đạo theo chiều dọc */
+  rearDepth: 7.6,   /* độ sâu phía sau logo */
+  frontDepth: 1.85, /* độ sâu phía trước logo */
+  speed: 0.112      /* tốc độ góc (radian/giây) */
 };
 
-export const MODES = [
-  "default",
-  "metallic",
-  "normal",
-  "wireframe"
-];
+/* Các chế độ material sub-model xoay vòng. Phần tử hợp lệ:
+   "default", "metallic", "emissive". Giữ ít nhất hai. */
+export const MODES = ["default", "metallic", "emissive"];
+
+
+/* =========================================
+   11. TIỆN ÍCH (không cần chỉnh)
+========================================= */
+
+/* Số hữu hạn > 0, không thì trả fallback. */
+export const positive = (value, fallback = 1) =>
+  Number.isFinite(value) && value > 0 ? value : fallback;
+
+/* Số hữu hạn ≥ 0, không thì trả fallback. */
+export const nonNegative = (value, fallback = 1) =>
+  Number.isFinite(value) && value >= 0 ? value : fallback;
 
 export const TAU = Math.PI * 2;
 
-export const random = (a, b) =>
-  a + Math.random() * (b - a);
+export const random = (a, b) => a + Math.random() * (b - a);
 
 export const clamp = THREE.MathUtils.clamp;

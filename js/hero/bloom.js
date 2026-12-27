@@ -113,6 +113,10 @@ export class EmissiveBloom {
 
     this.active = false;
 
+    /* Giữ pipeline bật dù lúc này chưa vật liệu nào phát sáng. */
+
+    this.keepOn = false;
+
     this.disabled = config.mode === "off";
 
     this.processing = null;
@@ -138,6 +142,7 @@ export class EmissiveBloom {
 
     const wanted =
       this.config.mode === "on" ||
+      this.keepOn ||
       sceneHasEmissive(this.scene);
 
     if (wanted && !this.processing) {

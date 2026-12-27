@@ -10,7 +10,6 @@
      OK             +  lỗi                  →  HDRI_ONLY  chỉ HDRI
      lỗi            +  OK                   →  JSON_ONLY  chỉ đèn JSON
      lỗi            +  lỗi                  →  FALLBACK   rig mặc định
-                                                          (như phiên bản cũ)
 
    Thuần (không đụng Three.js / DOM) → kiểm thử bằng Node.
 ========================================= */
@@ -38,7 +37,7 @@ export const MODE_LABEL = Object.freeze({
     "JSON ONLY — hero_lighting.json lights (no HDRI environment)",
 
   [LIGHTING_MODE.FALLBACK]:
-    "FALLBACK — default JS key/fill/rim rig (previous version)"
+    "FALLBACK — default JS key/fill/rim rig"
 });
 
 /*
@@ -70,8 +69,7 @@ export function buildLightingReport({
   json,
   mode,
   hdriName = "hero_hdri.exr",
-  jsonName = "hero_lighting.json",
-  legacy = null
+  jsonName = "hero_lighting.json"
 }) {
 
   const lines = [];
@@ -112,25 +110,6 @@ export function buildLightingReport({
         `[Lighting] ${jsonName}: ❌ failed — ` +
         `${json?.reason ?? "not loaded"}`
     });
-  }
-
-  if (legacy) {
-
-    lines.push(
-      legacy.ok
-        ? {
-            level: "log",
-            text:
-              `[Lighting] ${legacy.name}: ✅ loaded as legacy ` +
-              `environment (${legacy.url})`
-          }
-        : {
-            level: "warn",
-            text:
-              `[Lighting] ${legacy.name}: ❌ failed — ` +
-              `${legacy.reason ?? "not loaded"}`
-          }
-    );
   }
 
   lines.push({

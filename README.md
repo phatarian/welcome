@@ -23,21 +23,21 @@ css/
   transition.css            Giao diện Transition Engine (chỉ có tác dụng khi engine bật)
 js/
   main.js                   Điểm vào; mỗi tính năng độc lập, lỗi một nơi không kéo theo nơi khác
-  features/                 stars.js · project-carousel.js · contact-form.js · brand.js (logo video + favicon)
+  features/                 stars.js · project-carousel.js · contact-form.js · brand.js (logo + favicon)
   transition/               TransitionEngine.js · SectionManager.js · ScrollController.js · paging.js (logic cuộn thuần)
   hero/
     config.js               ★ HERO (scale, quỹ đạo, tốc độ, HDRI), FONT, PERF, SUBMODEL_MATERIAL, LOOK, BLOOM, INERTIA, SHADOW, CAMERA, LOGO, ORBIT, ASSETS
     typography.js · fps.js · universal-material.js   cỡ chữ Hero · đo FPS · material dùng chung của sub-model
+    submodel-modes.js       Ba chế độ material: default · metallic · emissive
     hero.js                 Renderer, scene, vòng lặp, tương tác, vệ tinh, HDRI
     model-utils.js          fitModel, getLogoRadius, registerModelMeshes, splitSubModels
     bloom.js                Bloom chọn lọc cho vật liệu Emissive
-    inertia.js              Vật lý quán tính khi xoay logo (thuần, có test)
+    inertia.js              Vật lý quán tính khi xoay logo (thuần)
   lighting/                 LightingLoader · LightFactory · LightConverter ·
                             LightingFallback · ColorManagement · ShadowManager ·
                             HDRILoader (EXR) · LightingMode (chọn chế độ + log)
 scripts/blender/export_lighting.py   Exporter chạy trong Blender
 asset/lighting/hero_lighting.json    Bản mẫu (ghi đè bằng file xuất thật)
-docs/                       Hướng dẫn, changelog, kết quả test
 ```
 
 Thứ tự CSS và thứ tự khởi tạo JS giữ **đúng** như file gốc (cascade không đổi).
@@ -63,21 +63,8 @@ Thứ tự CSS và thứ tự khởi tạo JS giữ **đúng** như file gốc (
 | Chất lượng bóng | `SHADOW` |
 | Giá trị chuyển cảnh 3D (−24%, −420px, 24°, 0.78, blur 12) | `TRANSITION` trong `TransitionEngine.js` |
 | Độ mượt scrub / thời gian snap | `DEFAULTS` trong `TransitionEngine.js` |
-| Cập nhật ánh sáng | Xuất lại JSON từ Blender → `docs/LIGHTING_PIPELINE.md` |
+| Cập nhật ánh sáng | Chạy `scripts/blender/export_lighting.py` trong Blender → `asset/lighting/hero_lighting.json` |
 
 Thêm `?lookdev` vào URL để có `window.PHATARIAN` (chỉnh trực tiếp trong DevTools:
 `setExposure`, `setLightingScale`, `reloadLighting()`, `getOrbit()`, `bloom`…).
 Thêm `?debug` để có `window.__transitionEngine`.
-
-## 3. Tài liệu
-
-* `docs/LIGHTING_PIPELINE.md` — export/update ánh sáng, schema, công thức quy đổi, hiệu chuẩn (D06)
-* `docs/TRANSITION_ENGINE.md` — kiến trúc và hành vi chuyển cảnh
-* `docs/CHANGELOG.md` — thay đổi so với source gốc (D07) + bản cập nhật Dec 2026 (Initiatives Lab, logo/font, HDRI EXR…)
-* `docs/TEST_RESULTS.md` — kết quả kiểm thử (D08–D10) và những gì **chưa** kiểm thử được
-
-## 4. Kiểm thử
-
-```bash
-                           # Chromium headless: transition, lifecycle, mobile, lighting, bloom, inertia
-```

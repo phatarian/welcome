@@ -3,14 +3,16 @@
 
    UNIVERSAL TEXTURE + SHARED PBR MATERIAL cho sub-model.
 
+   Material dùng chung là chế độ "default" (KHÔNG Emissive).
+   Chế độ "emissive" / "metallic" nằm ở submodel-modes.js.
+
    Texture (asset/textures/, tải MỘT lần, dùng chung):
      baseColor  software_logo_master_BC.webp    RGB Base Color · A Alpha
      orm        software_logo_master_ORM.webp   R AO · G Roughness · B Metallic
-     emissive   dùng chung software_logo_master_BC.webp (RGB)
 
    Material: một MeshStandardMaterial dùng chung (thêm tối đa
    một bản khác `side` khi cấu hình "auto" và GLB trộn lẫn mặt
-   đơn / mặt đôi). Ba texture được tái sử dụng — ORM là MỘT
+   đơn / mặt đôi). Texture được tái sử dụng — ORM là MỘT
    texture gắn vào aoMap + roughnessMap + metalnessMap, đúng
    quy ước glTF (R/G/B), nên chỉ tốn bộ nhớ cho một ảnh.
 
@@ -62,7 +64,7 @@ export class UniversalMaterial {
 
   /*
     THREE        namespace Three.js (three/webgpu)
-    urls         { baseColor, orm, emissive } — mỗi mục là URL hoặc mảng URL
+    urls         { baseColor, orm } — mỗi mục là URL hoặc mảng URL
     config       SUBMODEL_MATERIAL (config.js)
     maxAnisotropy  giới hạn của GPU
   */
@@ -76,13 +78,7 @@ export class UniversalMaterial {
 
     this.maxAnisotropy = Math.max(1, maxAnisotropy);
 
-    /* Cường độ Emissive hiện tại (đổi bằng setEmissiveIntensity). */
-
-    this.emissiveIntensity = Number.isFinite(config.emissiveIntensity)
-      ? Math.max(0, config.emissiveIntensity)
-      : 1;
-
-    this.maps = { baseColor: null, orm: null, emissive: null };
+    this.maps = { baseColor: null, orm: null };
 
     /* [{ key, ok, url | reason }] */
 
@@ -144,10 +140,10 @@ export class UniversalMaterial {
   }
 
   /*
-    Tải cả ba texture song song, mỗi texture thử lần lượt các URL.
+    Tải hai texture song song, mỗi texture thử lần lượt các URL.
     Không bao giờ ném lỗi — kết quả nằm trong textureReport:
       baseColor lỗi  → ready = false, sub-model giữ material gốc;
-      orm / emissive lỗi → vẫn dùng được (giá trị mặc định thay thế).
+      orm lỗi → vẫn dùng được (giá trị mặc định thay thế).
   */
   load() {
 
@@ -196,14 +192,6 @@ export class UniversalMaterial {
       })
 
     ).then(() => {
-
-      /* Emissive dùng chung texture Base Color: không tải lại,
-         không tốn thêm bộ nhớ GPU. */
-      this.maps.emissive = this.maps.baseColor;
-
-      const base = this.textureReport.find(r => r.key === "baseColor");
-
-      if (base) this.textureReport.push({ ...base, key: "emissive" });
 
       this.ready = Boolean(this.maps.baseColor);
 
@@ -272,15 +260,6 @@ export class UniversalMaterial {
       params.metalness = config.fallbackMetalness ?? 0;
     }
 
-    if (maps.emissive) {
-
-      params.emissiveMap = maps.emissive;
-
-      params.emissive = 0xffffff;
-
-      params.emissiveIntensity = this.emissiveIntensity;
-    }
-
     /* Alpha của Base Color. */
 
     if (config.alphaMode === "cutout") {
@@ -319,32 +298,6 @@ export class UniversalMaterial {
     }
 
     return material;
-  }
-
-  /*
-    Đổi cường độ Emissive của MỌI material dùng chung (kể cả bản tạo
-    về sau). Trả về true nếu giá trị thực sự thay đổi.
-  */
-  setEmissiveIntensity(value) {
-
-    const next = Number.isFinite(value) ? Math.max(0, value) : 1;
-
-    if (next === this.emissiveIntensity) return false;
-
-    this.emissiveIntensity = next;
-
-    for (const material of this.materials.values()) {
-
-      if (!material.emissiveMap) continue;
-
-      material.emissiveIntensity = next;
-
-      /* Truyền thay đổi sang vật liệu node của WebGPU. */
-
-      material.needsUpdate = true;
-    }
-
-    return true;
   }
 
   /* ---------------------------------------
@@ -527,7 +480,7 @@ export class UniversalMaterial {
 
     this.materials.clear();
 
-    this.maps = { baseColor: null, orm: null, emissive: null };
+    this.maps = { baseColor: null, orm: null };
 
     this.ready = false;
   }

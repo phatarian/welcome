@@ -320,20 +320,6 @@ export function registerModelMeshes(
           */
 
           material.envMapIntensity = 1;
-
-          /*
-            Chỉ override khi chủ động bật.
-          */
-
-          if (!LOOK.preserveOriginalMaterials) {
-
-            material.metalness =
-              LOOK.overrideMetalness;
-
-            material.roughness =
-              LOOK.overrideRoughness;
-
-          }
         }
 
         /*

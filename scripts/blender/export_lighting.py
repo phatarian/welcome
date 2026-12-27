@@ -43,7 +43,7 @@ Quy tac xuat
                                rong = X, chieu cao = Y)
   quaternion xuat theo thu tu [x, y, z, w] (Three.js).
 
-Schema: xem docs/LIGHTING_PIPELINE.md  (version 1)
+Schema: version 1 (js/lighting/LightingLoader.js kiểm tra khi nạp)
 """
 
 bl_info = {

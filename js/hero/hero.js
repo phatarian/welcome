@@ -24,10 +24,6 @@ import {
 } from "three/addons/libs/meshopt_decoder.module.js";
 
 import {
-  RGBELoader
-} from "three/addons/loaders/RGBELoader.js";
-
-import {
   EXRLoader
 } from "three/addons/loaders/EXRLoader.js";
 
@@ -69,11 +65,9 @@ import {
   fpsLogEnabled
 } from "./fps.js";
 
-import {
-  UniversalMaterial,
-  isUniversal,
-  usesAlpha
-} from "./universal-material.js";
+import { UniversalMaterial } from "./universal-material.js";
+
+import { SubModelModes } from "./submodel-modes.js";
 
 import {
   advanceInertia,
@@ -362,7 +356,12 @@ export async function startHero() {
 
   const items = [];
 
-  const variants = new WeakMap();
+  /* Ba chế độ material của sub-model (submodel-modes.js). */
+
+  const modes = new SubModelModes({
+    THREE,
+    emissiveIntensity: nonNegative(HERO.submodelEmissiveIntensity, 1)
+  });
 
   let visible = true;
 
@@ -391,24 +390,34 @@ export async function startHero() {
   let universalMaterial = null;
 
   /*
-    Đồng bộ HERO.submodelEmissiveIntensity → material dùng chung.
-    Gọi mỗi khung hình nhưng chỉ làm việc khi giá trị đổi. Bloom chỉ
-    được xét lại khi phát sáng bật ↔ tắt (qua 0).
+    Đồng bộ HERO.submodelEmissiveIntensity → material của chế độ
+    "emissive". Gọi mỗi khung hình nhưng chỉ làm việc khi giá trị đổi.
   */
 
   function syncSubmodelEmissive() {
 
-    if (!universalMaterial?.ready) return;
-
-    const before = universalMaterial.emissiveIntensity;
-
     const next = nonNegative(HERO.submodelEmissiveIntensity, 1);
 
-    if (!universalMaterial.setEmissiveIntensity(next)) return;
+    if (!modes.setEmissiveIntensity(next)) return;
 
-    if ((before > 0) !== (next > 0)) bloom.refresh();
+    syncBloom();
 
     invalidate();
+  }
+
+  /*
+    Sub-model đổi chế độ liên tục: giữ bloom bật sẵn khi có thể xuất
+    hiện chế độ emissive, tránh dựng lại pipeline giữa chừng (khựng).
+  */
+
+  function syncBloom() {
+
+    bloom.keepOn =
+      LOOK.cycleSatelliteMaterials &&
+      items.length > 0 &&
+      modes.emissiveIntensity > 0;
+
+    bloom.refresh();
   }
 
   /* Đo FPS thực của các khung hình đã render (PERF.logFps). */
@@ -552,108 +561,26 @@ export async function startHero() {
 
 
   /* =========================================
-     19. SATELLITE MATERIAL VARIANTS
+     19. SATELLITE MATERIAL MODES
   ========================================= */
 
-  function alternateMaterial(source, mode) {
+  /* Gán material theo item.mode cho mọi mesh của một sub-model. */
 
-    let cache = variants.get(source);
+  function applyMode(item) {
 
-    if (!cache) {
+    for (const { node, original } of item.meshes) {
 
-      cache = {};
+      const choose = material => modes.get(material, item.mode);
 
-      variants.set(source, cache);
+      node.material =
+        Array.isArray(original)
+          ? original.map(choose)
+          : choose(original);
     }
-
-    if (cache[mode]) return cache[mode];
-
-    const alpha = {
-
-      side: source.side,
-
-      alphaMap: source.alphaMap || null,
-
-      alphaTest: source.alphaTest || 0,
-
-      transparent: source.transparent,
-
-      opacity: source.opacity,
-
-      depthWrite: source.depthWrite
-
-    };
-
-    if (mode === "metallic") {
-
-      const material =
-        new THREE.MeshStandardMaterial({
-
-          ...alpha,
-
-          map:
-            usesAlpha(source)
-              ? source.map || null
-              : null,
-
-          color: 0xc9c6be,
-
-          metalness: 0.98,
-
-          roughness: 0.23,
-
-          envMapIntensity: 1,
-
-          normalMap:
-            source.normalMap || null
-
-        });
-
-      if (source.normalScale) {
-
-        material.normalScale.copy(
-          source.normalScale
-        );
-
-      }
-
-      cache[mode] = material;
-
-    } else if (mode === "normal") {
-
-      cache[mode] =
-        new THREE.MeshNormalMaterial({
-
-          side: source.side,
-
-          toneMapped: false
-
-        });
-
-    } else {
-
-      cache[mode] =
-        new THREE.MeshBasicMaterial({
-
-          ...alpha,
-
-          map:
-            usesAlpha(source)
-              ? source.map || null
-              : null,
-
-          color: 0xc2d5ff,
-
-          wireframe: true,
-
-          toneMapped: false
-
-        });
-    }
-
-    return cache[mode];
   }
 
+
+  /* Đổi ngẫu nhiên sang một chế độ khác chế độ hiện tại. */
 
   function rollMaterial(item) {
 
@@ -665,55 +592,7 @@ export async function startHero() {
         Math.floor(Math.random() * choices.length)
       ];
 
-    for (const { node, original } of item.meshes) {
-
-      const choose = material => {
-
-        if (
-          !material ||
-          item.mode === "default" ||
-          material.transmission > 0
-        ) {
-          return material;
-        }
-
-        /*
-          Material cutout / trong suốt vẫn được giữ nguyên như cũ,
-          TRỪ material dùng chung của sub-model: nó cần xoay vòng
-          chế độ như các material GLB trước đây. Biến thể cache
-          theo material nguồn → chỉ có 3 biến thể cho TẤT CẢ
-          sub-model (thay vì 3 biến thể mỗi sub-model).
-        */
-
-        if (usesAlpha(material)) {
-
-          if (!isUniversal(material)) return material;
-
-          /* MeshNormalMaterial không cắt được theo alpha. */
-
-          if (item.mode === "normal") return material;
-        }
-
-        return alternateMaterial(
-          material,
-          item.mode
-        );
-      };
-
-      node.material =
-        Array.isArray(original)
-          ? original.map(choose)
-          : choose(original);
-
-      node.castShadow =
-        SHADOW.satelliteCastShadow &&
-        item.mode !== "normal" &&
-        item.mode !== "wireframe";
-
-      node.receiveShadow =
-        SHADOW.satelliteReceiveShadow;
-
-    }
+    applyMode(item);
   }
 
 
@@ -1537,7 +1416,7 @@ export async function startHero() {
      Chế độ cuối cùng (LightingMode.js):
        cả hai OK      → COMBINED   HDRI + đèn JSON
        chỉ một OK     → dùng nguồn tải được
-       cả hai lỗi     → FALLBACK   rig JS mặc định (như bản cũ)
+       cả hai lỗi     → FALLBACK   rig JS mặc định
 
      Trạng thái từng file và chế độ đang chạy LUÔN được
      in ra console.
@@ -1550,9 +1429,7 @@ export async function startHero() {
     json: { ok: false, reason: "not loaded" }
   };
 
-  let legacyReport = null;
-
-  /* Áp texture HDRI lên scene (dùng cho EXR và HDR cũ). */
+  /* Áp texture HDRI (EXR) lên scene. */
 
   function applyEnvironment(texture) {
 
@@ -1628,41 +1505,6 @@ export async function startHero() {
   }
 
   /*
-    HDR của phiên bản cũ — chỉ khi cả hai nguồn mới đều lỗi,
-    để chế độ dự phòng giống phiên bản trước.
-  */
-
-  async function loadLegacyEnvironment() {
-
-    const name = "studio_wizja_02_2k.hdr";
-
-    try {
-
-      const { texture, url } = await loadHDRI(
-
-        ASSETS.hdriLegacy,
-
-        { createLoader: () => new RGBELoader() }
-
-      );
-
-      applyEnvironment(texture);
-
-      invalidate();
-
-      return { ok: true, name, url };
-
-    } catch (error) {
-
-      return {
-        ok: false,
-        name,
-        reason: error?.message || String(error)
-      };
-    }
-  }
-
-  /*
     Chốt chế độ ánh sáng sau khi cả hai nguồn đã có kết quả
     (gọi lại sau reloadLighting()).
   */
@@ -1670,8 +1512,6 @@ export async function startHero() {
   async function resolveLighting() {
 
     const mode = resolveLightingMode(sources);
-
-    legacyReport = null;
 
     if (mode === LIGHTING_MODE.HDRI_ONLY) {
 
@@ -1701,12 +1541,6 @@ export async function startHero() {
         );
       }
 
-    } else if (mode === LIGHTING_MODE.FALLBACK) {
-
-      /* Rig JS đã được LightingLoader bật; thêm HDR của bản cũ. */
-
-      legacyReport = await loadLegacyEnvironment();
-
     } else if (mode === LIGHTING_MODE.JSON_ONLY) {
 
       /* Đèn JSON, không có HDRI. */
@@ -1719,8 +1553,7 @@ export async function startHero() {
       buildLightingReport({
         hdri: sources.hdri,
         json: sources.json,
-        mode,
-        legacy: legacyReport
+        mode
       })
     );
 
@@ -1741,9 +1574,10 @@ export async function startHero() {
   async function loadMainLogo() {
 
     const {
-      scene: model
-    } = await loader.loadAsync(
-      ASSETS.logo
+      texture: { scene: model }
+    } = await loadFirstAvailable(
+      ASSETS.logo,
+      { label: "LogoModel.glb", createLoader: () => loader }
     );
 
     /*
@@ -1939,7 +1773,7 @@ export async function startHero() {
 
           satellites.add(spin);
 
-          items.push({
+          const item = {
 
             spin,
 
@@ -1986,7 +1820,14 @@ export async function startHero() {
               -0.15
             ][index % 6]
 
-          });
+          };
+
+          /* Gán ngay chế độ "default" (tắt Emissive của material GLB
+             khi thiếu texture dùng chung). */
+
+          applyMode(item);
+
+          items.push(item);
 
           invalidate();
 
@@ -2202,18 +2043,16 @@ export async function startHero() {
   /* =========================================
      30. STARTUP SEQUENCE
 
-     Chờ logo, HDRI và lighting hoàn tất
-     trước khi hiển thị canvas.
-
-     Tránh hiện tượng model trắng hoặc tối
-     trong lúc HDRI chưa được tải.
+     Hiện Hero ngay khi có logo + đèn JSON; HDRI (file nặng
+     nhất) tải song song và được áp vào khi xong.
+     Không có đèn JSON → chờ HDRI rồi mới hiện, tránh nhảy
+     từ rig dự phòng sang ánh sáng HDRI.
   ========================================= */
 
   resize();
 
-        /*
-    Lighting rig cần phép biến đổi của logo,
-    nên hai tác vụ chạy song song và
+  /*
+    Lighting rig cần phép biến đổi của logo, nên
     loadHeroLighting chờ logoFitPromise.
   */
 
@@ -2221,31 +2060,15 @@ export async function startHero() {
 
   logoTask.catch(rejectLogoFit);
 
-  const results = await Promise.allSettled([
+  const environmentTask = loadEnvironment();
+
+  const [logoResult] = await Promise.allSettled([
 
     logoTask,
-
-    loadEnvironment(),
 
     loadHeroLighting()
 
   ]);
-
-  /*
-    Cả hai nguồn ánh sáng đã có kết quả: chốt chế độ
-    (COMBINED / HDRI only / JSON only / FALLBACK) và in báo cáo.
-  */
-
-  try {
-
-    await resolveLighting();
-
-  } catch (error) {
-
-    console.warn("[Lighting] mode resolution failed.", error);
-  }
-
-  const logoResult = results[0];
 
   if (logoResult.status === "rejected") {
 
@@ -2258,6 +2081,20 @@ export async function startHero() {
     throw logoResult.reason;
   }
 
+  /*
+    Cả hai nguồn ánh sáng đã có kết quả: chốt chế độ
+    (COMBINED / HDRI only / JSON only / FALLBACK) và in báo cáo.
+  */
+
+  const lightingTask = environmentTask
+    .then(resolveLighting)
+    .catch(error => {
+
+      console.warn("[Lighting] mode resolution failed.", error);
+    });
+
+  if (!sources.json.ok) await lightingTask;
+
   logoReady = true;
 
   bloom.refresh();
@@ -2267,7 +2104,6 @@ export async function startHero() {
   fallback.hidden = true;
 
   elapsed = 0;
-
 
   satTime = 0;
 
@@ -2289,9 +2125,7 @@ export async function startHero() {
 
     await loadSatellites();
 
-    /* Vệ tinh có thể mang vật liệu emissive. */
-
-    bloom.refresh();
+    syncBloom();
 
     invalidate();
 

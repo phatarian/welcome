@@ -45,13 +45,47 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.webgpu.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.webgpu.js",
-      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.tsl.js",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.webgpu.min.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.webgpu.min.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.tsl.min.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/"
     }
   }
   </script>
+
+  <!-- Tải sớm, song song: logo 3D và toàn bộ module của Hero.
+       Phải đặt SAU importmap. Đổi phiên bản Three.js hoặc thêm
+       module thì cập nhật danh sách này. -->
+
+  <link rel="preload" href="asset/models/LogoModel.glb" as="fetch" type="model/gltf-binary" crossorigin="anonymous">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.webgpu.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.core.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.tsl.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/loaders/GLTFLoader.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/utils/BufferGeometryUtils.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/loaders/DRACOLoader.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/loaders/EXRLoader.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/libs/fflate.module.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/libs/meshopt_decoder.module.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/tsl/display/BloomNode.js">
+  <link rel="modulepreload" href="js/hero/hero.js">
+  <link rel="modulepreload" href="js/hero/config.js">
+  <link rel="modulepreload" href="js/hero/load-first.js">
+  <link rel="modulepreload" href="js/hero/model-utils.js">
+  <link rel="modulepreload" href="js/hero/bloom.js">
+  <link rel="modulepreload" href="js/hero/typography.js">
+  <link rel="modulepreload" href="js/hero/fps.js">
+  <link rel="modulepreload" href="js/hero/universal-material.js">
+  <link rel="modulepreload" href="js/hero/submodel-modes.js">
+  <link rel="modulepreload" href="js/hero/inertia.js">
+  <link rel="modulepreload" href="js/lighting/ColorManagement.js">
+  <link rel="modulepreload" href="js/lighting/ShadowManager.js">
+  <link rel="modulepreload" href="js/lighting/LightingFallback.js">
+  <link rel="modulepreload" href="js/lighting/LightingLoader.js">
+  <link rel="modulepreload" href="js/lighting/LightFactory.js">
+  <link rel="modulepreload" href="js/lighting/LightConverter.js">
+  <link rel="modulepreload" href="js/lighting/HDRILoader.js">
+  <link rel="modulepreload" href="js/lighting/LightingMode.js">
 
   <!--
     GSAP + ScrollTrigger cho 3D Carousel Transition Engine.

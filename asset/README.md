@@ -10,8 +10,7 @@ asset/
 ├── lighting/
 │   └── hero_lighting.json        ← xuất từ Blender (scripts/blender/export_lighting.py)
 ├── hdri/
-│   ├── hero_hdri.exr             ← HDRI môi trường của Hero (EXRLoader)
-│   └── studio_wizja_02_2k.hdr    ← HDRI cũ: chỉ dùng khi cả EXR và JSON đều lỗi
+│   └── hero_hdri.exr             ← HDRI môi trường của Hero (EXRLoader)
 ├── images/logo.webp              ← logo Header + favicon (WebP, có alpha; động hoặc tĩnh đều được)
 ├── textures/                     ← UNIVERSAL TEXTURE của mọi sub-model (dùng chung)
 │   ├── software_logo_master_BC.webp    RGB: Base Color · A: Alpha
@@ -23,8 +22,8 @@ asset/
 │   └── text.ttf                  ← nội dung (đoạn văn, nhãn, menu, form)
 ├── models/
 │   ├── LogoModel.glb
-│   └── logo/*.glb                ← vệ tinh (liệt kê qua GitHub API)
-└── textures/…
+│   └── logo/software_logo.glb    ← mọi sub-model trong một file
+└── …
 ```
 
 `hero_lighting.json` trong gói này là BẢN MẪU quy đổi từ đèn Point duy nhất
