@@ -89,3 +89,9 @@ document.getElementById("openCv").addEventListener("click", () => {
 });
 document.getElementById("closeCv").addEventListener("click", () => cv.close());
 cv.addEventListener("close", () => document.body.classList.remove("modal-open"));
+
+/* Hero "About": same scrolling as the header link to that section. */
+document.getElementById("heroAbout").addEventListener("click", event => {
+  event.preventDefault();
+  document.querySelector('nav a[href="#contact"]').click();
+});
