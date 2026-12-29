@@ -27,6 +27,21 @@ export function initProjectCarousel() {
     track.append(copy);
   }
 
+  /* Backgrounds: asset/ first, then assets/; every failure is logged. */
+  for (const slide of track.children) {
+    const img = new Image();
+    img.className = "project-bg";
+    img.alt = "";
+    let root = "asset/";
+    img.onerror = event => {
+      console.error("[Projects] Image failed to load:", img.src, event);
+      if (root === "asset/") img.src = (root = "assets/") + slide.dataset.bg;
+      else img.remove();
+    };
+    img.src = root + slide.dataset.bg;
+    slide.prepend(img);
+  }
+
   const videos = [
     ...track.querySelectorAll("video")
   ].filter(video => {

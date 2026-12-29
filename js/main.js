@@ -78,3 +78,14 @@ import("./hero/hero.js")
       error
     );
   });
+
+/* CV modal: the PDF loads on first open. */
+const cv = document.getElementById("cvDialog");
+document.getElementById("openCv").addEventListener("click", () => {
+  const frame = cv.querySelector("iframe");
+  if (!frame.src) frame.src = frame.dataset.src;
+  cv.showModal();
+  document.body.classList.add("modal-open");
+});
+document.getElementById("closeCv").addEventListener("click", () => cv.close());
+cv.addEventListener("close", () => document.body.classList.remove("modal-open"));

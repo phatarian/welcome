@@ -566,16 +566,38 @@ export async function startHero() {
 
   /* Gán material theo item.mode cho mọi mesh của một sub-model. */
 
-  function applyMode(item) {
+  /* Cross-fade: a copy of the old material fades out over the new one (t 0 → 1). */
+
+  function fadeFrom(node, old) {
+    const ghost = new THREE.Mesh(node.geometry, old.clone());
+    Object.assign(ghost.material, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    ghost.raycast = () => {};
+    node.add(ghost);
+    const start = performance.now();
+    const step = now => {
+      const t = Math.min(Math.max((now - start) / 600, 0), 1);
+      ghost.material.opacity = old.opacity * (1 - t * t * (3 - 2 * t));
+      if (t < 1) return requestAnimationFrame(step);
+      node.remove(ghost);
+      ghost.material.dispose();
+    };
+    requestAnimationFrame(step);
+  }
+
+  function applyMode(item, smooth = false) {
 
     for (const { node, original } of item.meshes) {
 
       const choose = material => modes.get(material, item.mode);
 
+      const old = node.material;
+
       node.material =
         Array.isArray(original)
           ? original.map(choose)
           : choose(original);
+
+      if (smooth && old !== node.material && !Array.isArray(old) && !node.isSkinnedMesh) fadeFrom(node, old);
     }
   }
 
@@ -592,7 +614,7 @@ export async function startHero() {
         Math.floor(Math.random() * choices.length)
       ];
 
-    applyMode(item);
+    applyMode(item, true);
   }
 
 

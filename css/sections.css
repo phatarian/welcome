@@ -410,7 +410,7 @@ textarea {
     );
 }
 
-.carousel-shell:focus-within {
+.carousel-shell:has(:focus-visible) {
   outline: 2px solid var(--glow);
   outline-offset: 4px;
 
@@ -451,7 +451,7 @@ textarea {
     );
 }
 
-.project-slide video {
+.project-slide :is(video, .project-bg) {
   position: absolute;
   inset: 0;
 
@@ -638,3 +638,24 @@ textarea {
 #formNotice:empty {
   display: none;
 }
+
+/* Visual update: layering, header, CTA, CV modal */
+.hero-heading { z-index: 0; }
+.hero-title { margin-top: 0; }
+.hero-subtitle { margin-top: 2px; }
+/* Shadow of the canvas content falls on the typography behind it. */
+@media (min-width: 651px) { #hero-canvas { filter: drop-shadow(0 14px 10px #000b); } }
+#hero-canvas:focus:not(:focus-visible), .project-carousel:focus:not(:focus-visible) { outline: none; }
+.logo-stage { width: 42px; height: 42px; }
+.brand { font-size: 21px; }
+@media (max-width: 650px) { .logo-stage { width: 34px; height: 34px; } .brand { font-size: 17px; } }
+.cv-open { padding: 15px 30px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+.contact-social { display: grid; justify-items: center; gap: 9px; margin-top: 28px; }
+.explore { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; }
+.explore h3 { width: 100%; text-align: center; color: var(--title); }
+#cvDialog { width: min(900px, calc(100% - 24px)); height: 90dvh; padding: 16px; }
+#cvDialog[open] { display: flex; flex-direction: column; gap: 12px; }
+.cv-head { display: flex; align-items: center; gap: 12px; }
+.cv-head h2 { margin-right: auto; font-size: 28px; }
+.cv-head .close { position: static; }
+#cvDialog iframe { flex: 1; width: 100%; border: 0; border-radius: 12px; }
