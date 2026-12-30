@@ -112,10 +112,6 @@
   .project-content {
     padding: 18px;
   }
-
-  .footer-inner {
-    flex-direction: column;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -166,10 +166,6 @@ button {
 
 header,
 main,
-footer {
-  position: relative;
-  z-index: 2;
-}
 
 .wrap {
   width: min(var(--max), calc(100% - 48px));
@@ -265,19 +261,4 @@ nav a {
 
 
 
-footer {
-  border-top: 1px solid var(--line);
-  padding: 24px 0;
-}
 
-.footer-inner {
-  display: flex;
-  justify-content: space-between;
-
-  gap: 12px;
-
-  color: var(--muted);
-
-  font-size: 10px;
-  letter-spacing: .1em;
-}
