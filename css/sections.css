@@ -180,8 +180,8 @@
 }
 
 .social {
-  min-width: 40px;
-  height: 40px;
+  min-width: var(--w, 40px);
+  height: var(--h, 40px);
 
   display: grid;
   place-items: center;
@@ -201,8 +201,8 @@
 }
 
 .featured .social {
-  min-width: 113px;
-  border-radius: 11px;
+  min-width: var(--w, 113px);
+  border-radius: var(--f, 11px);
 
   display: flex;
   align-items: center;
@@ -210,15 +210,15 @@
 
   gap: 8px;
 
-  font-size: 11px;
+  font-size: var(--f, 11px);
   font-weight: 700;
 }
 
 .social :is(svg, img) {
   display: block;
 
-  width: 16px;
-  height: 16px;
+  width: var(--i, 16px);
+  height: var(--i, 16px);
 
   flex: none;
 }
@@ -654,30 +654,25 @@ textarea {
 
 /* Hero CTA row: centred, slightly raised. */
 .hero-social { bottom: clamp(46px, 11vh, 110px); width: max-content; justify-content: center; }
-.hero-social .social { padding: 0 16px; zoom: 1.15; }
+.hero-social .social { padding: 0 16px; }
 
-/* Contact social links and Lab buttons share one size. */
-.contact-social { display: grid; justify-items: center; gap: 9px; margin-top: clamp(40px, 11vh, 120px); }
-:is(.contact-social, .lab-links) .social { zoom: 1.5; }
-@media (max-width: 650px) { :is(.contact-social, .lab-links) .social { zoom: 1.2; } }
+/* Button sizes per area */
+.hero-social { --w: 130px; --h: 46px; --f: 12.65px; --i: 18.4px; }
+.lab-links { --w: 85px; --h: 30px; --f: 8.25px; --i: 12px; }
+.contact-social { --h: 45px; --i: 18px; display: grid; justify-items: center; gap: 4px; margin-top: auto; padding-top: 40px; }
+.contact-social .social-row { --w: 45px; gap: 4px; }
+.contact-social .featured { --w: 127px; --f: 12.4px; }
+.social.cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 130px; height: 46px; padding: 0 18px; border-radius: 12.65px; font-size: 12.65px; font-weight: 700; color: #fff; background: #1b2a55; border-color: #4a68c0; box-shadow: 0 0 18px #4a6cd08c; }
+.social.cta:is(:hover, :focus-visible) { background: #1b2a55; box-shadow: 0 0 28px #5a7ee0; }
+a:is(.button, .social) { display: inline-flex; align-items: center; justify-content: center; }
+:is(button, .button, .social) { white-space: nowrap; }
 .lab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
 .lab-head .section-title { margin: 0; }
 
-/* Hero CV button: green fill and matching glow. */
-#openCv { --cta: #3dff8f; background: var(--cta); border-color: var(--cta); color: #04180c; box-shadow: 0 0 18px color-mix(in srgb, var(--cta) 55%, transparent); }
-#openCv:is(:hover, :focus-visible) { box-shadow: 0 0 28px var(--cta); }
-
-/* All buttons: centred labels, glitch on mouse hover only. */
-@property --g { syntax: "<number>"; inherits: true; initial-value: 0; }
-@property --dx { syntax: "<length>"; inherits: true; initial-value: 1px; }
-a:is(.button, .social) { display: inline-flex; align-items: center; justify-content: center; }
-:is(button, .button, .social) {
-  justify-content: center; text-align: center; white-space: nowrap;
-  text-shadow: calc(var(--g) * var(--dx)) 0 rgb(255 40 110 / var(--g)), calc(var(--g) * var(--dx) * -1) 0 rgb(0 200 255 / var(--g));
-  transition: --g .25s, transform .25s, color .25s, background-color .25s, border-color .25s, box-shadow .25s, opacity .25s;
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(button, .button, .social):hover { --g: .85; animation: glitch .45s steps(1) infinite; }
-  .social.social:hover svg { filter: drop-shadow(var(--dx) 0 #ff286e) drop-shadow(calc(var(--dx) * -1) 0 #00c8ff); }
-}
-@keyframes glitch { 20% { --dx: -2px; } 40% { --dx: 2px; } 60% { --dx: -1px; } 80% { --dx: 1.5px; } }
+/* Contact layout: main block centred, links pinned near the bottom */
+#contact { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 44px; }
+#contact > .wrap, html.is-3d-transition .stage > #contact > .wrap { flex: 1; margin-block: 0; display: flex; flex-direction: column; align-items: center; }
+.contact h2 { margin-top: auto; font-size: clamp(47.6px, 7vw, 78.4px); }
+.contact p { max-width: 612px; font-size: 19.2px; }
+#openContact { padding: 15px 25px; font-size: 20px; }
+@media (max-width: 650px) { .contact h2 { font-size: clamp(40px, 11vw, 56px); } }
