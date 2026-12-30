@@ -363,12 +363,10 @@ textarea {
   font-size: 12px;
 }
 
-.tool-link:hover,
-.tools-footer a:hover {
+.tool-link:hover {
   text-decoration: underline;
 }
 
-.tools-footer,
 .nda-note {
   margin-top: 24px;
   padding-top: 18px;
@@ -647,9 +645,6 @@ textarea {
 .logo-stage { width: 42px; height: 42px; }
 .brand { font-size: 21px; }
 @media (max-width: 650px) { .logo-stage { width: 34px; height: 34px; } .brand { font-size: 17px; } }
-.contact-social { display: grid; justify-items: center; gap: 9px; margin-top: 28px; }
-.explore { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; }
-.explore h3 { width: 100%; text-align: center; color: var(--title); }
 #cvDialog { width: min(900px, calc(100% - 24px)); height: 90dvh; padding: 16px; }
 #cvDialog[open] { display: flex; flex-direction: column; gap: 12px; }
 .cv-head { display: flex; align-items: center; gap: 12px; }
@@ -659,4 +654,30 @@ textarea {
 
 /* Hero CTA row: centred, slightly raised. */
 .hero-social { bottom: clamp(46px, 11vh, 110px); width: max-content; justify-content: center; }
-.hero-social .social { padding: 0 16px; }
+.hero-social .social { padding: 0 16px; zoom: 1.15; }
+
+/* Contact social links and Lab buttons share one size. */
+.contact-social { display: grid; justify-items: center; gap: 9px; margin-top: clamp(40px, 11vh, 120px); }
+:is(.contact-social, .lab-links) .social { zoom: 1.5; }
+@media (max-width: 650px) { :is(.contact-social, .lab-links) .social { zoom: 1.2; } }
+.lab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+.lab-head .section-title { margin: 0; }
+
+/* Hero CV button: green fill and matching glow. */
+#openCv { --cta: #3dff8f; background: var(--cta); border-color: var(--cta); color: #04180c; box-shadow: 0 0 18px color-mix(in srgb, var(--cta) 55%, transparent); }
+#openCv:is(:hover, :focus-visible) { box-shadow: 0 0 28px var(--cta); }
+
+/* All buttons: centred labels, glitch on mouse hover only. */
+@property --g { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --dx { syntax: "<length>"; inherits: true; initial-value: 1px; }
+a:is(.button, .social) { display: inline-flex; align-items: center; justify-content: center; }
+:is(button, .button, .social) {
+  justify-content: center; text-align: center; white-space: nowrap;
+  text-shadow: calc(var(--g) * var(--dx)) 0 rgb(255 40 110 / var(--g)), calc(var(--g) * var(--dx) * -1) 0 rgb(0 200 255 / var(--g));
+  transition: --g .25s, transform .25s, color .25s, background-color .25s, border-color .25s, box-shadow .25s, opacity .25s;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(button, .button, .social):hover { --g: .85; animation: glitch .45s steps(1) infinite; }
+  .social.social:hover svg { filter: drop-shadow(var(--dx) 0 #ff286e) drop-shadow(calc(var(--dx) * -1) 0 #00c8ff); }
+}
+@keyframes glitch { 20% { --dx: -2px; } 40% { --dx: 2px; } 60% { --dx: -1px; } 80% { --dx: 1.5px; } }
