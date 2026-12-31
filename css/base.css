@@ -52,7 +52,7 @@
   --glow: #b8ccff;
 
   --max: 1180px;
-  --header: 76px;
+  --header: 60px;
 
   --font-hero:
     "Phatarian Hero", "Phatarian Title",
@@ -164,9 +164,6 @@ button {
   z-index: 1;
 }
 
-header,
-main,
-
 .wrap {
   width: min(var(--max), calc(100% - 48px));
   margin-inline: auto;
@@ -199,6 +196,7 @@ header {
 }
 
 .header-inner {
+  padding-inline: 24px;
   min-height: var(--header);
 
   display: flex;

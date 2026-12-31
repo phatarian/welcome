@@ -662,8 +662,8 @@ textarea {
 .contact-social { --h: 45px; --i: 18px; display: grid; justify-items: center; gap: 9px; margin-top: auto; padding-top: clamp(16px, 5vh, 40px); }
 .contact-social .social-row { --w: 45px; }
 .contact-social .featured { --w: 127px; --f: 12.4px; }
-.social.cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 130px; height: 46px; padding: 0 18px; border-radius: 12.65px; font-size: 12.65px; font-weight: 700; color: #fff; background: #1b2a55; border-color: #4a68c0; box-shadow: 0 0 18px #4a6cd08c; }
-.social.cta:is(:hover, :focus-visible) { background: #1b2a55; box-shadow: 0 0 28px #5a7ee0; }
+.social.cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 130px; height: 46px; padding: 0 18px; border-radius: 12.65px; font-size: 12.65px; font-weight: 700; color: #fff; background: #1b2a55; border-color: #4a68c0; box-shadow: none; transition: transform .25s, box-shadow .25s; }
+.social.cta:is(:hover, :focus-visible, :active) { background: #1b2a55; box-shadow: 0 0 28px #5a7ee0; }
 a:is(.button, .social) { display: inline-flex; align-items: center; justify-content: center; }
 :is(button, .button, .social) { white-space: nowrap; }
 .lab-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
