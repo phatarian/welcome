@@ -146,6 +146,8 @@ button {
 }
 
 .site-sky {
+  z-index: -2;
+
   background:
     radial-gradient(
       ellipse at 22% 30%,
@@ -161,7 +163,7 @@ button {
 }
 
 #site-stars {
-  z-index: 1;
+  z-index: -1;
 }
 
 .wrap {
